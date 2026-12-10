@@ -32,19 +32,19 @@ window.PROBLEMS = [
   {
     "slug": "oeis-a307804",
     "title": {
-      "en": "Counting 2-regular digraphs by their number of pieces",
-      "fr": "Compter les digraphes 2-réguliers selon leur nombre de morceaux"
+      "en": "Two arrows in, two arrows out: counting networks by their pieces",
+      "fr": "Deux flèches qui entrent, deux qui sortent : compter des réseaux selon leurs morceaux"
     },
     "hook": {
-      "en": "Two formulas conjectured for a triangle of numbers that counts labelled 2-regular digraphs. Both hold for a whole family of sequences, and formal power series prove it.",
-      "fr": "Deux formules conjecturées pour un triangle de nombres qui compte les digraphes 2-réguliers étiquetés. Toutes deux valent pour toute une famille de suites, et les séries formelles le démontrent."
+      "en": "Draw arrows between 3 points, two leaving and two arriving at each: 21 ways, 14 of them in one piece. Counts like these fill a triangle, and two formulas guessed for it are true because one power series generates it all.",
+      "fr": "Tracez des flèches entre 3 points, deux qui partent de chacun et deux qui y arrivent : 21 façons, dont 14 d'un seul tenant. De tels nombres remplissent un triangle, et deux formules devinées pour lui sont vraies parce qu'une seule série formelle l'engendre tout entier."
     },
     "source": "OEIS A307804",
     "sourceUrl": "https://oeis.org/A307804",
     "status": "proved",
     "known": true,
     "level": 4,
-    "card": false,
+    "card": true,
     "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
     "tokens": 9.9,
     "cost": 9.56

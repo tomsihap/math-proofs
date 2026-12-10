@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Deux flèches qui entrent, deux qui sortent : compter des réseaux selon leurs morceaux · math-proofs">Two arrows in, two arrows out: counting networks by their pieces · math-proofs</title>
+<meta name="description" lang="en" content="Explanation card for OEIS A307804, advanced level: count the ways to draw arrows with two in and two out at every point, sort them by number of pieces, and see why two formulas for this triangle follow from one power series.">
+<meta name="description" lang="fr" content="Carte d'explication de la suite OEIS A307804, niveau avancé : comptez les façons de tracer des flèches avec deux entrées et deux sorties en chaque point, classez-les selon leur nombre de morceaux, et voyez pourquoi deux formules sur ce triangle découlent d'une seule série formelle.">
+<link rel="icon" type="image/svg+xml" href="../../site/favicon.svg">
+<link rel="stylesheet" href="../../site/card.css">
+<script src="../../site/card.js"></script>
+<style>
+  /* Figures specific to this card. Shared pieces live in site/card.css. */
+  .need { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0; }
+  .need > div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .need h3 { margin: 0 0 6px; font: 600 13px/1.3 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2); }
+  .need p { margin: 0; font-size: 15.5px; }
+
+  .badge.long { white-space: normal; border-radius: 16px; }
+  .formula { font: 18px/1.9 var(--serif); text-align: center; margin: 18px 0; }
+  .formula .nb, .nb { white-space: nowrap; }
+  sub, sup { font-size: 0.72em; line-height: 0; }
+
+  /* digraph drawings */
+  .counts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: stretch; }
+  .count { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 14px; background: var(--surface); }
+  .count .v { font: 600 22px/1.2 var(--mono); }
+  .count .k { font-size: 13px; color: var(--text-2); }
+  .count.sum { border-style: dashed; }
+  .group { margin-top: 18px; }
+  .group h4 { font: 600 14.5px/1.4 var(--sans); margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+  .group h4 .n { font-weight: 400; color: var(--text-2); }
+  .dgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+  .dgbox { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+  svg.dg { width: 100%; max-width: 112px; height: auto; display: block; margin: 0 auto; }
+  svg.dg .arc { fill: none; stroke: var(--c, var(--text)); stroke-width: 1.7; }
+  svg.dg .head { fill: var(--c, var(--text)); }
+  svg.dg .node { fill: var(--surface); stroke: var(--c, var(--text)); stroke-width: 1.7; }
+  svg.dg .node.last { stroke-width: 3.4; }
+  svg.dg text { font: 600 8.5px var(--mono); fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+  .more { margin-top: 12px; }
+
+  /* the sequence b */
+  .seq { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 14px; }
+  .seq label { display: flex; flex-direction: column; gap: 3px; font: 500 12.5px/1.3 var(--mono); color: var(--text-2); }
+  .seq input {
+    font: 600 15px/1 var(--mono); width: 8.6ch; padding: 8px 4px; text-align: center;
+    border: 1.5px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text);
+  }
+  .seq input[readonly] { background: var(--surface-3); border-style: dashed; }
+
+  /* the triangle */
+  table.tri { border-collapse: separate; border-spacing: 3px; margin: 16px auto 0; font: 600 14px/1.2 var(--mono); }
+  table.tri th { font: 600 12px/1.2 var(--sans); color: var(--text-2); padding: 2px 5px; text-align: center; white-space: nowrap; }
+  table.tri td { padding: 0; }
+  table.tri .cell {
+    display: block; width: 100%; padding: 6px 7px; border-radius: 8px; border: 1.5px solid transparent;
+    text-align: right; font: inherit; background: transparent; color: inherit; white-space: nowrap;
+  }
+  table.tri button.cell { cursor: pointer; background: var(--surface); border-color: var(--line); }
+  table.tri button.cell:hover { border-color: var(--text-2); }
+  table.tri td.zero .cell { color: var(--text-2); font-weight: 500; }
+  table.tri td.src .cell { --c: var(--r0); border: 1.5px dashed var(--c); background: color-mix(in srgb, var(--c) 15%, var(--surface)); }
+  table.tri td.tgt .cell { --c: var(--r2); border: 2.5px solid var(--c); background: color-mix(in srgb, var(--c) 17%, var(--surface)); padding: 5px 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }
+  .legend .res, .group h4 .res { white-space: normal; }
+
+  /* a sum, term by term */
+  .terms { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+  .terms-title { font: 600 15px/1.4 var(--sans); margin: 18px 0 0; }
+  .term {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--line); font-size: 14.5px;
+  }
+  .term .who { color: var(--text-2); min-width: 10.5em; }
+  .term .x { color: var(--text-2); }
+  .term .val { margin-left: auto; font: 600 15px/1.3 var(--mono); white-space: nowrap; }
+  .w {
+    display: inline-flex; padding: 2px 9px; border-radius: 999px; border: 1.5px solid var(--line);
+    font: 600 13.5px/1.5 var(--sans); white-space: nowrap; background: var(--surface-2);
+  }
+  .total { margin: 12px 0 0; font: 600 15.5px/1.6 var(--mono); overflow-wrap: anywhere; }
+  .ok { color: var(--good); white-space: nowrap; }
+  .ko { color: var(--bad); white-space: nowrap; }
+  .helpers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .helpers .name { font: 600 13px/1.3 var(--sans); color: var(--text-2); min-width: 5.5em; }
+  .toggle { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* a chain of equal expressions */
+  .ladder { margin-top: 14px; }
+  .rung {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: baseline;
+    padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface);
+  }
+  .rung .expr { font: 19px/1.4 var(--serif); }
+  .rung .val { font: 600 17px/1.3 var(--mono); text-align: right; white-space: nowrap; }
+  .rung .how { grid-column: 1 / -1; font: 13.5px/1.55 var(--mono); color: var(--text-2); overflow-wrap: anywhere; }
+  .why { margin: 5px 0 5px 20px; padding: 2px 0 2px 12px; border-left: 2px solid var(--text-2); font-size: 14px; color: var(--text-2); }
+  .why b { color: var(--text); }
+
+  table.data.fit td, table.data.fit th { padding-left: 7px; padding-right: 7px; }
+  table.data.fit th { text-transform: none; letter-spacing: 0.01em; font-size: 13px; white-space: normal; }
+  table.data td.num { white-space: nowrap; }
+  table.data.fit th.r { text-align: right; }
+  .terms.short .who { min-width: 3.6em; }
+  table.data .muted { color: var(--text-2); }
+  .series { font: 17px/1.8 var(--serif); margin: 14px 0 0; overflow-wrap: anywhere; }
+
+  @media (max-width: 560px) {
+    .need { grid-template-columns: 1fr; }
+    .formula { font-size: 16.5px; }
+    table.tri { font-size: 12px; border-spacing: 2px; }
+    table.tri .cell { padding: 5px 3px; }
+    table.tri td.tgt .cell { padding: 4px 2px; }
+    table.tri th { padding: 2px 2px; }
+    .term .who, .terms.short .who { min-width: 100%; }
+    .rung .expr { font-size: 17px; }
+    table.data.fit { font-size: 12.5px; }
+    table.data.fit td, table.data.fit th { padding-left: 3px; padding-right: 3px; }
+    table.data.fit th { font-size: 12px; }
+    table.data.fit .ok, table.data.fit .ko { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../">math-proofs</a>
+  <span class="topbar-actions">
+    <a lang="en" href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a307804">Proof on GitHub</a>
+    <a lang="fr" href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a307804/README.fr.md">Preuve sur GitHub</a>
+    <button class="lang-toggle" type="button"></button>
+    <button class="theme-toggle" type="button"></button>
+  </span>
+</header>
+
+<main>
+  <p class="small" style="margin:20px 0 0"><span lang="en">Explanation card</span><span lang="fr">Carte d'explication</span> · <a href="https://oeis.org/A307804">OEIS A307804</a></p>
+  <h1 lang="en">Two arrows in, two arrows out: counting networks by their pieces</h1>
+  <h1 lang="fr">Deux flèches qui entrent, deux qui sortent : compter des réseaux selon leurs morceaux</h1>
+  <p lang="en" class="lede">Put 3 points on a page and draw arrows so that every point has exactly two arrows leaving and
+  two arriving: there are 21 ways, 14 that hold together in one piece, 6 that fall into two pieces and 1 that
+  falls into three. Counts like these fill a triangle of numbers, and two formulas guessed for it are true
+  because the whole triangle comes out of a single power series.</p>
+  <p class="lede" lang="fr">Posez 3 points sur une feuille et tracez des flèches de sorte que de chaque point partent
+  exactement deux flèches et qu'il en arrive exactement deux : il y a 21 façons, 14 qui tiennent en un seul morceau, 6
+  qui se séparent en deux morceaux et 1 qui se sépare en trois. De tels nombres remplissent un triangle, et deux
+  formules devinées pour ce triangle sont vraies parce que le triangle entier sort d'une seule série formelle.</p>
+
+  <div class="badges" id="badges"></div>
+
+  <div class="need">
+    <div>
+      <h3 lang="en">What you need</h3>
+      <h3 lang="fr">Ce qu'il faut savoir</h3>
+      <p lang="en">Power series: multiplying two of them, taking a derivative, putting one inside
+    another. Binomial coefficients, written C(<em>n</em>, <em>i</em>) here. Proof by induction. Generating
+    functions are explained from the start, but it helps to have met one before.</p>
+      <p lang="fr">Les séries formelles : en multiplier deux, en dériver une, en placer une dans une autre. Les
+      coefficients binomiaux, notés ici C(<em>n</em>, <em>i</em>). La démonstration par récurrence. Les séries
+      génératrices sont expliquées depuis le début, mais il est utile d'en avoir déjà rencontré une.</p>
+    </div>
+    <div>
+      <h3 lang="en">What you will learn</h3>
+      <h3 lang="fr">Ce que vous allez apprendre</h3>
+      <p lang="en">Why counting named objects by their number of pieces is ruled by one
+    series <em>F</em>, with column <em>k</em> of the table equal to <em>F</em><sup><em>k</em></sup> / <em>k</em>!,
+    and how a formula about the numbers is an identity about <em>F</em> read one coefficient at a time.</p>
+      <p lang="fr">Pourquoi compter des objets nommés selon leur nombre de morceaux est gouverné par une seule série
+      <em>F</em>, la colonne <em>k</em> du tableau étant égale à <em>F</em><sup><em>k</em></sup> / <em>k</em>!, et
+      comment une formule sur les nombres est une identité sur <em>F</em> lue coefficient par coefficient.</p>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ 1 -->
+  <section class="step" id="game">
+    <span lang="en" class="step-no">Step 1</span>
+    <span class="step-no" lang="fr">Étape 1</span>
+    <h2 lang="en">The game: arrows and pieces</h2>
+    <h2 lang="fr">Le jeu : des flèches et des morceaux</h2>
+    <p lang="en">Take <em>n</em> points, named 1 to <em>n</em>, and draw arrows between them. An arrow may go from a point
+    back to itself (a loop), and the same arrow may be drawn twice. One rule: every point has exactly two arrows
+    leaving it and two arrows arriving. A loop counts once as leaving and once as arriving. Such a drawing is
+    called a <strong>2-regular digraph</strong>; digraph is short for directed graph.</p>
+    <p lang="fr">Prenez <em>n</em> points, nommés de 1 à <em>n</em>, et tracez des flèches entre eux. Une flèche peut
+    partir d'un point et y revenir (une boucle), et la même flèche peut être tracée deux fois. Une seule règle : de
+    chaque point partent exactement deux flèches, et il en arrive exactement deux. Une boucle compte une fois comme
+    départ et une fois comme arrivée. Un tel dessin s'appelle un <strong>digraphe 2-régulier</strong> ; « digraphe »
+    est le nom court d'un graphe orienté.</p>
+    <p lang="en">The points have names, so two drawings that differ only by exchanging two names count as two drawings.</p>
+    <p lang="fr">Les points ont des noms : deux dessins qui ne diffèrent que par l'échange de deux noms comptent donc
+    pour deux dessins.</p>
+    <p lang="en">A <strong>piece</strong> is a set of points that you can travel across along arrows, forgetting their
+    direction, and that no arrow links to the other points. The usual name is connected component.</p>
+    <p lang="fr">Un <strong>morceau</strong> est un ensemble de points que l'on peut parcourir en suivant des flèches,
+    sans tenir compte de leur sens, et qu'aucune flèche ne relie aux autres points. Le nom usuel est composante
+    connexe.</p>
+
+    <div class="stage">
+      <p lang="en" class="stage-title">Every drawing, sorted by number of pieces</p>
+      <p class="stage-title" lang="fr">Tous les dessins, classés selon leur nombre de morceaux</p>
+      <div class="controls">
+        <span lang="en" class="small">Points:</span>
+        <span class="small" lang="fr">Points :</span>
+        <span class="toggle" id="gal-n"></span>
+      </div>
+      <div class="counts" id="gal-counts"></div>
+      <div id="gal-groups"></div>
+      <div class="more"><button class="btn" id="gal-more" type="button"></button></div>
+      <p lang="en" class="caption">How the page finds them: it fills an <em>n</em> by <em>n</em> table with the numbers 0, 1
+      and 2, where the entry in row <em>i</em> and column <em>j</em> is the number of arrows from <em>i</em> to
+      <em>j</em>, in every way that makes each row and each column add up to 2. Then it sorts the drawings by
+      their number of pieces.</p>
+      <p class="caption" lang="fr">Comment la page les trouve : elle remplit un tableau à <em>n</em> lignes et
+      <em>n</em> colonnes avec les nombres 0, 1 et 2, où le nombre placé ligne <em>i</em> et colonne <em>j</em> est le
+      nombre de flèches de <em>i</em> vers <em>j</em>, de toutes les façons qui donnent une somme de 2 dans chaque
+      ligne et dans chaque colonne. Elle classe ensuite les dessins selon leur nombre de morceaux.</p>
+    </div>
+
+    <p lang="en">Write <em>T</em>(<em>n</em>, <em>k</em>) for the number of these digraphs on <em>n</em> points with
+    exactly <em>k</em> pieces. The figure counts <em>T</em>(3, 1) = 14, <em>T</em>(3, 2) = 6 and
+    <em>T</em>(3, 3) = 1. With 4 points (press 4 in the figure) there are 282 drawings, and 68 of them have two
+    pieces. This card follows
+    that number: <strong><em>T</em>(4, 2) = 68</strong>.</p>
+    <p lang="fr">Notons <em>T</em>(<em>n</em>, <em>k</em>) le nombre de ces digraphes sur <em>n</em> points ayant
+    exactement <em>k</em> morceaux. La figure compte <em>T</em>(3, 1) = 14, <em>T</em>(3, 2) = 6 et <em>T</em>(3, 3) =
+    1. Avec 4 points (appuyez sur 4 dans la figure), il y a 282 dessins, dont 68 ont deux morceaux. Cette carte suit
+    ce nombre : <strong><em>T</em>(4, 2) = 68</strong>.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 2 -->
+  <section class="step" id="rule">
+    <span lang="en" class="step-no">Step 2</span>
+    <span class="step-no" lang="fr">Étape 2</span>
+    <h2 lang="en">From the pieces to the whole triangle</h2>
+    <h2 lang="fr">Des morceaux au triangle entier</h2>
+    <p lang="en">How do you count the 68 without drawing them? Look at the last point, point 4, and at the piece it sits
+    in. That piece holds point 4 and some number <em>i</em> of the three other points. Three choices are made
+    independently:</p>
+    <p lang="fr">Comment compter ces 68 dessins sans les tracer ? Regardez le dernier point, le point 4, et le morceau
+    où il se trouve. Ce morceau contient le point 4 et un certain nombre <em>i</em> des trois autres points. Trois
+    choix se font indépendamment :</p>
+    <ul lang="en">
+      <li>which <em>i</em> points keep company with point 4: C(3, <em>i</em>) ways;</li>
+      <li>how that piece is wired: it is a one-piece digraph on <em>i</em> + 1 points;</li>
+      <li>what the remaining 3 − <em>i</em> points do: any digraph with one piece fewer.</li>
+    </ul>
+    <ul lang="fr">
+      <li>quels sont les <em>i</em> points qui accompagnent le point 4 : C(3, <em>i</em>) façons ;</li>
+      <li>comment ce morceau est câblé : c'est un digraphe d'un seul morceau sur <em>i</em> + 1 points ;</li>
+      <li>ce que font les 3 − <em>i</em> points restants : n'importe quel digraphe ayant un morceau de moins.</li>
+    </ul>
+    <p lang="en">Write <em>b</em>(<em>m</em>) for the number of one-piece digraphs on <em>m</em> points, so
+    <em>b</em>(<em>m</em>) = <em>T</em>(<em>m</em>, 1). Adding up over <em>i</em>, for <em>n</em> + 1 points and
+    <em>k</em> + 1 pieces:</p>
+    <p lang="fr">Notons <em>b</em>(<em>m</em>) le nombre de digraphes d'un seul morceau sur <em>m</em> points :
+    <em>b</em>(<em>m</em>) = <em>T</em>(<em>m</em>, 1). En additionnant sur <em>i</em>, pour <em>n</em> + 1 points et
+    <em>k</em> + 1 morceaux :</p>
+    <p class="formula"><span class="nb"><em>T</em>(<em>n</em> + 1, <em>k</em> + 1)</span> =
+      <span class="nb">Σ<sub><em>i</em> = 0 … <em>n</em></sub></span>
+      <span class="nb">C(<em>n</em>, <em>i</em>) · <em>b</em>(<em>i</em> + 1) · <em>T</em>(<em>n</em> − <em>i</em>, <em>k</em>)</span></p>
+    <p lang="en">The table starts with <em>T</em>(0, 0) = 1: no point and no piece, one empty drawing. The rest of row 0
+    and of column 0 is 0.</p>
+    <p lang="fr">Le tableau commence par <em>T</em>(0, 0) = 1 : aucun point et aucun morceau, un seul dessin, vide. Le
+    reste de la ligne 0 et de la colonne 0 vaut 0.</p>
+
+    <div class="stage">
+      <p lang="en" class="stage-title">Build the triangle from its first column</p>
+      <p class="stage-title" lang="fr">Construisez le triangle à partir de sa première colonne</p>
+      <div class="controls">
+        <span lang="en" class="small">First column <em>b</em>:</span>
+        <span class="small" lang="fr">Première colonne <em>b</em> :</span>
+        <span class="toggle" id="presets"></span>
+      </div>
+      <div class="seq" id="seq"></div>
+      <p class="small" id="seq-note" style="margin:10px 0 0" role="status"></p>
+
+      <div class="table-wrap"><div id="tri-rule"></div></div>
+      <div class="legend">
+        <span lang="en" class="res r2">thick border: cell being built</span>
+        <span class="res r2" lang="fr">bord épais : case en construction</span>
+        <span lang="en" class="res r0">dashed border: cells used (the rest)</span>
+        <span class="res r0" lang="fr">bord en tirets : cases utilisées (le reste)</span>
+      </div>
+
+      <p class="terms-title" id="rule-title"></p>
+      <div class="terms" id="rule-terms"></div>
+      <p class="total" id="rule-total"></p>
+      <div id="rule-draw"></div>
+      <p lang="en" class="caption">Click a cell of the triangle to rebuild it. Row <em>n</em> is the number of points,
+      column <em>k</em> the number of pieces. The sequence and the cell you choose here are used in every figure
+      below.</p>
+      <p class="caption" lang="fr">Cliquez sur une case du triangle pour la reconstruire. La ligne <em>n</em> est le
+      nombre de points, la colonne <em>k</em> le nombre de morceaux. La suite et la case choisies ici servent dans
+      toutes les figures qui suivent.</p>
+    </div>
+
+    <p lang="en">Two things to keep. First, the rule never looks at an arrow. It only needs the numbers <em>b</em>(1),
+    <em>b</em>(2), … of the first column, and it accepts any numbers there. The proof allows any fractions with
+    <em>b</em>(1) = 1; the figure lets you type whole numbers.
+    From now on, <em>T</em> means the table that this rule builds from a sequence <em>b</em>, whatever
+    <em>b</em> is. This is how the written proof defines it. Second, for digraphs <em>b</em>(1) = 1: a single
+    point must carry two loops, and that is one piece. This small fact is all the proof will ask of
+    <em>b</em>.</p>
+    <p lang="fr">Deux choses à retenir. D'abord, la règle ne regarde jamais une flèche. Elle n'a besoin que des
+    nombres <em>b</em>(1), <em>b</em>(2), … de la première colonne, et elle accepte là n'importe quels nombres. La
+    preuve autorise toutes les fractions avec <em>b</em>(1) = 1 ; la figure vous laisse saisir des nombres entiers.
+    Désormais, <em>T</em> désigne le tableau que cette règle construit à partir d'une suite <em>b</em>, quelle que
+    soit <em>b</em>. C'est ainsi que la preuve rédigée le définit. Ensuite, pour les digraphes, <em>b</em>(1) = 1 : un
+    point seul doit porter deux boucles, et cela fait un morceau. Ce petit fait est tout ce que la preuve demandera à
+    <em>b</em>.</p>
+    <p lang="en" class="small">That the rule counts digraphs correctly is the Proposition of the written proof. It checks
+    that removing the piece of the last point and putting it back are inverse operations.</p>
+    <p class="small" lang="fr">Que la règle compte correctement les digraphes, c'est la Proposition de la preuve
+    rédigée. Elle vérifie que retirer le morceau du dernier point et le remettre sont deux opérations inverses l'une
+    de l'autre.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 3 -->
+  <section class="step" id="observed">
+    <span lang="en" class="step-no">Step 3</span>
+    <span class="step-no" lang="fr">Étape 3</span>
+    <h2 lang="en">What was observed</h2>
+    <h2 lang="fr">Ce qui a été observé</h2>
+    <p lang="en">The <a href="https://oeis.org">OEIS</a> is an encyclopedia of number sequences. The triangle of digraph
+    counts is its entry <a href="https://oeis.org/A307804">A307804</a>. In March 2025 Mikhail Kurkov added two
+    formulas to that entry as conjectures: statements recorded without a proof. Each one uses a helper sequence
+    computed from <em>b</em>.</p>
+    <p lang="fr">L'<a href="https://oeis.org">OEIS</a> est une encyclopédie des suites de nombres. Le triangle qui
+    compte les digraphes en est l'entrée <a href="https://oeis.org/A307804">A307804</a>. En mars 2025, Mikhail Kurkov
+    a ajouté deux formules à cette entrée, comme conjectures : des énoncés notés sans preuve. Chacune utilise une
+    suite auxiliaire calculée à partir de <em>b</em>.</p>
+    <p lang="en"><strong>Formula 1: stay in one column.</strong> An entry is a weighted sum of the entries above it in the
+    same column. For 0 &lt; <em>k</em> &lt; <em>n</em>:</p>
+    <p lang="fr"><strong>Formule 1 : rester dans une colonne.</strong> Un nombre du tableau est une somme pondérée des
+    nombres situés au-dessus de lui dans la même colonne. Pour 0 &lt; <em>k</em> &lt; <em>n</em> :</p>
+    <p class="formula"><span class="nb"><em>T</em>(<em>n</em>, <em>k</em>)</span> =
+      <span class="nb">1 / (<em>n</em> − <em>k</em>)</span> ·
+      <span class="nb">Σ<sub><em>j</em> = 2 … <em>n</em> − <em>k</em> + 1</sub></span>
+      <span class="nb"><em>c</em>(<em>j</em> − 1) · C(<em>n</em>, <em>j</em>) · <em>T</em>(<em>n</em> − <em>j</em> + 1, <em>k</em>)</span></p>
+    <p lang="en">The helper <em>c</em> is defined step by step from <em>b</em>, starting with <em>c</em>(0) = 0:</p>
+    <p lang="fr">L'auxiliaire <em>c</em> se définit de proche en proche à partir de <em>b</em>, en partant de
+    <em>c</em>(0) = 0 :</p>
+    <p class="formula"><span class="nb"><em>c</em>(<em>n</em>)</span> =
+      <span class="nb"><em>n</em> · <em>b</em>(<em>n</em> + 1)</span> −
+      <span class="nb">Σ<sub><em>j</em> = 1 … <em>n</em> − 1</sub></span>
+      <span class="nb">C(<em>n</em> + 1, <em>j</em> + 1) · <em>b</em>(<em>n</em> − <em>j</em> + 1) · <em>c</em>(<em>j</em>)</span></p>
+    <p lang="en"><strong>Formula 2: go from one row to the next.</strong> An entry is a weighted sum of entries of the row
+    just above. For all <em>n</em> and <em>k</em>:</p>
+    <p lang="fr"><strong>Formule 2 : passer d'une ligne à la suivante.</strong> Un nombre du tableau est une somme
+    pondérée de nombres de la ligne juste au-dessus. Pour tous <em>n</em> et <em>k</em> :</p>
+    <p class="formula"><span class="nb"><em>T</em>(<em>n</em> + 1, <em>k</em> + 1)</span> =
+      <span class="nb">Σ<sub><em>j</em> = <em>k</em> … <em>n</em></sub></span>
+      <span class="nb">C(<em>j</em>, <em>k</em>) · <em>d</em>(<em>j</em> − <em>k</em>) · <em>T</em>(<em>n</em>, <em>j</em>)</span></p>
+    <p lang="en">The helper <em>d</em> is the list of coefficients of a series <em>R</em> built from <em>b</em>; step 6
+    builds it. The OEIS entry names the same numbers differently: the "inverse refined Eulerian polynomials" of
+    entry <a href="https://oeis.org/A356145">A356145</a>, evaluated at <em>a</em><sub><em>k</em></sub> =
+    <em>b</em>(<em>k</em> + 1). The first four are <em>d</em>(0) = 1, <em>d</em>(1) = <em>b</em>(2),
+    <em>d</em>(2) = <em>b</em>(3) − <em>b</em>(2)<sup>2</sup> and
+    <span class="nb"><em>d</em>(3) = <em>b</em>(4) − 4 <em>b</em>(2) <em>b</em>(3) + 3 <em>b</em>(2)<sup>3</sup></span>.</p>
+    <p lang="fr">L'auxiliaire <em>d</em> est la liste des coefficients d'une série <em>R</em> construite à partir de
+    <em>b</em> ; l'étape 6 la construit. L'entrée de l'OEIS nomme les mêmes nombres autrement : les « polynômes
+    eulériens raffinés inverses » de l'entrée <a href="https://oeis.org/A356145">A356145</a>, évalués en
+    <em>a</em><sub><em>k</em></sub> = <em>b</em>(<em>k</em> + 1). Les quatre premiers sont <em>d</em>(0) = 1,
+    <em>d</em>(1) = <em>b</em>(2), <em>d</em>(2) = <em>b</em>(3) − <em>b</em>(2)<sup>2</sup> et <span
+    class="nb"><em>d</em>(3) = <em>b</em>(4) − 4 <em>b</em>(2) <em>b</em>(3) + 3 <em>b</em>(2)<sup>3</sup></span>.</p>
+    <p lang="en">Kurkov stated both formulas for digraphs, and added that they seem to work for any sequence <em>b</em>
+    with <em>b</em>(1) = 1.</p>
+    <p lang="fr">Kurkov a énoncé les deux formules pour les digraphes, et a ajouté qu'elles semblent valoir pour toute
+    suite <em>b</em> telle que <em>b</em>(1) = 1.</p>
+
+    <div class="stage">
+      <p lang="en" class="stage-title">Test a formula on a cell</p>
+      <p class="stage-title" lang="fr">Testez une formule sur une case</p>
+      <div class="toggle" id="formula-toggle"></div>
+      <div class="helpers" id="helpers-c"></div>
+      <div class="helpers" id="helpers-d"></div>
+      <div class="table-wrap"><div id="tri-formula"></div></div>
+      <div class="legend">
+        <span lang="en" class="res r2">thick border: cell being rebuilt</span>
+        <span class="res r2" lang="fr">bord épais : case reconstruite</span>
+        <span lang="en" class="res r0">dashed border: cells used</span>
+        <span class="res r0" lang="fr">bord en tirets : cases utilisées</span>
+      </div>
+      <p class="terms-title" id="formula-title"></p>
+      <div class="terms short" id="formula-terms"></div>
+      <p class="total" id="formula-total"></p>
+      <p class="small" id="tally" style="margin:12px 0 0" role="status"></p>
+      <p lang="en" class="caption">Click a cell, switch formula, or go back to step 2 and change the sequence.</p>
+      <p class="caption" lang="fr">Cliquez sur une case, changez de formule, ou revenez à l'étape 2 pour changer la
+      suite.</p>
+    </div>
+
+    <p lang="en">The page finds both formulas right in every cell of rows 1 to 6, for each sequence you try. The
+    verification script does the same on rows up to 12 for 8 random sequences of fractions. That is evidence. It
+    says nothing about row 13, and nothing about a ninth sequence. A proof has to say why, and here the reason is
+    short once the right object is on the table.</p>
+    <p lang="fr">La page trouve les deux formules justes dans chaque case des lignes 1 à 6, pour chaque suite que vous
+    essayez. Le script de vérification fait de même sur les lignes jusqu'à 12, pour 8 suites aléatoires de fractions.
+    Ce sont des indices. Ils ne disent rien de la ligne 13, ni d'une neuvième suite. Une preuve doit dire pourquoi, et
+    ici la raison est courte une fois le bon objet posé sur la table.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 4 -->
+  <section class="step" id="idea">
+    <span lang="en" class="step-no">Step 4</span>
+    <span class="step-no" lang="fr">Étape 4</span>
+    <h2 lang="en">The one idea: a single series holds the whole triangle</h2>
+    <h2 lang="fr">L'idée unique : une seule série contient tout le triangle</h2>
+    <p lang="en">Pack a sequence <em>p</em>(0), <em>p</em>(1), <em>p</em>(2), … into one power series, dividing the
+    <em>n</em>-th term by <em>n</em>!:</p>
+    <p lang="fr">Rangez une suite <em>p</em>(0), <em>p</em>(1), <em>p</em>(2), … dans une seule série formelle, en
+    divisant le <em>n</em>-ième terme par <em>n</em>! :</p>
+    <p class="formula"><em>P</em> = <span class="nb"><em>p</em>(0)</span> + <span class="nb"><em>p</em>(1) · <em>x</em></span> +
+      <span class="nb"><em>p</em>(2) · <em>x</em><sup>2</sup> / 2!</span> +
+      <span class="nb"><em>p</em>(3) · <em>x</em><sup>3</sup> / 3!</span> + …</p>
+    <p lang="en">This is the exponential generating function of the sequence. In this card, "the <em>n</em>-th coefficient
+    of <em>P</em>" always means <em>p</em>(<em>n</em>), the number in front of
+    <em>x</em><sup><em>n</em></sup> / <em>n</em>!. The division by <em>n</em>! pays off when two series are
+    multiplied, because
+    <span class="nb">(<em>x</em><sup><em>i</em></sup> / <em>i</em>!) · (<em>x</em><sup><em>n</em> − <em>i</em></sup> / (<em>n</em> − <em>i</em>)!)</span>
+    = <span class="nb">C(<em>n</em>, <em>i</em>) · <em>x</em><sup><em>n</em></sup> / <em>n</em>!</span>. Three
+    operations on sequences become three operations on series:</p>
+    <p lang="fr">C'est la série génératrice exponentielle de la suite. Dans cette carte, « le <em>n</em>-ième
+    coefficient de <em>P</em> » désigne toujours <em>p</em>(<em>n</em>), le nombre placé devant
+    <em>x</em><sup><em>n</em></sup> / <em>n</em>!. La division par <em>n</em>! est utile quand on multiplie deux
+    séries, car <span class="nb">(<em>x</em><sup><em>i</em></sup> / <em>i</em>!) · (<em>x</em><sup><em>n</em> −
+    <em>i</em></sup> / (<em>n</em> − <em>i</em>)!)</span> = <span class="nb">C(<em>n</em>, <em>i</em>) ·
+    <em>x</em><sup><em>n</em></sup> / <em>n</em>!</span>. Trois opérations sur les suites deviennent trois opérations
+    sur les séries :</p>
+
+    <div class="table-wrap">
+      <table class="data fit">
+        <thead><tr><th lang="en">On the numbers</th><th lang="fr">Sur les nombres</th><th lang="en">On the series</th><th lang="fr">Sur les séries</th></tr></thead>
+        <tbody>
+          <tr><td lang="en">move one step: <em>p</em>(<em>n</em> + 1) in place of <em>p</em>(<em>n</em>)</td><td lang="fr">avancer d'un cran : <em>p</em>(<em>n</em> + 1) à la place de <em>p</em>(<em>n</em>)</td><td lang="en">the derivative <em>P</em>′</td><td lang="fr">la dérivée <em>P</em>′</td></tr>
+          <tr><td lang="en">choose and combine: Σ<sub><em>i</em></sub> C(<em>n</em>, <em>i</em>) · <em>p</em>(<em>i</em>) · <em>q</em>(<em>n</em> − <em>i</em>)</td><td lang="fr">choisir et combiner : Σ<sub><em>i</em></sub> C(<em>n</em>, <em>i</em>) · <em>p</em>(<em>i</em>) · <em>q</em>(<em>n</em> − <em>i</em>)</td><td lang="en">the product <em>P</em> · <em>Q</em></td><td lang="fr">le produit <em>P</em> · <em>Q</em></td></tr>
+          <tr><td lang="en">multiply by the position: <em>n</em> · <em>p</em>(<em>n</em>)</td><td lang="fr">multiplier par la position : <em>n</em> · <em>p</em>(<em>n</em>)</td><td><em>x</em> · <em>P</em>′</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p lang="en">Now pack the first column into a series <em>F</em>, and column <em>k</em> into a series
+    <em>C</em><sub><em>k</em></sub>:</p>
+    <p lang="fr">Rangez maintenant la première colonne dans une série <em>F</em>, et la colonne <em>k</em> dans une
+    série <em>C</em><sub><em>k</em></sub> :</p>
+    <p class="formula"><em>F</em> = <span class="nb"><em>x</em></span> + <span class="nb"><em>b</em>(2) · <em>x</em><sup>2</sup> / 2!</span> +
+      <span class="nb"><em>b</em>(3) · <em>x</em><sup>3</sup> / 3!</span> + …
+      <span style="display:inline-block;width:1.5em"></span>
+      <em>C</em><sub><em>k</em></sub> = <span class="nb">Σ<sub><em>n</em></sub> <em>T</em>(<em>n</em>, <em>k</em>) · <em>x</em><sup><em>n</em></sup> / <em>n</em>!</span></p>
+    <p lang="en">Read the rule of step 2 with the table above. On its left is <em>T</em>(<em>n</em> + 1, <em>k</em> + 1):
+    column <em>k</em> + 1 moved by one step, so the derivative of <em>C</em><sub><em>k</em> + 1</sub>. On its
+    right is a choose-and-combine sum of two sequences. One is <em>b</em>(<em>i</em> + 1), the first column moved
+    by one step: <em>F</em>′, <span class="res r1">the piece of the last point</span>. The other is column
+    <em>k</em>: <em>C</em><sub><em>k</em></sub>, <span class="res r0">the rest</span>. So the rule says</p>
+    <p lang="fr">Relisez la règle de l'étape 2 avec le tableau ci-dessus. À gauche se trouve <em>T</em>(<em>n</em> +
+    1, <em>k</em> + 1) : la colonne <em>k</em> + 1 avancée d'un cran, donc la dérivée de <em>C</em><sub><em>k</em> +
+    1</sub>. À droite se trouve une somme « choisir et combiner » de deux suites. L'une est <em>b</em>(<em>i</em> +
+    1), la première colonne avancée d'un cran : <em>F</em>′, <span class="res r1">le morceau du dernier point</span>.
+    L'autre est la colonne <em>k</em> : <em>C</em><sub><em>k</em></sub>, <span class="res r0">le reste</span>. La
+    règle dit donc</p>
+    <p class="formula"><em>C</em><sub><em>k</em> + 1</sub>′ = <em>F</em>′ · <em>C</em><sub><em>k</em></sub></p>
+    <p lang="en">Column 0 is 1, 0, 0, …, so <em>C</em><sub>0</sub> = 1. Then <em>C</em><sub>1</sub>′ = <em>F</em>′, and
+    since <em>C</em><sub>1</sub> has no constant term, <em>C</em><sub>1</sub> = <em>F</em>. Then
+    <em>C</em><sub>2</sub>′ = <em>F</em>′ · <em>F</em>, which is the derivative of <em>F</em><sup>2</sup> / 2. At
+    each step the answer is forced, because a series with no constant term is known from its derivative, and
+    <span class="nb">(<em>F</em><sup><em>k</em> + 1</sup> / (<em>k</em> + 1)!)′</span> =
+    <span class="nb"><em>F</em>′ · <em>F</em><sup><em>k</em></sup> / <em>k</em>!</span>.</p>
+    <p lang="fr">La colonne 0 est 1, 0, 0, …, donc <em>C</em><sub>0</sub> = 1. Alors <em>C</em><sub>1</sub>′ =
+    <em>F</em>′, et comme <em>C</em><sub>1</sub> n'a pas de terme constant, <em>C</em><sub>1</sub> = <em>F</em>. Puis
+    <em>C</em><sub>2</sub>′ = <em>F</em>′ · <em>F</em>, qui est la dérivée de <em>F</em><sup>2</sup> / 2. À chaque
+    étape la réponse est forcée, car une série sans terme constant est déterminée par sa dérivée, et <span
+    class="nb">(<em>F</em><sup><em>k</em> + 1</sup> / (<em>k</em> + 1)!)′</span> = <span class="nb"><em>F</em>′ ·
+    <em>F</em><sup><em>k</em></sup> / <em>k</em>!</span>.</p>
+
+    <div class="stage">
+      <p lang="en" class="stage-title">Multiply the series, find the column</p>
+      <p class="stage-title" lang="fr">Multipliez les séries, retrouvez la colonne</p>
+      <div class="controls">
+        <span lang="en" class="small">Column <em>k</em>:</span>
+        <span class="small" lang="fr">Colonne <em>k</em> :</span>
+        <span class="toggle" id="col-k"></span>
+      </div>
+      <p class="series" id="col-series"></p>
+      <div class="table-wrap">
+        <table class="data fit" id="col-table">
+          <thead><tr><th class="r"><em>n</em></th><th class="r" lang="en"><em>n</em>-th coefficient of <em>F</em><sup><em>k</em></sup> / <em>k</em>!, by multiplying series</th><th class="r" lang="fr"><em>n</em>-ième coefficient de <em>F</em><sup><em>k</em></sup> / <em>k</em>!, en multipliant les séries</th><th class="r" lang="en"><em>T</em>(<em>n</em>, <em>k</em>), by the rule of step 2</th><th class="r" lang="fr"><em>T</em>(<em>n</em>, <em>k</em>), par la règle de l'étape 2</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p lang="en" class="caption">The middle column multiplies <em>F</em> by itself <em>k</em> times and divides by
+      <em>k</em>!. The next one is read from the triangle. The row of your cell is marked.</p>
+      <p class="caption" lang="fr">La colonne du milieu multiplie <em>F</em> par elle-même <em>k</em> fois et divise
+      par <em>k</em>!. La suivante est lue dans le triangle. La ligne de votre case est marquée.</p>
+    </div>
+
+    <div lang="en" class="keyfact">Column <em>k</em> of the triangle is the series <em>F</em><sup><em>k</em></sup> / <em>k</em>!.
+    A formula about the triangle is an identity about the single series <em>F</em>, read one coefficient at a time.
+      <small>In the usual notation: <em>T</em>(<em>n</em>, <em>k</em>) = <em>n</em>! [<em>x</em><sup><em>n</em></sup>]
+      <em>F</em>(<em>x</em>)<sup><em>k</em></sup> / <em>k</em>!. This is Lemma 1 of the written proof, which proves it
+      by induction on <em>k</em>.</small></div>
+    <div class="keyfact" lang="fr">La colonne <em>k</em> du triangle est la série <em>F</em><sup><em>k</em></sup> /
+    <em>k</em>!. Une formule sur le triangle est une identité sur la seule série <em>F</em>, lue coefficient par
+    coefficient.
+      <small>En notation usuelle : <em>T</em>(<em>n</em>, <em>k</em>) = <em>n</em>! [<em>x</em><sup><em>n</em></sup>]
+      <em>F</em>(<em>x</em>)<sup><em>k</em></sup> / <em>k</em>!. C'est le lemme 1 de la preuve rédigée, qui le
+      démontre par récurrence sur <em>k</em>.</small></div>
+
+    <p lang="en">One consequence is immediate. Since <em>b</em>(1) = 1, the series <em>F</em> starts with <em>x</em>, so
+    <em>F</em><sup><em>k</em></sup> starts with <em>x</em><sup><em>k</em></sup>. Column <em>k</em> is therefore 0
+    above row <em>k</em>, and its entry in row <em>k</em> is <em>k</em>! / <em>k</em>! = 1. The diagonal of the
+    triangle is made of 1s, for every <em>b</em>. For digraphs: the only way to have as many pieces as points is
+    two loops at every point.</p>
+    <p lang="fr">Une conséquence est immédiate. Comme <em>b</em>(1) = 1, la série <em>F</em> commence par <em>x</em>,
+    donc <em>F</em><sup><em>k</em></sup> commence par <em>x</em><sup><em>k</em></sup>. La colonne <em>k</em> vaut donc
+    0 au-dessus de la ligne <em>k</em>, et son nombre en ligne <em>k</em> est <em>k</em>! / <em>k</em>! = 1. La
+    diagonale du triangle est faite de 1, pour toute suite <em>b</em>. Pour les digraphes : la seule façon d'avoir
+    autant de morceaux que de points est de mettre deux boucles en chaque point.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 5 -->
+  <section class="step" id="column">
+    <span lang="en" class="step-no">Step 5</span>
+    <span class="step-no" lang="fr">Étape 5</span>
+    <h2 lang="en">Formula 1: staying in one column</h2>
+    <h2 lang="fr">Formule 1 : rester dans une colonne</h2>
+    <p lang="en">Formula 1 has <em>n</em> − <em>k</em> on one side. By the table of step 4, multiplying the <em>n</em>-th
+    coefficient by <em>n</em> is the operation <em>x</em> · <em>P</em>′. So
+    (<em>n</em> − <em>k</em>) · <em>T</em>(<em>n</em>, <em>k</em>) is the <em>n</em>-th coefficient of
+    <span class="nb"><em>x</em> · <em>C</em><sub><em>k</em></sub>′ − <em>k</em> · <em>C</em><sub><em>k</em></sub></span>.
+    With <em>C</em><sub><em>k</em></sub> = <em>F</em><sup><em>k</em></sup> / <em>k</em>! both terms are easy:
+    <span class="nb"><em>C</em><sub><em>k</em></sub>′ = <em>F</em>′ · <em>C</em><sub><em>k</em> − 1</sub></span> and
+    <span class="nb"><em>k</em> · <em>C</em><sub><em>k</em></sub> = <em>F</em> · <em>C</em><sub><em>k</em> − 1</sub></span>. Hence</p>
+    <p lang="fr">La formule 1 a <em>n</em> − <em>k</em> d'un côté. D'après le tableau de l'étape 4, multiplier le
+    <em>n</em>-ième coefficient par <em>n</em> est l'opération <em>x</em> · <em>P</em>′. Donc (<em>n</em> −
+    <em>k</em>) · <em>T</em>(<em>n</em>, <em>k</em>) est le <em>n</em>-ième coefficient de <span class="nb"><em>x</em>
+    · <em>C</em><sub><em>k</em></sub>′ − <em>k</em> · <em>C</em><sub><em>k</em></sub></span>. Avec
+    <em>C</em><sub><em>k</em></sub> = <em>F</em><sup><em>k</em></sup> / <em>k</em>!, les deux termes sont faciles :
+    <span class="nb"><em>C</em><sub><em>k</em></sub>′ = <em>F</em>′ · <em>C</em><sub><em>k</em> − 1</sub></span> et
+    <span class="nb"><em>k</em> · <em>C</em><sub><em>k</em></sub> = <em>F</em> · <em>C</em><sub><em>k</em> −
+    1</sub></span>. D'où</p>
+    <p class="formula"><span class="nb"><em>x</em> · <em>C</em><sub><em>k</em></sub>′ − <em>k</em> · <em>C</em><sub><em>k</em></sub></span> =
+      <span class="nb">(<em>x</em> · <em>F</em>′ − <em>F</em>) · <em>C</em><sub><em>k</em> − 1</sub></span></p>
+    <p lang="en">The factor <em>x</em> · <em>F</em>′ − <em>F</em> does not depend on <em>k</em>. Suppose it can be written
+    as <em>G</em> · <em>F</em>′ for some series <em>G</em>. Then the right side is
+    <em>G</em> · <em>F</em>′ · <em>C</em><sub><em>k</em> − 1</sub> = <em>G</em> · <em>C</em><sub><em>k</em></sub>′,
+    and only column <em>k</em> is left: a product of <em>G</em> with column <em>k</em> moved by one step.</p>
+    <p lang="fr">Le facteur <em>x</em> · <em>F</em>′ − <em>F</em> ne dépend pas de <em>k</em>. Supposons qu'il
+    s'écrive <em>G</em> · <em>F</em>′ pour une certaine série <em>G</em>. Le membre de droite est alors <em>G</em> ·
+    <em>F</em>′ · <em>C</em><sub><em>k</em> − 1</sub> = <em>G</em> · <em>C</em><sub><em>k</em></sub>′, et il ne reste
+    que la colonne <em>k</em> : un produit de <em>G</em> par la colonne <em>k</em> avancée d'un cran.</p>
+    <p lang="en">Such a <em>G</em> exists: <em>F</em>′ starts with 1, so one can divide by it, and
+    <em>G</em> = <em>x</em> − <em>F</em> / <em>F</em>′. What the helper sequence <em>c</em> has to do with it is
+    the content of Lemma 2 of the written proof: the coefficients of <em>G</em> are the numbers <em>c</em>. More
+    precisely, the <em>i</em>-th coefficient of <em>G</em> is <em>c</em>(<em>i</em> − 1). The recurrence that
+    defines <em>c</em> is the identity <em>G</em> · <em>F</em>′ = <em>x</em> · <em>F</em>′ − <em>F</em> written
+    out coefficient by coefficient, and solved for its last term.</p>
+    <p lang="fr">Une telle série <em>G</em> existe : <em>F</em>′ commence par 1, on peut donc diviser par elle, et
+    <em>G</em> = <em>x</em> − <em>F</em> / <em>F</em>′. Le rapport avec la suite auxiliaire <em>c</em> est le contenu
+    du lemme 2 de la preuve rédigée : les coefficients de <em>G</em> sont les nombres <em>c</em>. Plus précisément, le
+    <em>i</em>-ième coefficient de <em>G</em> est <em>c</em>(<em>i</em> − 1). La récurrence qui définit <em>c</em> est
+    l'identité <em>G</em> · <em>F</em>′ = <em>x</em> · <em>F</em>′ − <em>F</em> écrite coefficient par coefficient,
+    puis résolue par rapport à son dernier terme.</p>
+
+    <div class="stage">
+      <p lang="en" class="stage-title">The identity behind <em>c</em>, coefficient by coefficient</p>
+      <p class="stage-title" lang="fr">L'identité derrière <em>c</em>, coefficient par coefficient</p>
+      <div class="table-wrap">
+        <table class="data fit" id="lemma2">
+          <thead><tr><th class="r"><em>n</em></th><th class="r" lang="en"><em>n</em>-th coefficient of <em>x</em> · <em>F</em>′ − <em>F</em>, which is <span class="nb">(<em>n</em> − 1) · <em>b</em>(<em>n</em>)</span></th><th class="r" lang="fr"><em>n</em>-ième coefficient de <em>x</em> · <em>F</em>′ − <em>F</em>, c'est-à-dire <span class="nb">(<em>n</em> − 1) · <em>b</em>(<em>n</em>)</span></th><th class="r" lang="en"><em>n</em>-th coefficient of <em>G</em> · <em>F</em>′: the sum of <span class="nb">C(<em>n</em>, <em>i</em>) · <em>c</em>(<em>i</em> − 1) · <em>b</em>(<em>n</em> − <em>i</em> + 1)</span></th><th class="r" lang="fr"><em>n</em>-ième coefficient de <em>G</em> · <em>F</em>′ : la somme des <span class="nb">C(<em>n</em>, <em>i</em>) · <em>c</em>(<em>i</em> − 1) · <em>b</em>(<em>n</em> − <em>i</em> + 1)</span></th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p lang="en" class="caption">In the right column the last term of each sum is <em>c</em>(<em>n</em> − 1) · <em>b</em>(1).
+      The definition of <em>c</em> isolates that term, and it gives <em>c</em>(<em>n</em> − 1) itself only because
+      <em>b</em>(1) = 1.</p>
+      <p class="caption" lang="fr">Dans la colonne de droite, le dernier terme de chaque somme est
+      <em>c</em>(<em>n</em> − 1) · <em>b</em>(1). La définition de <em>c</em> isole ce terme, et il ne donne
+      <em>c</em>(<em>n</em> − 1) lui-même que parce que <em>b</em>(1) = 1.</p>
+    </div>
+
+    <div lang="en" class="keyfact"><em>G</em> · <em>F</em>′ = <em>x</em> · <em>F</em>′ − <em>F</em>, where <em>G</em> is the
+    series of the helper <em>c</em>, moved by one place.
+      <small>That is, <em>G</em> = Σ<sub><em>i</em> ≥ 1</sub> <em>c</em>(<em>i</em> − 1) <em>x</em><sup><em>i</em></sup> / <em>i</em>!.
+      This is Lemma 2 of the written proof.</small></div>
+    <div class="keyfact" lang="fr"><em>G</em> · <em>F</em>′ = <em>x</em> · <em>F</em>′ − <em>F</em>, où <em>G</em> est
+    la série de l'auxiliaire <em>c</em>, décalée d'un rang.
+      <small>Autrement dit, <em>G</em> = Σ<sub><em>i</em> ≥ 1</sub> <em>c</em>(<em>i</em> − 1)
+      <em>x</em><sup><em>i</em></sup> / <em>i</em>!. C'est le lemme 2 de la preuve rédigée.</small></div>
+
+    <p lang="en">Put the pieces in a chain. Each line below is the same series, written differently, and the figure
+    computes its coefficient for your cell.</p>
+    <p lang="fr">Mettez ces éléments bout à bout. Chaque ligne ci-dessous est la même série, écrite autrement, et la
+    figure calcule son coefficient pour votre case.</p>
+
+    <div class="stage">
+      <p class="stage-title" id="ladder-b-title"></p>
+      <div class="ladder" id="ladder-b"></div>
+      <p class="total" id="ladder-b-total"></p>
+      <p lang="en" class="caption">Change the cell in step 2 or 3: the four lines stay equal.</p>
+      <p class="caption" lang="fr">Changez de case à l'étape 2 ou 3 : les quatre lignes restent égales.</p>
+    </div>
+
+    <p lang="en">The last line is the sum of formula 1. Its terms with <em>j</em> = 0 and <em>j</em> = 1 are absent because
+    <em>G</em> starts at <em>x</em><sup>2</sup>, and it stops at <em>j</em> = <em>n</em> − <em>k</em> + 1 because
+    column <em>k</em> is 0 above row <em>k</em>. Dividing by <em>n</em> − <em>k</em>, which is not 0 below the
+    diagonal, gives formula 1. The same sequence <em>c</em> serves every column because <em>G</em> was built
+    from <em>F</em> alone.</p>
+    <p lang="fr">La dernière ligne est la somme de la formule 1. Ses termes <em>j</em> = 0 et <em>j</em> = 1 sont
+    absents parce que <em>G</em> commence en <em>x</em><sup>2</sup>, et elle s'arrête à <em>j</em> = <em>n</em> −
+    <em>k</em> + 1 parce que la colonne <em>k</em> vaut 0 au-dessus de la ligne <em>k</em>. En divisant par <em>n</em>
+    − <em>k</em>, qui n'est pas nul sous la diagonale, on obtient la formule 1. La même suite <em>c</em> sert pour
+    toutes les colonnes parce que <em>G</em> a été construite à partir de <em>F</em> seule.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 6 -->
+  <section class="step" id="row">
+    <span lang="en" class="step-no">Step 6</span>
+    <span class="step-no" lang="fr">Étape 6</span>
+    <h2 lang="en">Formula 2: from one row to the next</h2>
+    <h2 lang="fr">Formule 2 : d'une ligne à la suivante</h2>
+    <p lang="en">Going down one row is a derivative: <em>T</em>(<em>n</em> + 1, <em>k</em> + 1) is the <em>n</em>-th
+    coefficient of <em>C</em><sub><em>k</em> + 1</sub>′ = <em>F</em>′ · <em>F</em><sup><em>k</em></sup> / <em>k</em>!.
+    If <em>F</em>′ could be written using powers of <em>F</em> only, the right side would be a combination of
+    the series <em>F</em><sup><em>j</em></sup> / <em>j</em>!, that is, of columns. Its <em>n</em>-th coefficient
+    would then be a combination of row <em>n</em>.</p>
+    <p lang="fr">Descendre d'une ligne est une dérivation : <em>T</em>(<em>n</em> + 1, <em>k</em> + 1) est le
+    <em>n</em>-ième coefficient de <em>C</em><sub><em>k</em> + 1</sub>′ = <em>F</em>′ ·
+    <em>F</em><sup><em>k</em></sup> / <em>k</em>!. Si <em>F</em>′ pouvait s'écrire avec les seules puissances de
+    <em>F</em>, le membre de droite serait une combinaison des séries <em>F</em><sup><em>j</em></sup> / <em>j</em>!,
+    c'est-à-dire de colonnes. Son <em>n</em>-ième coefficient serait alors une combinaison de la ligne <em>n</em>.</p>
+    <p lang="en">It can. Because <em>F</em> starts with <em>x</em>, it can be undone: there is a series
+    <span style="text-decoration:overline"><em>F</em></span> with
+    <span class="nb"><span style="text-decoration:overline"><em>F</em></span>(<em>F</em>(<em>x</em>)) = <em>x</em></span>.
+    Put <em>R</em> = <em>F</em>′ ∘ <span style="text-decoration:overline"><em>F</em></span>, meaning
+    <span style="text-decoration:overline"><em>F</em></span> placed inside <em>F</em>′. Then</p>
+    <p lang="fr">C'est possible. Comme <em>F</em> commence par <em>x</em>, on peut la défaire : il existe une série
+    <span style="text-decoration:overline"><em>F</em></span> telle que <span class="nb"><span
+    style="text-decoration:overline"><em>F</em></span>(<em>F</em>(<em>x</em>)) = <em>x</em></span>. Posons <em>R</em>
+    = <em>F</em>′ ∘ <span style="text-decoration:overline"><em>F</em></span>, c'est-à-dire <span
+    style="text-decoration:overline"><em>F</em></span> placée dans <em>F</em>′. Alors</p>
+    <p class="formula"><span class="nb"><em>R</em>(<em>F</em>(<em>x</em>))</span> =
+      <span class="nb"><em>F</em>′(<span style="text-decoration:overline"><em>F</em></span>(<em>F</em>(<em>x</em>)))</span> =
+      <span class="nb"><em>F</em>′(<em>x</em>)</span></p>
+    <p lang="en">Two cases where <em>R</em> has a name. If <em>b</em> is all ones, <em>F</em> = e<sup><em>x</em></sup> − 1
+    and <em>F</em>′ = e<sup><em>x</em></sup> = 1 + <em>F</em>, so <em>R</em>(<em>y</em>) = 1 + <em>y</em>. If
+    <em>b</em>(<em>n</em>) = (<em>n</em> − 1)!, <em>F</em> = −ln(1 − <em>x</em>) and
+    <em>F</em>′ = 1 / (1 − <em>x</em>) = e<sup><em>F</em></sup>, so <em>R</em>(<em>y</em>) = e<sup><em>y</em></sup>.
+    For digraphs <em>R</em> has no such name, but its coefficients can be computed, and they are the helper
+    <em>d</em>:</p>
+    <p lang="fr">Deux cas où <em>R</em> a un nom. Si <em>b</em> ne contient que des 1, <em>F</em> =
+    e<sup><em>x</em></sup> − 1 et <em>F</em>′ = e<sup><em>x</em></sup> = 1 + <em>F</em>, donc <em>R</em>(<em>y</em>) =
+    1 + <em>y</em>. Si <em>b</em>(<em>n</em>) = (<em>n</em> − 1)!, <em>F</em> = −ln(1 − <em>x</em>) et <em>F</em>′ = 1
+    / (1 − <em>x</em>) = e<sup><em>F</em></sup>, donc <em>R</em>(<em>y</em>) = e<sup><em>y</em></sup>. Pour les
+    digraphes, <em>R</em> n'a pas de tel nom, mais ses coefficients se calculent, et ils forment l'auxiliaire
+    <em>d</em> :</p>
+    <p class="formula"><em>R</em>(<em>y</em>) = <span class="nb"><em>d</em>(0)</span> + <span class="nb"><em>d</em>(1) · <em>y</em></span> +
+      <span class="nb"><em>d</em>(2) · <em>y</em><sup>2</sup> / 2!</span> + …
+      <span style="display:inline-block;width:1.2em"></span> <span lang="en">so</span><span lang="fr">donc</span>
+      <span class="nb"><em>F</em>′ = Σ<sub><em>m</em></sub> <em>d</em>(<em>m</em>) · <em>F</em><sup><em>m</em></sup> / <em>m</em>!</span></p>
+    <p lang="en">The last equation says: <em>F</em>′ is the combination of the columns <em>C</em><sub>0</sub>,
+    <em>C</em><sub>1</sub>, <em>C</em><sub>2</sub>, … with weights <em>d</em>(0), <em>d</em>(1), <em>d</em>(2), …
+    Reading its <em>n</em>-th coefficient: <em>b</em>(<em>n</em> + 1) is row <em>n</em> of the triangle weighted
+    by <em>d</em>. Since the diagonal is 1, row <em>n</em> gives <em>d</em>(<em>n</em>) once the earlier values
+    are known.</p>
+    <p lang="fr">La dernière égalité dit : <em>F</em>′ est la combinaison des colonnes <em>C</em><sub>0</sub>,
+    <em>C</em><sub>1</sub>, <em>C</em><sub>2</sub>, … avec les poids <em>d</em>(0), <em>d</em>(1), <em>d</em>(2), …
+    Lisons son <em>n</em>-ième coefficient : <em>b</em>(<em>n</em> + 1) est la ligne <em>n</em> du triangle pondérée
+    par <em>d</em>. Comme la diagonale vaut 1, la ligne <em>n</em> donne <em>d</em>(<em>n</em>) une fois les valeurs
+    précédentes connues.</p>
+
+    <div class="stage">
+      <p lang="en" class="stage-title">Finding <em>d</em>, one row at a time</p>
+      <p class="stage-title" lang="fr">Trouver <em>d</em>, une ligne à la fois</p>
+      <div class="table-wrap">
+        <table class="data fit" id="d-table">
+          <thead><tr><th class="r"><em>n</em></th><th class="r"><em>b</em>(<em>n</em> + 1)</th><th class="r" lang="en">part already known: the sum of <span class="nb"><em>d</em>(<em>m</em>) · <em>T</em>(<em>n</em>, <em>m</em>)</span> for <em>m</em> &lt; <em>n</em></th><th class="r" lang="fr">partie déjà connue : la somme des <span class="nb"><em>d</em>(<em>m</em>) · <em>T</em>(<em>n</em>, <em>m</em>)</span> pour <em>m</em> &lt; <em>n</em></th><th class="r" lang="en"><em>d</em>(<em>n</em>) = the difference</th><th class="r" lang="fr"><em>d</em>(<em>n</em>) = la différence</th><th lang="en">polynomial of step 3</th><th lang="fr">polynôme de l'étape 3</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p lang="en" class="caption">This is how the page computes <em>d</em>: from <em>R</em>(<em>F</em>) = <em>F</em>′, which
+      leaves no other choice. The verification script computes <em>R</em> from the series
+      <span style="text-decoration:overline"><em>F</em></span> instead, and checks <em>R</em>(<em>F</em>) = <em>F</em>′.
+      That these numbers are the polynomials of A356145 is a formula quoted from that entry, not proved here: the
+      last column compares the four polynomials of step 3, and the script compares every <em>d</em>(<em>n</em>) up
+      to <em>n</em> = 12 with the closed form given in A356145.</p>
+      <p class="caption" lang="fr">C'est ainsi que la page calcule <em>d</em> : à partir de <em>R</em>(<em>F</em>) =
+      <em>F</em>′, qui ne laisse aucun autre choix. Le script de vérification calcule plutôt <em>R</em> à partir de la
+      série <span style="text-decoration:overline"><em>F</em></span>, et vérifie <em>R</em>(<em>F</em>) = <em>F</em>′.
+      Que ces nombres soient les polynômes de A356145 est une formule citée de cette entrée, non démontrée ici : la
+      dernière colonne compare les quatre polynômes de l'étape 3, et le script compare chaque <em>d</em>(<em>n</em>)
+      jusqu'à <em>n</em> = 12 avec la forme close donnée dans A356145.</p>
+    </div>
+
+    <div lang="en" class="keyfact"><em>F</em>′ is a series in <em>F</em>: <em>R</em>(<em>F</em>) = <em>F</em>′, and the
+    coefficients of <em>R</em> are the helper <em>d</em>.
+      <small>In the usual notation: <em>R</em> ∘ <em>F</em> = <em>F</em>′ with <em>R</em> = <em>F</em>′ ∘
+      <span style="text-decoration:overline"><em>F</em></span> and <em>d</em>(<em>n</em>) = <em>n</em>! [<em>x</em><sup><em>n</em></sup>] <em>R</em>.
+      This is the first line of the proof of (c) in the written proof.</small></div>
+    <div class="keyfact" lang="fr"><em>F</em>′ est une série en <em>F</em> : <em>R</em>(<em>F</em>) = <em>F</em>′, et
+    les coefficients de <em>R</em> forment l'auxiliaire <em>d</em>.
+      <small>En notation usuelle : <em>R</em> ∘ <em>F</em> = <em>F</em>′ avec <em>R</em> = <em>F</em>′ ∘ <span
+      style="text-decoration:overline"><em>F</em></span> et <em>d</em>(<em>n</em>) = <em>n</em>!
+      [<em>x</em><sup><em>n</em></sup>] <em>R</em>. C'est la première ligne de la preuve de (c) dans la preuve
+      rédigée.</small></div>
+
+    <p lang="en">Now multiply <em>F</em>′ = Σ<sub><em>m</em></sub> <em>d</em>(<em>m</em>) · <em>F</em><sup><em>m</em></sup> / <em>m</em>!
+    by <em>F</em><sup><em>k</em></sup> / <em>k</em>!. The exponents of <em>F</em> add up, and the factorials leave a
+    binomial coefficient:
+    <span class="nb">(<em>F</em><sup><em>m</em></sup> / <em>m</em>!) · (<em>F</em><sup><em>k</em></sup> / <em>k</em>!)</span> =
+    <span class="nb">C(<em>m</em> + <em>k</em>, <em>k</em>) · <em>F</em><sup><em>m</em> + <em>k</em></sup> / (<em>m</em> + <em>k</em>)!</span>.
+    Writing <em>j</em> for <em>m</em> + <em>k</em>, the product is a combination of the columns
+    <em>C</em><sub><em>j</em></sub> with weights C(<em>j</em>, <em>k</em>) · <em>d</em>(<em>j</em> − <em>k</em>).</p>
+    <p lang="fr">Multiplions maintenant <em>F</em>′ = Σ<sub><em>m</em></sub> <em>d</em>(<em>m</em>) ·
+    <em>F</em><sup><em>m</em></sup> / <em>m</em>! par <em>F</em><sup><em>k</em></sup> / <em>k</em>!. Les exposants de
+    <em>F</em> s'ajoutent, et les factorielles laissent un coefficient binomial : <span
+    class="nb">(<em>F</em><sup><em>m</em></sup> / <em>m</em>!) · (<em>F</em><sup><em>k</em></sup> /
+    <em>k</em>!)</span> = <span class="nb">C(<em>m</em> + <em>k</em>, <em>k</em>) · <em>F</em><sup><em>m</em> +
+    <em>k</em></sup> / (<em>m</em> + <em>k</em>)!</span>. En posant <em>j</em> = <em>m</em> + <em>k</em>, le produit
+    est une combinaison des colonnes <em>C</em><sub><em>j</em></sub> avec les poids C(<em>j</em>, <em>k</em>) ·
+    <em>d</em>(<em>j</em> − <em>k</em>).</p>
+
+    <div class="stage">
+      <p class="stage-title" id="ladder-c-title"></p>
+      <div class="ladder" id="ladder-c"></div>
+      <p class="total" id="ladder-c-total"></p>
+      <p lang="en" class="caption">In column 1 of the triangle, which is <em>k</em> = 0 in formula 2, the first and last
+      lines agree by the way <em>d</em> was found. That the same <em>d</em> works in every other column is what
+      formula 2 claims.</p>
+      <p class="caption" lang="fr">Dans la colonne 1 du triangle, qui correspond à <em>k</em> = 0 dans la formule 2,
+      la première et la dernière ligne s'accordent par la façon dont <em>d</em> a été trouvé. Que le même <em>d</em>
+      convienne dans toutes les autres colonnes, c'est ce qu'affirme la formule 2.</p>
+    </div>
+
+    <p lang="en">The last line is the sum of formula 2. It stops at <em>j</em> = <em>n</em> because column <em>j</em> is 0
+    above row <em>j</em>. In matrix words: each row of the triangle is the previous row multiplied by one fixed
+    matrix. Its entry in row <em>j</em> and column <em>k</em> + 1 is
+    C(<em>j</em>, <em>k</em>) · <em>d</em>(<em>j</em> − <em>k</em>) when <em>j</em> ≥ <em>k</em> and 0 otherwise, and
+    its column 0 is 0. It is called the production matrix of the triangle. The OEIS entry writes the same matrix
+    with its columns numbered one lower.</p>
+    <p lang="fr">La dernière ligne est la somme de la formule 2. Elle s'arrête à <em>j</em> = <em>n</em> parce que la
+    colonne <em>j</em> vaut 0 au-dessus de la ligne <em>j</em>. En termes de matrices : chaque ligne du triangle est
+    la ligne précédente multipliée par une matrice fixe. Son coefficient en ligne <em>j</em> et colonne <em>k</em> + 1
+    vaut C(<em>j</em>, <em>k</em>) · <em>d</em>(<em>j</em> − <em>k</em>) quand <em>j</em> ≥ <em>k</em> et 0 sinon, et
+    sa colonne 0 est nulle. On l'appelle la matrice de production du triangle. L'entrée de l'OEIS écrit la même
+    matrice avec des colonnes numérotées un cran plus bas.</p>
+
+    <div class="callout">
+      <p lang="en"><strong>What this card skipped.</strong> The written proof also does the following, and this card does
+      not.</p>
+      <p lang="fr"><strong>Ce que cette carte a laissé de côté.</strong> La preuve rédigée fait aussi ce qui suit, et
+      cette carte ne le fait pas.</p>
+      <p lang="en">It carries out the comparison of coefficients that turns the definition of <em>c</em> into
+      <em>G</em> · <em>F</em>′ = <em>x</em> · <em>F</em>′ − <em>F</em> (Lemma 2). It uses that
+      <span style="text-decoration:overline"><em>F</em></span> exists and that putting series inside one another
+      can be regrouped, (<em>f</em> ∘ <em>g</em>) ∘ <em>h</em> = <em>f</em> ∘ (<em>g</em> ∘ <em>h</em>). It
+      justifies reading an infinite sum of series one coefficient at a time in formula 2: only finitely many
+      terms reach a given coefficient. And it proves that the rule of step 2 counts digraphs (the
+      Proposition).</p>
+      <p lang="fr">Elle effectue la comparaison des coefficients qui transforme la définition de <em>c</em> en
+      <em>G</em> · <em>F</em>′ = <em>x</em> · <em>F</em>′ − <em>F</em> (lemme 2). Elle utilise le fait que <span
+      style="text-decoration:overline"><em>F</em></span> existe et que l'on peut regrouper les séries placées les unes
+      dans les autres, (<em>f</em> ∘ <em>g</em>) ∘ <em>h</em> = <em>f</em> ∘ (<em>g</em> ∘ <em>h</em>). Elle justifie
+      la lecture coefficient par coefficient d'une somme infinie de séries dans la formule 2 : seul un nombre fini de
+      termes atteint un coefficient donné. Et elle démontre que la règle de l'étape 2 compte les digraphes (la
+      Proposition).</p>
+      <p lang="en">One thing is quoted and proved nowhere here: that the coefficients of <em>R</em> are the polynomials of
+      A356145. The written proof takes this from a formula of that OEIS entry. The two formulas of step 3 do not
+      depend on it once <em>d</em> is defined through <em>R</em>, as in step 6.</p>
+      <p lang="fr">Une chose est citée et n'est démontrée nulle part ici : que les coefficients de <em>R</em> sont les
+      polynômes de A356145. La preuve rédigée le tire d'une formule de cette entrée de l'OEIS. Les deux formules de
+      l'étape 3 n'en dépendent pas dès lors que <em>d</em> est défini par <em>R</em>, comme à l'étape 6.</p>
+    </div>
+
+    <p lang="en">Back to arrows. The proof used one fact about <em>b</em>: <em>b</em>(1) = 1. For digraphs that is the
+    single point with its two loops. So both formulas hold for the triangle of step 1, and for every other
+    triangle built by the rule of step 2 from a first column that starts with 1.</p>
+    <p lang="fr">Retour aux flèches. La preuve a utilisé un seul fait sur <em>b</em> : <em>b</em>(1) = 1. Pour les
+    digraphes, c'est le point seul avec ses deux boucles. Les deux formules valent donc pour le triangle de l'étape 1,
+    et pour tout autre triangle construit par la règle de l'étape 2 à partir d'une première colonne qui commence par
+    1.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 7 -->
+  <section class="step" id="machine-did">
+    <span lang="en" class="step-no">Step 7</span>
+    <span class="step-no" lang="fr">Étape 7</span>
+    <h2 lang="en">What the machine did</h2>
+    <h2 lang="fr">Ce que la machine a fait</h2>
+    <p lang="en">For someone who works with generating functions this is not a hard problem. The identity of step 4 is
+    the standard description of such a triangle, called an exponential Riordan array, and formula 2 is its
+    classical production matrix. The model discovered nothing. Both formulas had been proved before: formula 1
+    by Marco Mantovanelli on <a href="https://mathoverflow.net/a/510377">MathOverflow</a> in April 2026, with
+    the same identity as in step 5, and formula 2 follows from an outline by Tom Copeland on
+    <a href="https://mathoverflow.net/a/490571">MathOverflow</a> in April 2025. The OEIS entry has recorded them
+    as true since 17 April 2026. A proof in Lean 4, a language in which a program checks every step, was merged
+    into a public repository by another contributor on 1 December 2026. The model read all of these before writing. The
+    <a href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a307804#readme">problem page</a>
+    credits them.</p>
+    <p lang="fr">Pour qui travaille avec les séries génératrices, ce n'est pas un problème difficile. L'identité de
+    l'étape 4 est la description standard d'un tel triangle, appelé tableau de Riordan exponentiel, et la formule 2
+    est sa matrice de production classique. Le modèle n'a rien découvert. Les deux formules avaient déjà été
+    démontrées : la formule 1 par Marco Mantovanelli sur <a href="https://mathoverflow.net/a/510377">MathOverflow</a>
+    en avril 2026, avec la même identité qu'à l'étape 5, et la formule 2 découle d'une esquisse de Tom Copeland sur <a
+    href="https://mathoverflow.net/a/490571">MathOverflow</a> en avril 2025. L'entrée de l'OEIS les note comme vraies
+    depuis le 17 avril 2026. Une preuve en Lean 4, un langage dans lequel un programme vérifie chaque étape, a été
+    fusionnée dans un dépôt public par un autre contributeur le 1er décembre 2026. Le modèle a lu tout cela avant
+    d'écrire. La <a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a307804/README.fr.md">page
+    du problème</a> les crédite.</p>
+    <p lang="en">The model wrote two things. One is a self-contained proof in plain mathematics, for every sequence of
+    fractions with <em>b</em>(1) = 1, then for digraphs. The other is a script that checks each lemma and each
+    claim in exact arithmetic: on random sequences up to row 12, on digraphs listed one by one up to 6 points,
+    against the first 10 rows of the OEIS entry, and on the digraph triangle up to row 16. Three deliberately
+    false statements make sure the checks can fail. An independent agent, started with a fresh context,
+    refereed the proof; its remarks are in the final text. No Lean proof was written or run for this problem
+    here.</p>
+    <p lang="fr">Le modèle a écrit deux choses. L'une est une preuve autonome en mathématiques ordinaires, pour toute
+    suite de fractions avec <em>b</em>(1) = 1, puis pour les digraphes. L'autre est un script qui vérifie chaque lemme
+    et chaque affirmation en arithmétique exacte : sur des suites aléatoires jusqu'à la ligne 12, sur les digraphes
+    énumérés un à un jusqu'à 6 points, sur les 10 premières lignes de l'entrée de l'OEIS, et sur le triangle des
+    digraphes jusqu'à la ligne 16. Trois énoncés volontairement faux garantissent que les vérifications peuvent
+    échouer. Un agent indépendant, lancé avec un contexte neuf, a relu la preuve ; ses remarques sont dans le texte
+    final. Aucune preuve Lean n'a été écrite ni exécutée ici pour ce problème.</p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="k" lang="en">Model</div><div class="k" lang="fr">Modèle</div>
+        <div class="v">Claude Fable 5.2</div>
+        <div class="n" lang="en">With helper agents on Claude Opus 5.5 and Claude Sonnet 5.5</div>
+        <div class="n" lang="fr">Avec des agents auxiliaires sur Claude Opus 5.5 et Claude Sonnet 5.5</div>
+      </div>
+      <div class="stat">
+        <div class="k">Tokens</div>
+        <div class="v" lang="en">9.9 million</div><div class="v" lang="fr">9,9 millions</div>
+        <div class="n" lang="en">95% are re-reads of earlier context; 92 000 were written by the model</div>
+        <div class="n" lang="fr">95 % sont des relectures du contexte précédent ; 92 000 ont été écrits par le modèle</div>
+      </div>
+      <div class="stat">
+        <div class="k" lang="en">Cost</div><div class="k" lang="fr">Coût</div>
+        <div class="v" lang="en">$9.56</div><div class="v" lang="fr">9,56 $</div>
+        <div class="n" lang="en">Estimate at API list prices of 3 November 2026</div>
+        <div class="n" lang="fr">Estimation au tarif public de l'API du 3 novembre 2026</div>
+      </div>
+      <div class="stat">
+        <div class="k" lang="en">Time</div><div class="k" lang="fr">Durée</div>
+        <div class="v">52 minutes</div>
+        <div class="n" lang="en">Of model work, in one session</div>
+        <div class="n" lang="fr">De travail du modèle, en une session</div>
+      </div>
+    </div>
+    <p lang="en" class="small">These figures cover the whole session, which also set up the repository this page belongs
+    to. The session ran on a subscription, so the cost is what the same work would have cost through the API.
+    The person chose the problem and did not check the mathematics. No mathematician has reviewed the
+    result.</p>
+    <p class="small" lang="fr">Ces chiffres couvrent toute la session, qui a aussi mis en place le dépôt auquel cette
+    page appartient. La session tournait sur un abonnement : le coût est donc ce que le même travail aurait coûté par
+    l'API. La personne a choisi le problème et n'a pas vérifié les mathématiques. Aucun mathématicien n'a relu le
+    résultat.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 8 -->
+  <section class="step" id="check">
+    <span lang="en" class="step-no">Step 8</span>
+    <span class="step-no" lang="fr">Étape 8</span>
+    <h2 lang="en">Check that you followed</h2>
+    <h2 lang="fr">Vérifiez que vous avez suivi</h2>
+    <details class="q">
+      <summary><span lang="en">Without the figure: how many digraphs on 3 points have exactly 2 pieces? Use the rule of step 2, with <em>b</em>(1) = 1 and <em>b</em>(2) = 2.</span><span lang="fr">Sans la figure : combien de digraphes sur 3 points ont exactement 2 morceaux ? Utilisez la règle de l'étape 2, avec <em>b</em>(1) = 1 et <em>b</em>(2) = 2.</span></summary>
+      <p lang="en">Look at the piece of point 3. If point 3 is alone, the two other points form one piece: <em>b</em>(2) = 2
+      ways. If point 3 has one companion, there are 2 choices for the companion, <em>b</em>(2) = 2 ways to wire
+      that piece, and the last point is alone with its two loops: 2 × 2 × 1 = 4 ways. If point 3 has two
+      companions there is only one piece. In total 2 + 4 = 6.</p>
+      <p lang="fr">Regardez le morceau du point 3. Si le point 3 est seul, les deux autres points forment un seul
+      morceau : <em>b</em>(2) = 2 façons. Si le point 3 a un compagnon, il y a 2 choix pour ce compagnon,
+      <em>b</em>(2) = 2 façons de câbler ce morceau, et le dernier point est seul avec ses deux boucles : 2 × 2 × 1 =
+      4 façons. Si le point 3 a deux compagnons, il n'y a qu'un morceau. Au total 2 + 4 = 6.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Take <em>b</em> = 1, 1, 1, … so that <em>F</em> = e<sup><em>x</em></sup> − 1. What does formula 2 become?</span><span lang="fr">Prenez <em>b</em> = 1, 1, 1, …, de sorte que <em>F</em> = e<sup><em>x</em></sup> − 1. Que devient la formule 2 ?</span></summary>
+      <p lang="en">Step 6 found <em>R</em>(<em>y</em>) = 1 + <em>y</em>, so <em>d</em>(0) = <em>d</em>(1) = 1 and every
+      other <em>d</em> is 0. Only two terms of formula 2 remain, <em>j</em> = <em>k</em> and
+      <em>j</em> = <em>k</em> + 1:</p>
+      <p lang="fr">L'étape 6 a trouvé <em>R</em>(<em>y</em>) = 1 + <em>y</em>, donc <em>d</em>(0) = <em>d</em>(1) = 1
+      et tous les autres <em>d</em> sont nuls. Il ne reste que deux termes dans la formule 2, <em>j</em> = <em>k</em>
+      et <em>j</em> = <em>k</em> + 1 :</p>
+      <p class="formula"><span class="nb"><em>T</em>(<em>n</em> + 1, <em>k</em> + 1)</span> =
+        <span class="nb"><em>T</em>(<em>n</em>, <em>k</em>)</span> +
+        <span class="nb">(<em>k</em> + 1) · <em>T</em>(<em>n</em>, <em>k</em> + 1)</span></p>
+      <p lang="en">This is the textbook recurrence for the number of ways to split <em>n</em> + 1 named things into
+      <em>k</em> + 1 groups: the new thing starts a group of its own, or joins one of the <em>k</em> + 1 groups
+      already there. Load "All ones" in step 2 and read <em>d</em> in step 3.</p>
+      <p lang="fr">C'est la récurrence classique du nombre de façons de répartir <em>n</em> + 1 objets nommés en
+      <em>k</em> + 1 groupes : le nouvel objet forme un groupe à lui seul, ou rejoint l'un des <em>k</em> + 1 groupes
+      déjà présents. Chargez « Que des 1 » à l'étape 2 et lisez <em>d</em> à l'étape 3.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Suppose <em>b</em>(1) = 2 instead of 1, with the same rule. What happens to the diagonal? Is formula 1 still right for <em>T</em>(2, 1)?</span><span lang="fr">Supposez <em>b</em>(1) = 2 au lieu de 1, avec la même règle. Qu'arrive-t-il à la diagonale ? La formule 1 est-elle encore juste pour <em>T</em>(2, 1) ?</span></summary>
+      <p lang="en">In the rule, the entry <em>T</em>(<em>n</em> + 1, <em>n</em> + 1) keeps only its term <em>i</em> = 0,
+      which is <em>b</em>(1) · <em>T</em>(<em>n</em>, <em>n</em>): the other terms use entries above the diagonal,
+      and those are 0. So the diagonal becomes 1, 2, 4, 8, … and is
+      no longer made of 1s.</p>
+      <p lang="fr">Dans la règle, <em>T</em>(<em>n</em> + 1, <em>n</em> + 1) ne garde que son terme <em>i</em> = 0,
+      qui vaut <em>b</em>(1) · <em>T</em>(<em>n</em>, <em>n</em>) : les autres termes utilisent des nombres situés
+      au-dessus de la diagonale, et ceux-ci valent 0. La diagonale devient donc 1, 2, 4, 8, … et n'est plus faite de
+      1.</p>
+      <p lang="en">The rule gives <em>T</em>(2, 1) = <em>b</em>(2), and the definition of <em>c</em> gives
+      <em>c</em>(1) = <em>b</em>(2). Formula 1 has a single term there:
+      <em>c</em>(1) · C(2, 2) · <em>T</em>(1, 1) = <em>b</em>(2) · <em>b</em>(1) = 2 · <em>b</em>(2). That is
+      twice the right value, unless <em>b</em>(2) = 0. So the hypothesis <em>b</em>(1) = 1 cannot be dropped.
+      The proof uses it three times: for the diagonal in step 4, for the last term
+      <em>c</em>(<em>n</em> − 1) · <em>b</em>(1) in step 5, and to undo <em>F</em> in step 6.</p>
+      <p lang="fr">La règle donne <em>T</em>(2, 1) = <em>b</em>(2), et la définition de <em>c</em> donne <em>c</em>(1)
+      = <em>b</em>(2). La formule 1 n'a là qu'un seul terme : <em>c</em>(1) · C(2, 2) · <em>T</em>(1, 1) =
+      <em>b</em>(2) · <em>b</em>(1) = 2 · <em>b</em>(2). C'est le double de la bonne valeur, sauf si <em>b</em>(2) =
+      0. L'hypothèse <em>b</em>(1) = 1 ne peut donc pas être abandonnée. La preuve l'utilise trois fois : pour la
+      diagonale à l'étape 4, pour le dernier terme <em>c</em>(<em>n</em> − 1) · <em>b</em>(1) à l'étape 5, et pour
+      défaire <em>F</em> à l'étape 6.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Harder: take <em>b</em>(<em>n</em>) = (<em>n</em> − 1)!, so that <em>F</em> = −ln(1 − <em>x</em>). Find the helpers <em>d</em> and <em>c</em> without the recurrences.</span><span lang="fr">Plus difficile : prenez <em>b</em>(<em>n</em>) = (<em>n</em> − 1)!, de sorte que <em>F</em> = −ln(1 − <em>x</em>). Trouvez les auxiliaires <em>d</em> et <em>c</em> sans les récurrences.</span></summary>
+      <p lang="en">Step 6 found <em>R</em>(<em>y</em>) = e<sup><em>y</em></sup>, so <em>d</em>(<em>n</em>) = 1 for every
+      <em>n</em>. Formula 2 becomes <em>T</em>(<em>n</em> + 1, <em>k</em> + 1) = Σ<sub><em>j</em></sub>
+      C(<em>j</em>, <em>k</em>) · <em>T</em>(<em>n</em>, <em>j</em>).</p>
+      <p lang="fr">L'étape 6 a trouvé <em>R</em>(<em>y</em>) = e<sup><em>y</em></sup>, donc <em>d</em>(<em>n</em>) = 1
+      pour tout <em>n</em>. La formule 2 devient <em>T</em>(<em>n</em> + 1, <em>k</em> + 1) = Σ<sub><em>j</em></sub>
+      C(<em>j</em>, <em>k</em>) · <em>T</em>(<em>n</em>, <em>j</em>).</p>
+      <p lang="en">For <em>c</em>, use <em>G</em> = <em>x</em> − <em>F</em> / <em>F</em>′ =
+      <em>x</em> + (1 − <em>x</em>) · ln(1 − <em>x</em>). Expanding the logarithm,
+      <em>G</em> = Σ<sub><em>i</em> ≥ 2</sub> <em>x</em><sup><em>i</em></sup> / (<em>i</em> · (<em>i</em> − 1)).
+      The number in front of <em>x</em><sup><em>i</em></sup> / <em>i</em>! is
+      <em>i</em>! / (<em>i</em> · (<em>i</em> − 1)) = (<em>i</em> − 2)!, and this is <em>c</em>(<em>i</em> − 1).
+      So <em>c</em>(<em>n</em>) = (<em>n</em> − 1)!: the helper <em>c</em> is the sequence <em>b</em> itself.
+      Load "Factorials" in step 2 and compare the helpers in step 3.</p>
+      <p lang="fr">Pour <em>c</em>, utilisez <em>G</em> = <em>x</em> − <em>F</em> / <em>F</em>′ = <em>x</em> + (1 −
+      <em>x</em>) · ln(1 − <em>x</em>). En développant le logarithme, <em>G</em> = Σ<sub><em>i</em> ≥ 2</sub>
+      <em>x</em><sup><em>i</em></sup> / (<em>i</em> · (<em>i</em> − 1)). Le nombre placé devant
+      <em>x</em><sup><em>i</em></sup> / <em>i</em>! est <em>i</em>! / (<em>i</em> · (<em>i</em> − 1)) = (<em>i</em> −
+      2)!, et c'est <em>c</em>(<em>i</em> − 1). Donc <em>c</em>(<em>n</em>) = (<em>n</em> − 1)! : l'auxiliaire
+      <em>c</em> est la suite <em>b</em> elle-même. Chargez « Factorielles » à l'étape 2 et comparez les auxiliaires à
+      l'étape 3.</p>
+    </details>
+  </section>
+
+  <section class="step" id="go-further">
+    <span lang="en" class="step-no">Go further</span>
+    <span class="step-no" lang="fr">Pour aller plus loin</span>
+    <h2 lang="en">The proof itself</h2>
+    <h2 lang="fr">La preuve elle-même</h2>
+    <ul lang="en">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a307804/proof.md">The written proof</a>, about three pages, with every step this card skipped.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a307804/scripts/verify.py">The verification script</a>: Python, no dependency, a few seconds.</li>
+      <li><a href="https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a307804.lean">A Lean 4 proof of the same statement</a>, by another contributor, in another repository. It was read before the written proof and was not compiled here.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a307804#readme">The problem page</a>, with the earlier proofs by other people.</li>
+    </ul>
+    <ul lang="fr">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a307804/proof.fr.md">La preuve
+      rédigée</a>, trois pages environ, avec toutes les étapes que cette carte a laissées de côté.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a307804/scripts/verify.py">Le
+      script de vérification</a> : Python, sans dépendance, quelques secondes.</li>
+      <li><a href="https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a307804.lean">Une preuve en
+      Lean 4 du même énoncé</a>, par un autre contributeur, dans un autre dépôt. Elle a été lue avant la preuve
+      rédigée et n'a pas été compilée ici.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a307804/README.fr.md">La page du
+      problème</a>, avec les preuves antérieures dues à d'autres personnes.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="page">
+  <span lang="en"><a href="../../">All problems</a> · Proofs here are written by language models and are not peer-reviewed unless
+  stated. Corrections are welcome through GitHub issues.</span>
+  <span lang="fr"><a href="../../">Tous les problèmes</a> · Les preuves présentées ici sont écrites par des modèles de
+  langage et ne sont pas relues par des pairs, sauf mention contraire. Les corrections sont bienvenues, dans les
+  issues GitHub.</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var C = window.Card, el = C.el, clear = C.clear, L = C.t;
+  var $ = function (id) { return document.getElementById(id); };
+  var N = 6;                       // the triangle is shown for rows and columns 0 to N
+  var ZERO = 0n, ONE = 1n;
+
+  // Text built here goes through L({ en: ..., fr: ... }); drawEverything draws it again when the language changes.
+  // L is Card.t. The usual alias t is taken: several callbacks below call a term of a sum t.
+  var POINT = [{ en: "point", fr: "point" }, { en: "points", fr: "points" }];
+  var PIECE = [{ en: "piece", fr: "morceau" }, { en: "pieces", fr: "morceaux" }];
+  var DRAWING = [{ en: "drawing", fr: "dessin" }, { en: "drawings", fr: "dessins" }];
+  function count(n, word) { return n + " " + L(word[n === 1 ? 0 : 1]); }     // "1 piece", "3 morceaux"
+
+  // ---------- header ----------
+  function renderBadges() {
+    var badges = clear($("badges"));
+    badges.appendChild(C.levelBadge(4));
+    badges.appendChild(C.statusBadge("proved"));
+    badges.appendChild(el("span.badge", L({ en: "known result", fr: "résultat connu" })));
+    badges.appendChild(el("span.badge.long", "Claude Fable 5.2, Opus 5.5, Sonnet 5.5 · " + C.tokens(9.9) + " · " +
+      L({ en: "about ", fr: "environ " }) + C.usd(9.56)));
+  }
+
+  // ---------- exact arithmetic ----------
+  var binom = [];
+  for (var a = 0; a <= N + 1; a++) {
+    binom[a] = [];
+    for (var r = 0; r <= N + 1; r++) {
+      binom[a][r] = r > a ? ZERO : (r === 0 ? ONE : binom[a - 1][r - 1] + binom[a - 1][r]);
+    }
+  }
+  function digitsOf(v) { var s = v.toString(); return s[0] === "-" ? "−" + s.slice(1) : s; }
+  function fmt(v) {                // thin spaces between groups of three digits, a true minus sign
+    var s = v.toString(), neg = s[0] === "-";
+    if (neg) s = s.slice(1);
+    if (s.length > 4) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return (neg ? "−" : "") + s;
+  }
+  function par(v) { return v < ZERO ? "(" + fmt(v) + ")" : fmt(v); }
+  function sumText(values) {
+    var kept = values.filter(function (v) { return v !== ZERO; });
+    return kept.length ? kept.map(par).join(" + ") : "0";
+  }
+  function total(values) { return values.reduce(function (s, v) { return s + v; }, ZERO); }
+  function html(spec, markup) { var node = el(spec); node.innerHTML = markup; return node; }
+  function verdict(ok, yes, no) { return el(ok ? "span.ok" : "span.ko", ok ? "✓ " + yes : "✗ " + no); }
+  function equalMark(ok) { return verdict(ok, L({ en: "equal", fr: "égal" }), L({ en: "different", fr: "différent" })); }
+  function equalLines(ok) {                   // the same verdict on the lines of a chain: "lignes" is feminine plural
+    return verdict(ok, L({ en: "equal", fr: "égales" }), L({ en: "different", fr: "différentes" }));
+  }
+  function sameAsCell(ok, n, k) {
+    var name = "T(" + n + ", " + k + ")";
+    return verdict(ok, L({ en: "equal to ", fr: "égal à " }) + name, L({ en: "not ", fr: "différent de " }) + name);
+  }
+  function drawingsNote(all, shown) {         // "· 14 drawings, the first 7 shown"
+    return "· " + count(all, DRAWING) +
+      (shown < all ? L({ en: ", the first " + shown + " shown", fr: ", les " + shown + " premiers affichés" }) : "");
+  }
+  function moreLabel(open, all) {
+    return open ? L({ en: "Show fewer drawings", fr: "Afficher moins de dessins" })
+      : L({ en: "Show all " + all + " drawings", fr: "Afficher les " + all + " dessins" });
+  }
+
+  // ---------- every 2-regular digraph on n points ----------
+  // A digraph is an n x n table of 0, 1, 2 with all row and column sums equal to 2.
+  function enumerate(n, keep) {
+    var options = [];
+    for (var i = 0; i < n; i++) {
+      var row = new Array(n).fill(0); row[i] = 2; options.push(row);
+      for (var j = i + 1; j < n; j++) { row = new Array(n).fill(0); row[i] = 1; row[j] = 1; options.push(row); }
+    }
+    var cap = new Array(n).fill(2), rows = [], counts = new Array(n + 1).fill(0), list = [];
+    function pieces() {
+      var parent = []; for (var x = 0; x < n; x++) parent.push(x);
+      function find(x) { while (parent[x] !== x) x = parent[x]; return x; }
+      for (var p = 0; p < n; p++) for (var q = 0; q < n; q++) {
+        if (rows[p][q]) { var u = find(p), v = find(q); if (u !== v) parent[Math.max(u, v)] = Math.min(u, v); }
+      }
+      var id = [], seen = {}, k = 0;
+      for (var y = 0; y < n; y++) { id.push(find(y)); if (!seen[id[y]]) { seen[id[y]] = true; k++; } }
+      return { id: id, k: k };
+    }
+    function fill(depth) {
+      if (depth === n) {
+        var pc = pieces();
+        counts[pc.k]++;
+        if (keep) list.push({ M: rows.map(function (r) { return r.slice(); }), id: pc.id, k: pc.k });
+        return;
+      }
+      options.forEach(function (row) {
+        for (var c = 0; c < n; c++) if (row[c] > cap[c]) return;
+        for (c = 0; c < n; c++) cap[c] -= row[c];
+        rows.push(row); fill(depth + 1); rows.pop();
+        for (c = 0; c < n; c++) cap[c] += row[c];
+      });
+    }
+    fill(0);
+    return { counts: counts, list: list };
+  }
+  var DRAWN = 4, COUNTED = 5, ENUM = {};
+  for (var en = 1; en <= COUNTED; en++) ENUM[en] = enumerate(en, en <= DRAWN);
+  var B6 = 160890n;                // b(6), copied from the OEIS data of scripts/verify.py (row 6, column 1)
+
+  // ---------- drawing one digraph ----------
+  var NS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  var LAYOUT = {
+    1: [[50, 64]],
+    2: [[27, 52], [73, 52]],
+    3: [[50, 27], [76, 71], [24, 71]],
+    4: [[26, 26], [74, 26], [74, 74], [26, 74]]
+  };
+  var MIDDLE = { 1: [50, 90], 2: [50, 52], 3: [50, 56], 4: [50, 50] };
+  var RADIUS = 7.5;
+  function unit(x, y) { var len = Math.sqrt(x * x + y * y) || 1; return [x / len, y / len]; }
+  function f1(x) { return x.toFixed(1); }
+  function describe(g) {
+    var arrows = [], n = g.M.length;
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
+      if (g.M[i][j]) {
+        arrows.push((i + 1) + L({ en: " to ", fr: " vers " }) + (j + 1) +
+          (g.M[i][j] === 2 ? L({ en: " twice", fr: " deux fois" }) : ""));
+      }
+    }
+    return L({ en: "Digraph on ", fr: "Digraphe sur " }) + count(n, POINT) + ", " + count(g.k, PIECE) +
+      L({ en: ". Arrows: ", fr: ". Flèches : " }) + arrows.join(", ") + ".";
+  }
+  // mark(i) gives the colour class of point i ("c0", "c1") or "" for the text colour.
+  function drawDigraph(g, mark, last) {
+    var n = g.M.length, pos = LAYOUT[n], mid = MIDDLE[n];
+    var pic = svg("svg", { "class": "dg", viewBox: "0 0 100 100", role: "img", "aria-label": describe(g) });
+    function cls(base, i) { var m = mark ? mark(i) : ""; return base + (m ? " " + m : ""); }
+    function head(tx, ty, dx, dy, i) {       // a triangle with its tip at (tx, ty), pointing along (dx, dy)
+      var len = 5.6, half = 2.9, bx = tx - dx * len, by = ty - dy * len;
+      pic.appendChild(svg("polygon", { "class": cls("head", i), points:
+        f1(tx) + "," + f1(ty) + " " + f1(bx - dy * half) + "," + f1(by + dx * half) + " " +
+        f1(bx + dy * half) + "," + f1(by - dx * half) }));
+    }
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) for (var copy = 0; copy < g.M[i][j]; copy++) {
+      var P = pos[i], Q = pos[j];
+      if (i === j) {                         // a loop, drawn away from the middle of the picture
+        var out = unit(P[0] - mid[0], P[1] - mid[1]), rho = copy ? 9.5 : 6, reach = RADIUS - 2.5;
+        pic.appendChild(svg("circle", { "class": cls("arc", i), r: rho,
+          cx: f1(P[0] + out[0] * (reach + rho)), cy: f1(P[1] + out[1] * (reach + rho)) }));
+        var fx = P[0] + out[0] * (reach + 2 * rho), fy = P[1] + out[1] * (reach + 2 * rho);
+        head(fx - out[1] * 2.8, fy + out[0] * 2.8, -out[1], out[0], i);
+      } else {                               // an arrow, bent to one side so that i to j and j to i do not overlap
+        var dir = unit(Q[0] - P[0], Q[1] - P[1]);
+        var bow = g.M[i][j] === 2 ? (copy ? 11 : 3.5) : 5;
+        var cx = (P[0] + Q[0]) / 2 - dir[1] * 2 * bow, cy = (P[1] + Q[1]) / 2 + dir[0] * 2 * bow;
+        var from = unit(cx - P[0], cy - P[1]), back = unit(cx - Q[0], cy - Q[1]);
+        var sx = P[0] + from[0] * RADIUS, sy = P[1] + from[1] * RADIUS;
+        var tx = Q[0] + back[0] * (RADIUS + 0.6), ty = Q[1] + back[1] * (RADIUS + 0.6);
+        pic.appendChild(svg("path", { "class": cls("arc", i), d:
+          "M" + f1(sx) + " " + f1(sy) + " Q" + f1(cx) + " " + f1(cy) + " " +
+          f1(tx + back[0] * 4.5) + " " + f1(ty + back[1] * 4.5) }));
+        head(tx, ty, -back[0], -back[1], i);
+      }
+    }
+    for (var p = 0; p < n; p++) {
+      pic.appendChild(svg("circle", { "class": cls("node", p) + (last && p === n - 1 ? " last" : ""),
+        cx: pos[p][0], cy: pos[p][1], r: RADIUS }));
+      pic.appendChild(svg("text", { x: pos[p][0], y: pos[p][1] + 0.4 }, String(p + 1)));
+    }
+    return el("div.dgbox", pic);
+  }
+
+  // ---------- step 1: the gallery ----------
+  var gallery = { n: 3, all: false }, GALLERY_CAP = 14;
+  function renderGallery() {
+    var n = gallery.n, data = ENUM[n], sum = 0;
+    Array.prototype.forEach.call($("gal-n").children, function (b) {
+      b.setAttribute("aria-pressed", Number(b.getAttribute("data-n")) === n ? "true" : "false");
+    });
+    var counts = clear($("gal-counts"));
+    for (var k = 1; k <= n; k++) {
+      sum += data.counts[k];
+      counts.appendChild(el("div.count.fade", el("div.v", fmt(BigInt(data.counts[k]))),
+        el("div.k", L({ en: "in ", fr: "en " }) + count(k, PIECE))));
+    }
+    counts.appendChild(el("div.count.sum.fade", el("div.v", fmt(BigInt(sum))),
+      el("div.k", L({ en: "in all, on ", fr: "en tout, sur " }) + count(n, POINT))));
+    var groups = clear($("gal-groups")), hidden = 0;
+    for (k = 1; k <= n; k++) {
+      var list = data.list.filter(function (g) { return g.k === k; });
+      var shown = gallery.all ? list : list.slice(0, GALLERY_CAP);
+      hidden += list.length - shown.length;
+      var box = el("div.dgs");
+      shown.forEach(function (g) { box.appendChild(drawDigraph(g)); });
+      groups.appendChild(el("div.group",
+        el("h4", count(k, PIECE), el("span.n", drawingsNote(list.length, shown.length))),
+        box));
+    }
+    var more = $("gal-more");
+    more.style.display = (hidden || gallery.all) && sum > GALLERY_CAP ? "" : "none";
+    more.textContent = moreLabel(gallery.all, sum);
+  }
+  for (var gn = 1; gn <= DRAWN; gn++) {
+    (function (value) {
+      var b = el("button.btn", { type: "button", "data-n": String(value) }, String(value));
+      b.addEventListener("click", function () { gallery.n = value; gallery.all = false; renderGallery(); });
+      $("gal-n").appendChild(b);
+    })(gn);
+  }
+  $("gal-more").addEventListener("click", function () { gallery.all = !gallery.all; renderGallery(); });
+
+  // ---------- the sequence b, the triangle and the two helpers ----------
+  function digraphB() {
+    var b = [null];
+    for (var m = 1; m <= COUNTED; m++) b.push(BigInt(ENUM[m].counts[1]));
+    b.push(B6);
+    return b;
+  }
+  var PRESETS = [
+    { id: "digraphs", label: { en: "2-regular digraphs", fr: "Digraphes 2-réguliers" }, make: digraphB,
+      note: { en: "b(n) is the number of one-piece 2-regular digraphs on n points. The page counts b(1) to b(5) itself. " +
+            "b(6) = 160 890 is the OEIS value stored in the verification script, which confirms it by listing all digraphs on 6 points.",
+        fr: "b(n) est le nombre de digraphes 2-réguliers d'un seul morceau sur n points. La page compte elle-même b(1) à b(5). " +
+            "b(6) = 160 890 est la valeur de l'OEIS enregistrée dans le script de vérification, qui la confirme en énumérant tous les digraphes sur 6 points." } },
+    { id: "ones", label: { en: "All ones", fr: "Que des 1" }, make: function () { return [null, 1n, 1n, 1n, 1n, 1n, 1n]; },
+      note: { en: "b(n) = 1. The triangle then counts the ways to split n named things into k groups " +
+            "(Stirling numbers of the second kind). A classical fact, by the same last-point argument.",
+        fr: "b(n) = 1. Le triangle compte alors les façons de répartir n objets nommés en k groupes " +
+            "(nombres de Stirling de seconde espèce). Un fait classique, par le même argument du dernier point." } },
+    { id: "fact", label: { en: "Factorials", fr: "Factorielles" }, make: function () { return [null, 1n, 1n, 2n, 6n, 24n, 120n]; },
+      note: { en: "b(n) = (n − 1)!. The triangle then counts the permutations of n things with k cycles " +
+            "(Stirling numbers of the first kind). A classical fact, by the same last-point argument.",
+        fr: "b(n) = (n − 1)!. Le triangle compte alors les permutations de n objets ayant k cycles " +
+            "(nombres de Stirling de première espèce). Un fait classique, par le même argument du dernier point." } },
+    { id: "random", label: { en: "Random", fr: "Aléatoire" }, make: function () {
+        var b = [null, 1n];
+        for (var m = 2; m <= N; m++) b.push(BigInt(Math.floor(Math.random() * 19) - 9));
+        return b;
+      },
+      note: { en: "Whole numbers drawn at random between −9 and 9. They count nothing. The rule and the two formulas do not mind.",
+        fr: "Des nombres entiers tirés au hasard entre −9 et 9. Ils ne dénombrent rien. La règle et les deux formules ne s'en soucient pas." } }
+  ];
+  var CUSTOM_NOTE = { en: "Your own numbers. b(1) stays 1: the third question of step 8 says what breaks otherwise.",
+    fr: "Vos propres nombres. b(1) reste égal à 1 : la troisième question de l'étape 8 dit ce qui ne marche plus sinon." };
+  var state = { preset: "digraphs", b: digraphB(), n: 4, k: 2, formula: "b", ruleAll: false };
+  var model = null, refocus = null;
+
+  function compute() {
+    var b = state.b, T = [], n, k, i, j, m, s;
+    for (n = 0; n <= N; n++) { T.push([]); for (k = 0; k <= N; k++) T[n].push(ZERO); }
+    T[0][0] = ONE;
+    for (n = 0; n < N; n++) for (k = 0; k < N; k++) {
+      s = ZERO;
+      for (i = 0; i <= n; i++) s += binom[n][i] * b[i + 1] * T[n - i][k];
+      T[n + 1][k + 1] = s;
+    }
+    var c = [ZERO];                          // c(0) to c(N - 1)
+    for (n = 1; n <= N - 1; n++) {
+      s = BigInt(n) * b[n + 1];
+      for (j = 1; j <= n - 1; j++) s -= binom[n + 1][j + 1] * b[n - j + 1] * c[j];
+      c.push(s);
+    }
+    var d = [], known = [];                  // d(0) to d(N - 1), from R(F) = F' read coefficient by coefficient
+    for (n = 0; n <= N - 1; n++) {
+      s = ZERO;
+      for (m = 0; m < n; m++) s += d[m] * T[n][m];
+      known.push(s);
+      d.push(b[n + 1] - s);
+    }
+    model = { b: b, T: T, c: c, d: d, known: known };
+  }
+
+  // The three sums, term by term. Each returns a list of terms with a `value`.
+  function ruleTerms(n, k) {                 // T(n, k) by the rule of step 2, n >= 1, k >= 1
+    var out = [], m = n - 1;
+    for (var i = 0; i <= m; i++) {
+      out.push({ i: i, choose: binom[m][i], piece: model.b[i + 1], rest: model.T[m - i][k - 1], row: m - i,
+        value: binom[m][i] * model.b[i + 1] * model.T[m - i][k - 1] });
+    }
+    return out;
+  }
+  function formula1Terms(n, k) {             // (n - k) T(n, k), for 1 <= k <= n
+    var out = [];
+    for (var j = 2; j <= n - k + 1; j++) {
+      out.push({ j: j, c: model.c[j - 1], choose: binom[n][j], t: model.T[n - j + 1][k], row: n - j + 1,
+        value: model.c[j - 1] * binom[n][j] * model.T[n - j + 1][k] });
+    }
+    return out;
+  }
+  function formula2Terms(n, k) {             // T(n, k) from row n - 1, for n >= 1, k >= 1
+    var out = [], m = n - 1, q = k - 1;
+    for (var j = q; j <= m; j++) {
+      out.push({ j: j, choose: binom[j][q], d: model.d[j - q], t: model.T[m][j],
+        value: binom[j][q] * model.d[j - q] * model.T[m][j] });
+    }
+    return out;
+  }
+
+  // ---------- the triangle, drawn in steps 2 and 3 ----------
+  function select(n, k, hostId) {
+    state.n = n; state.k = k; state.ruleAll = false;
+    refocus = { host: hostId, n: n, k: k };
+    renderAll();
+  }
+  function renderTriangle(hostId, marks) {
+    var host = clear($(hostId)), T = model.T;
+    var table = el("table.tri"), top = el("tr", el("th", { scope: "col" }, "n \\ k"));
+    for (var k = 0; k <= N; k++) top.appendChild(el("th", { scope: "col" }, String(k)));
+    table.appendChild(el("thead", top));
+    var body = el("tbody");
+    for (var n = 0; n <= N; n++) {
+      var tr = el("tr", el("th", { scope: "row" }, String(n)));
+      for (k = 0; k <= N; k++) {
+        if (k > n) { tr.appendChild(el("td")); continue; }
+        var value = T[n][k], mark = marks(n, k), cell;
+        if (n >= 1 && k >= 1) {
+          cell = el("button.cell", { type: "button", "data-n": String(n), "data-k": String(k),
+            "aria-pressed": n === state.n && k === state.k ? "true" : "false",
+            "aria-label": "T(" + n + ", " + k + ") = " + fmt(value) +
+              (mark === "tgt" ? L({ en: ", cell being rebuilt", fr: ", case reconstruite" })
+                : mark === "src" ? L({ en: ", cell used", fr: ", case utilisée" }) : "") }, digitsOf(value));
+          (function (nn, kk) { cell.addEventListener("click", function () { select(nn, kk, hostId); }); })(n, k);
+        } else {
+          cell = el("span.cell", digitsOf(value));
+        }
+        tr.appendChild(el("td" + (mark ? "." + mark : "") + (value === ZERO ? ".zero" : ""), cell));
+      }
+      body.appendChild(tr);
+    }
+    table.appendChild(body);
+    host.appendChild(table);
+  }
+  function chip(text) { return el("span.w", text); }
+  function times() { return el("span.x", "×"); }
+
+  // ---------- step 2 ----------
+  function renderSeq() {
+    Array.prototype.forEach.call($("presets").children, function (b, index) {
+      b.textContent = L(PRESETS[index].label);
+      b.setAttribute("aria-pressed", b.getAttribute("data-p") === state.preset ? "true" : "false");
+    });
+    var seq = clear($("seq"));
+    for (var m = 1; m <= N; m++) {
+      var input = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", value: state.b[m].toString(),
+        "aria-label": "b(" + m + ")" + (m === 1 ? L({ en: ", fixed at 1", fr: ", fixé à 1" }) : "") });
+      if (m === 1) input.setAttribute("readonly", "");
+      else (function (index, field) {
+        field.addEventListener("change", function () {
+          var text = field.value.replace(/−/g, "-").replace(/[\s ]/g, "");
+          if (/^-?\d{1,6}$/.test(text)) {
+            state.b = state.b.slice(); state.b[index] = BigInt(text); state.preset = "custom";
+          }
+          renderAll();
+        });
+        field.addEventListener("keydown", function (e) { if (e.key === "Enter") field.blur(); });
+      })(m, input);
+      seq.appendChild(el("label", "b(" + m + ")", input));
+    }
+    var preset = PRESETS.filter(function (p) { return p.id === state.preset; })[0];
+    $("seq-note").textContent = L(preset ? preset.note : CUSTOM_NOTE);
+  }
+  PRESETS.forEach(function (p) {
+    var b = el("button.btn", { type: "button", "data-p": p.id });      // renderSeq writes its label
+    b.addEventListener("click", function () { state.preset = p.id; state.b = p.make(); state.ruleAll = false; renderAll(); });
+    $("presets").appendChild(b);
+  });
+
+  var RULE_CAP = 7;
+  function renderRule() {
+    var n = state.n, k = state.k, m = n - 1, terms = ruleTerms(n, k), digraphs = state.preset === "digraphs";
+    renderTriangle("tri-rule", function (r, q) {
+      if (r === n && q === k) return "tgt";
+      return q === k - 1 && r <= m ? "src" : "";
+    });
+    $("rule-title").textContent = "T(" + n + ", " + k + ") = " + fmt(model.T[n][k]) +
+      L({ en: ", rebuilt by the rule", fr: ", reconstruit par la règle" }) +
+      (digraphs ? L({ en: ": remove the piece of point ", fr: " : on retire le morceau du point " }) + n : "");
+    var box = clear($("rule-terms"));
+    terms.forEach(function (t) {
+      var who = "i = " + t.i;
+      if (digraphs) {
+        who += t.i === 0
+          ? L({ en: ": point " + n + " alone", fr: " : le point " + n + " seul" })
+          : L({ en: ": with " + t.i + (t.i === 1 ? " other point" : " other points"),
+                fr: " : avec " + t.i + (t.i === 1 ? " autre point" : " autres points") });
+      }
+      box.appendChild(el("div.term",
+        el("span.who", who),
+        chip("C(" + m + ", " + t.i + ") = " + fmt(t.choose)), times(),
+        el("span.res.r1", "b(" + (t.i + 1) + ") = " + fmt(t.piece)), times(),
+        el("span.res.r0", "T(" + t.row + ", " + (k - 1) + ") = " + fmt(t.rest)),
+        el("span.val", "= " + fmt(t.value))));
+    });
+    var sum = total(terms.map(function (t) { return t.value; }));
+    var line = clear($("rule-total"));
+    line.appendChild(document.createTextNode(sumText(terms.map(function (t) { return t.value; })) + " = " + fmt(sum) + " "));
+    line.appendChild(sameAsCell(sum === model.T[n][k], n, k));
+
+    var draw = clear($("rule-draw"));
+    if (!digraphs) {
+      draw.appendChild(el("p.small", { style: "margin:14px 0 0" },
+        L({ en: "Drawings are shown for the sequence of digraphs only. For another sequence the rule is all there is.",
+            fr: "Les dessins ne sont montrés que pour la suite des digraphes. Pour une autre suite, il n'y a que la règle." })));
+      return;
+    }
+    if (n > DRAWN) {
+      draw.appendChild(el("p.small", { style: "margin:14px 0 0" },
+        L({ en: "The page draws digraphs on up to " + DRAWN + " points. Choose a cell in rows 1 to " + DRAWN + " to see them.",
+            fr: "La page dessine les digraphes jusqu'à " + DRAWN + " points. Choisissez une case des lignes 1 à " + DRAWN +
+              " pour les voir." })));
+      return;
+    }
+    var list = ENUM[n].list.filter(function (g) { return g.k === k; }), hidden = 0;
+    function mark(g) { return function (p) { return g.id[p] === g.id[n - 1] ? "c1" : "c0"; }; }
+    terms.forEach(function (t) {
+      var part = list.filter(function (g) {
+        return g.id.filter(function (id) { return id === g.id[n - 1]; }).length === t.i + 1;
+      });
+      if (!part.length) return;
+      var shown = state.ruleAll ? part : part.slice(0, RULE_CAP);
+      hidden += part.length - shown.length;
+      var grid = el("div.dgs");
+      shown.forEach(function (g) { grid.appendChild(drawDigraph(g, mark(g), true)); });
+      draw.appendChild(el("div.group",
+        el("h4", "i = " + t.i,
+          el("span.res.r1", L({ en: "piece of point " + n + ": ", fr: "morceau du point " + n + " : " }) + count(t.i + 1, POINT)),
+          t.i < m ? el("span.res.r0", L({ en: "the rest: ", fr: "le reste : " }) + count(m - t.i, POINT)) : null,
+          el("span.n", drawingsNote(part.length, shown.length))),
+        grid));
+    });
+    if (hidden || state.ruleAll) {
+      var more = el("button.btn", { type: "button" },
+        moreLabel(state.ruleAll, list.length));
+      more.addEventListener("click", function () { state.ruleAll = !state.ruleAll; renderRule(); });
+      draw.appendChild(el("div.more", more));
+    }
+    draw.appendChild(el("p.small", { style: "margin:12px 0 0" },
+      L({ en: "The count of each group is the product on the matching line above. Point " + n + " has a thicker ring. " +
+            "Its piece is made of the points joined to it by arrows; it is drawn in the colour of the mark \"piece of point " +
+            n + "\", and the other points in the colour of the mark \"the rest\".",
+          fr: "Le nombre de dessins de chaque groupe est le produit de la ligne correspondante ci-dessus. Le point " + n +
+            " a un cercle plus épais. Son morceau est formé des points que des flèches relient à lui ; il est dessiné dans " +
+            "la couleur de la marque « morceau du point " + n + " », et les autres points dans la couleur de la marque " +
+            "« le reste »." })));
+  }
+
+  // ---------- step 3 ----------
+  var FORMULAS = [["b", { en: "Formula 1: one column", fr: "Formule 1 : une colonne" }],
+    ["c", { en: "Formula 2: row to row", fr: "Formule 2 : de ligne en ligne" }]];
+  FORMULAS.forEach(function (f) {
+    var b = el("button.btn", { type: "button", "data-f": f[0] });      // renderFormula writes its label
+    b.addEventListener("click", function () { state.formula = f[0]; renderFormula(); });
+    $("formula-toggle").appendChild(b);
+  });
+  function renderFormula() {
+    var n = state.n, k = state.k, T = model.T, first = state.formula === "b";
+    Array.prototype.forEach.call($("formula-toggle").children, function (b, index) {
+      b.textContent = L(FORMULAS[index][1]);
+      b.setAttribute("aria-pressed", b.getAttribute("data-f") === state.formula ? "true" : "false");
+    });
+    var hc = clear($("helpers-c")), hd = clear($("helpers-d"));
+    hc.appendChild(el("span.name", L({ en: "Helper c", fr: "Auxiliaire c" })));
+    for (var j = 1; j <= N - 1; j++) hc.appendChild(chip("c(" + j + ") = " + fmt(model.c[j])));
+    hd.appendChild(el("span.name", L({ en: "Helper d", fr: "Auxiliaire d" })));
+    for (j = 0; j <= N - 1; j++) hd.appendChild(chip("d(" + j + ") = " + fmt(model.d[j])));
+
+    var title = $("formula-title"), box = clear($("formula-terms")), line = clear($("formula-total")), terms, sum;
+    if (first) {
+      renderTriangle("tri-formula", function (r, q) {
+        if (r === n && q === k) return "tgt";
+        return q === k && r >= k && r < n ? "src" : "";
+      });
+      if (k === n) {
+        title.textContent = "T(" + n + ", " + n + ") = 1" + L({ en: " is on the diagonal", fr: " est sur la diagonale" });
+        box.appendChild(el("p.small", { style: "margin:0" },
+          L({ en: "Formula 1 is stated below the diagonal only: on it, n − k = 0 and there is nothing above to add up. " +
+                "The diagonal is always 1, as step 4 shows. Choose a cell below it.",
+              fr: "La formule 1 n'est énoncée que sous la diagonale : sur elle, n − k = 0 et il n'y a rien à additionner " +
+                "au-dessus. La diagonale vaut toujours 1, comme le montre l'étape 4. Choisissez une case en dessous." })));
+      } else {
+        title.textContent = "T(" + n + ", " + k + ") = " + fmt(T[n][k]) +
+          L({ en: ", rebuilt from the cells above it", fr: ", reconstruit à partir des cases situées au-dessus" });
+        terms = formula1Terms(n, k);
+        terms.forEach(function (t) {
+          box.appendChild(el("div.term", el("span.who", "j = " + t.j),
+            chip("c(" + (t.j - 1) + ") = " + fmt(t.c)), times(),
+            chip("C(" + n + ", " + t.j + ") = " + fmt(t.choose)), times(),
+            el("span.res.r0", "T(" + t.row + ", " + k + ") = " + fmt(t.t)),
+            el("span.val", "= " + fmt(t.value))));
+        });
+        sum = total(terms.map(function (t) { return t.value; }));
+        var quotient = sum / BigInt(n - k), exact = sum === quotient * BigInt(n - k);
+        line.appendChild(document.createTextNode(sumText(terms.map(function (t) { return t.value; })) + " = " + fmt(sum) +
+          L({ en: ", divided by n − k = " + (n - k) + ": ", fr: ", divisé par n − k = " + (n - k) + " : " }) +
+          (exact ? fmt(quotient) : fmt(sum) + " / " + (n - k)) + " "));
+        line.appendChild(sameAsCell(exact && quotient === T[n][k], n, k));
+      }
+    } else {
+      renderTriangle("tri-formula", function (r, q) {
+        if (r === n && q === k) return "tgt";
+        return r === n - 1 && q >= k - 1 ? "src" : "";
+      });
+      title.textContent = "T(" + n + ", " + k + ") = " + fmt(T[n][k]) +
+        L({ en: ", rebuilt from row " + (n - 1) + ": formula 2 read with n = " + (n - 1) + " and k = " + (k - 1),
+            fr: ", reconstruit à partir de la ligne " + (n - 1) + " : la formule 2 lue avec n = " + (n - 1) + " et k = " + (k - 1) });
+      terms = formula2Terms(n, k);
+      terms.forEach(function (t) {
+        box.appendChild(el("div.term", el("span.who", "j = " + t.j),
+          chip("C(" + t.j + ", " + (k - 1) + ") = " + fmt(t.choose)), times(),
+          chip("d(" + (t.j - k + 1) + ") = " + fmt(t.d)), times(),
+          el("span.res.r0", "T(" + (n - 1) + ", " + t.j + ") = " + fmt(t.t)),
+          el("span.val", "= " + fmt(t.value))));
+      });
+      sum = total(terms.map(function (t) { return t.value; }));
+      line.appendChild(document.createTextNode(sumText(terms.map(function (t) { return t.value; })) + " = " + fmt(sum) + " "));
+      line.appendChild(sameAsCell(sum === T[n][k], n, k));
+    }
+
+    var cells1 = 0, good1 = 0, cells2 = 0, good2 = 0;
+    for (var r = 1; r <= N; r++) for (var q = 1; q <= r; q++) {
+      if (q < r) {
+        cells1++;
+        if (total(formula1Terms(r, q).map(function (t) { return t.value; })) === BigInt(r - q) * T[r][q]) good1++;
+      }
+      cells2++;
+      if (total(formula2Terms(r, q).map(function (t) { return t.value; })) === T[r][q]) good2++;
+    }
+    var tally = clear($("tally"));
+    tally.appendChild(document.createTextNode(L({
+      en: "In this table, for this sequence: formula 1 is right in " + good1 + " of the " + cells1 +
+        " cells below the diagonal, formula 2 in " + good2 + " of the " + cells2 + " cells. ",
+      fr: "Dans ce tableau, pour cette suite : la formule 1 est juste dans " + good1 + " des " + cells1 +
+        " cases sous la diagonale, la formule 2 dans " + good2 + " des " + cells2 + " cases. " })));
+    tally.appendChild(verdict(good1 === cells1 && good2 === cells2,
+      L({ en: "all equal", fr: "tout concorde" }), L({ en: "some differ", fr: "il y a des écarts" })));
+    tally.appendChild(document.createTextNode(L({
+      en: " In column 1, formula 2 holds by the way the page computes d (step 6): " +
+        "the real tests of formula 2 are the " + (cells2 - N) + " other cells.",
+      fr: " Dans la colonne 1, la formule 2 est vraie par la façon dont la page calcule d (étape 6) : " +
+        "les vrais tests de la formule 2 sont les " + (cells2 - N) + " autres cases." })));
+  }
+
+  // ---------- step 4 ----------
+  for (var ck = 1; ck <= N; ck++) {
+    (function (value) {
+      var b = el("button.btn", { type: "button", "data-k": String(value) }, String(value));
+      b.addEventListener("click", function () {
+        state.k = value;
+        if (state.n <= value) state.n = Math.min(N, value + 1);
+        state.ruleAll = false;
+        renderAll();
+      });
+      $("col-k").appendChild(b);
+    })(ck);
+  }
+  function seriesPower(k) {                  // n-th coefficients of F^k / k!, by repeated multiplication
+    var F = [ZERO], P = [ONE], n, i, step;
+    for (n = 1; n <= N; n++) { F.push(model.b[n]); P.push(ZERO); }
+    var fact = ONE;
+    for (step = 1; step <= k; step++) {
+      var next = [];
+      for (n = 0; n <= N; n++) {
+        var s = ZERO;
+        for (i = 0; i <= n; i++) s += binom[n][i] * P[i] * F[n - i];
+        next.push(s);
+      }
+      P = next; fact *= BigInt(step);
+    }
+    return P.map(function (v) { return { value: v / fact, exact: v % fact === ZERO }; });
+  }
+  function renderColumn() {
+    var k = state.k, power = seriesPower(k), body = clear(document.querySelector("#col-table tbody"));
+    Array.prototype.forEach.call($("col-k").children, function (b) {
+      b.setAttribute("aria-pressed", Number(b.getAttribute("data-k")) === k ? "true" : "false");
+    });
+    var parts = [];
+    for (var n = 1; n <= N; n++) {
+      var ok = power[n].exact && power[n].value === model.T[n][k];
+      body.appendChild(el("tr" + (n === state.n ? ".hit" : ""),
+        el("td.num", String(n)), el("td.num", fmt(power[n].value)), el("td.num", fmt(model.T[n][k])),
+        el("td", equalMark(ok),
+          n === state.n ? el("span.small", L({ en: " ← row of your cell", fr: " ← ligne de votre case" })) : null)));
+      if (power[n].value !== ZERO) {
+        parts.push('<span class="nb">' + par(power[n].value) + " · " +
+          (n === 1 ? "<em>x</em>" : "<em>x</em><sup>" + n + "</sup> / " + n + "!") + "</span>");
+      }
+    }
+    $("col-series").innerHTML = (k === 1 ? "<em>F</em>" : "<em>F</em><sup>" + k + "</sup> / " + k + "!") + " = " +
+      (parts.length ? parts.join(" + ") + " + …" : "0 + …");
+  }
+
+  // ---------- step 5 ----------
+  function coefficientGF(n) {                // n-th coefficient of G F'
+    var s = ZERO;
+    for (var i = 2; i <= n; i++) s += binom[n][i] * model.c[i - 1] * model.b[n - i + 1];
+    return s;
+  }
+  function renderLemma2() {
+    var body = clear(document.querySelector("#lemma2 tbody"));
+    for (var n = 1; n <= N; n++) {
+      var left = BigInt(n - 1) * model.b[n], right = coefficientGF(n);
+      body.appendChild(el("tr", el("td.num", String(n)), el("td.num", fmt(left)), el("td.num", fmt(right)),
+        el("td", equalMark(left === right))));
+    }
+  }
+  function rung(expr, value, how) {
+    return el("div.rung", html("div.expr", expr), el("div.val", fmt(value)), html("div.how", how));
+  }
+  function why(text) { return html("div.why", "<b>=</b> " + L({ en: "because ", fr: "car " }) + text); }
+  function sub(text) { return "<sub>" + text + "</sub>"; }
+  function here() { return L({ en: " (here ", fr: " (ici " }) + "<em>C</em>" + sub(0) + " = 1)"; }
+  function sumOver(index) { return L({ en: "sum over " + index + " of ", fr: "somme sur " + index + " de " }); }
+  function ladderTitle(index, n, k) {
+    return L({ en: "Coefficient number " + index + " of four equal series, for the cell ",
+               fr: "Coefficient numéro " + index + " de quatre séries égales, pour la case " }) +
+      "<em>T</em>(" + n + ", " + k + ")";
+  }
+  function renderLadderB() {
+    var n = state.n, k = state.k, T = model.T, b = model.b, i;
+    var Ck = "<em>C</em>" + sub(k), Cp = k === 1 ? "" : " · <em>C</em>" + sub(k - 1);
+    $("ladder-b-title").innerHTML = ladderTitle(n, n, k);
+    var first = BigInt(n - k) * T[n][k];
+    var second = [], third = [];
+    for (i = 1; i <= n; i++) {
+      second.push(binom[n][i] * BigInt(i - 1) * b[i] * T[n - i][k - 1]);
+      third.push(binom[n][i] * coefficientGF(i) * T[n - i][k - 1]);
+    }
+    var fourth = formula1Terms(n, k);
+    var values = [first, total(second), total(third), total(fourth.map(function (t) { return t.value; }))];
+    var box = clear($("ladder-b"));
+    box.appendChild(rung("<em>x</em> · " + Ck + "′ − " + k + " · " + Ck, values[0],
+      "(n − k) × T(" + n + ", " + k + ") = " + (n - k) + " × " + fmt(T[n][k])));
+    box.appendChild(why(Ck + "′ = <em>F</em>′" + Cp + L({ en: " and ", fr: " et " }) + k + " · " + Ck + " = <em>F</em>" + Cp +
+      (k === 1 ? here() : "")));
+    box.appendChild(rung("(<em>x</em> · <em>F</em>′ − <em>F</em>)" + Cp, values[1],
+      sumOver("i") + "C(" + n + ", i) × (i − 1)·b(i) × T(" + n + " − i, " + (k - 1) + ") = " + sumText(second)));
+    box.appendChild(why("<em>x</em> · <em>F</em>′ − <em>F</em> = <em>G</em> · <em>F</em>′" +
+      L({ en: ", the identity above", fr: ", l'identité ci-dessus" })));
+    box.appendChild(rung("<em>G</em> · <em>F</em>′" + Cp, values[2],
+      L({ en: "the same sum, with the coefficient of G·F′ in place of (i − 1)·b(i) = ",
+          fr: "la même somme, avec le coefficient de G·F′ à la place de (i − 1)·b(i) = " }) + sumText(third)));
+    box.appendChild(why("<em>F</em>′" + Cp + " = " + Ck + "′" + L({ en: " once more", fr: ", de nouveau" })));
+    box.appendChild(rung("<em>G</em> · " + Ck + "′", values[3],
+      sumOver("j") + "c(j − 1) × C(" + n + ", j) × T(" + n + " − j + 1, " + k + ") = " +
+      (fourth.length ? fourth.map(function (t) { return par(t.c) + "×" + fmt(t.choose) + "×" + par(t.t); }).join(" + ") +
+        " = " + sumText(fourth.map(function (t) { return t.value; })) : L({ en: "0 (no term)", fr: "0 (aucun terme)" }))));
+    var same = values.every(function (v) { return v === values[0]; });
+    var line = clear($("ladder-b-total"));
+    if (k === n) {
+      line.appendChild(document.createTextNode(
+        L({ en: "On the diagonal the four lines give ", fr: "Sur la diagonale, les quatre lignes donnent " }) + fmt(values[0]) +
+        L({ en: ": the chain holds and says nothing new. ", fr: " : la chaîne tient et ne dit rien de nouveau. " })));
+      line.appendChild(equalLines(same));
+    } else {
+      line.appendChild(document.createTextNode(
+        L({ en: "The four lines give ", fr: "Les quatre lignes donnent " }) + fmt(values[0]) +
+        L({ en: ". Divided by n − k = " + (n - k) + ": ", fr: ". Divisé par n − k = " + (n - k) + " : " }) +
+        fmt(T[n][k]) + " = T(" + n + ", " + k + ") "));
+      line.appendChild(equalLines(same));
+    }
+  }
+
+  // ---------- step 6 ----------
+  function renderD() {
+    var body = clear(document.querySelector("#d-table tbody")), b = model.b;
+    var closed = [ONE, b[2], b[3] - b[2] * b[2], b[4] - 4n * b[2] * b[3] + 3n * b[2] * b[2] * b[2]];
+    for (var n = 0; n <= N - 1; n++) {
+      body.appendChild(el("tr",
+        el("td.num", String(n)), el("td.num", fmt(b[n + 1])), el("td.num", fmt(model.known[n])),
+        el("td.num", el("strong", fmt(model.d[n]))),
+        n < closed.length ? el("td", equalMark(closed[n] === model.d[n]))
+          : el("td.muted", L({ en: "not quoted", fr: "non cité" }))));
+    }
+  }
+  function renderLadderC() {
+    var n = state.n, k = state.k, m = n - 1, q = k - 1, T = model.T, i, p;
+    var Cq = q === 0 ? "" : " · <em>C</em>" + sub(q);
+    $("ladder-c-title").innerHTML = ladderTitle(m, n, k);
+    var second = ruleTerms(n, k).map(function (t) { return t.value; }), third = [];
+    for (i = 0; i <= m; i++) {
+      var inner = ZERO;
+      for (p = 0; p <= i; p++) inner += model.d[p] * T[i][p];
+      third.push(binom[m][i] * inner * T[m - i][q]);
+    }
+    var fourth = formula2Terms(n, k);
+    var values = [T[n][k], total(second), total(third), total(fourth.map(function (t) { return t.value; }))];
+    var box = clear($("ladder-c"));
+    box.appendChild(rung("<em>C</em>" + sub(k) + "′", values[0],
+      L({ en: "the derivative reads one row lower: ", fr: "la dérivée lit une ligne plus bas : " }) +
+      "T(" + n + ", " + k + ") = " + fmt(T[n][k])));
+    box.appendChild(why("<em>C</em>" + sub(k) + "′ = <em>F</em>′" + Cq +
+      L({ en: ", the rule of step 2", fr: ", la règle de l'étape 2" }) + (q === 0 ? here() : "")));
+    box.appendChild(rung("<em>F</em>′" + Cq, values[1],
+      sumOver("i") + "C(" + m + ", i) × b(i + 1) × T(" + m + " − i, " + q + ") = " + sumText(second)));
+    box.appendChild(why("<em>F</em>′ = <em>R</em>(<em>F</em>) = Σ" + sub("<em>m</em>") + " <em>d</em>(<em>m</em>) · <em>F</em><sup><em>m</em></sup> / <em>m</em>!"));
+    box.appendChild(rung("<em>R</em>(<em>F</em>)" + Cq, values[2],
+      L({ en: "the same sum, with the sum of d(m) × T(i, m) in place of b(i + 1) = ",
+          fr: "la même somme, avec la somme des d(m) × T(i, m) à la place de b(i + 1) = " }) + sumText(third)));
+    box.appendChild(why(q === 0
+      ? L({ en: "each ", fr: "chaque " }) + "<em>F</em><sup><em>m</em></sup> / <em>m</em>!" +
+        L({ en: " is the column ", fr: " est la colonne " }) + "<em>C</em>" + sub("<em>m</em>") +
+        L({ en: ", and ", fr: ", et " }) + "<em>j</em> = <em>m</em>"
+      : "(<em>F</em><sup><em>m</em></sup> / <em>m</em>!) · (<em>F</em><sup>" + q + "</sup> / " + q + "!) = C(<em>m</em> + " + q + ", " + q +
+        ") · <em>F</em><sup><em>m</em> + " + q + "</sup> / (<em>m</em> + " + q + ")!" +
+        L({ en: ", and ", fr: ", et " }) + "<em>j</em> = <em>m</em> + " + q));
+    box.appendChild(rung(q === 0
+      ? "Σ" + sub("<em>j</em>") + " <em>d</em>(<em>j</em>) · <em>C</em>" + sub("<em>j</em>")
+      : "Σ" + sub("<em>j</em>") + " C(<em>j</em>, " + q + ") · <em>d</em>(<em>j</em> − " + q + ") · <em>C</em>" + sub("<em>j</em>"), values[3],
+      sumOver("j") + "C(j, " + q + ") × d(j − " + q + ") × T(" + m + ", j) = " +
+      fourth.map(function (t) { return fmt(t.choose) + "×" + par(t.d) + "×" + par(t.t); }).join(" + ") +
+      " = " + sumText(fourth.map(function (t) { return t.value; }))));
+    var same = values.every(function (v) { return v === values[0]; });
+    var line = clear($("ladder-c-total"));
+    line.appendChild(document.createTextNode(L({ en: "The four lines give ", fr: "Les quatre lignes donnent " }) +
+      fmt(values[0]) + " = T(" + n + ", " + k + ") "));
+    line.appendChild(equalLines(same));
+  }
+
+  // ---------- wiring ----------
+  function renderAll() {
+    compute();
+    renderSeq(); renderRule(); renderFormula(); renderColumn(); renderLemma2(); renderLadderB(); renderD(); renderLadderC();
+    if (refocus) {
+      var target = document.querySelector("#" + refocus.host + ' button[data-n="' + refocus.n + '"][data-k="' + refocus.k + '"]');
+      if (target) target.focus({ preventScroll: true });
+      refocus = null;
+    }
+  }
+  // Everything that holds text is drawn here, and again when the reader changes language. The state is kept.
+  function drawEverything() { renderBadges(); renderGallery(); renderAll(); }
+  drawEverything();
+  C.onLang(drawEverything);
+})();
+</script>
+</body>
+</html>

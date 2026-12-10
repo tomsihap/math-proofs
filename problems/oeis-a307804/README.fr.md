@@ -4,7 +4,9 @@
 
 **Statut :** `proved` (démontré ; résultat connu : voir plus bas)
 
-**Carte d'explication :** pas encore écrite. **Niveau :** 4 (Avancé), prévu.
+**Carte d'explication :** [à lire en ligne](https://tomsihap.github.io/math-proofs/problems/oeis-a307804/?lang=fr)
+(source : [`index.html`](index.html)), **Niveau :** 4 (Avancé). Interactive. Pour la lire hors ligne, voyez le
+[`README.fr.md`](../../README.fr.md#lire-les-cartes) de la racine.
 
 **Source :** [OEIS A307804](https://oeis.org/A307804).
 
@@ -26,7 +28,7 @@ $F(x) = \sum_{n \ge 1} b(n) x^n / n!$, où $b$ = A123543 compte ceux qui sont co
 Les deux énoncés sont vrais. [`proof.fr.md`](proof.fr.md) donne une preuve complète par les séries formelles, dans la
 généralité de l'énoncé Lean (toute suite rationnelle $b$ avec $b(1)=1$, puis le cas des graphes). Les deux identités
 clés sont $G F' = xF' - F$ pour la série génératrice exponentielle $G$ de $c$, et $R \circ F = F'$ pour la série
-génératrice exponentielle $R$ de $d$.
+génératrice exponentielle $R$ de $d$. [`index.html`](index.html) explique l'argument pas à pas, avec des figures.
 
 **Ce problème était déjà résolu quand nous l'avons pris** (10 décembre 2026) :
 
@@ -38,7 +40,7 @@ génératrice exponentielle $R$ de $d$.
   1er décembre 2026), par un autre contributeur, dans le dépôt `lefttosolve2/open-math-agents`.
 
 Ce dépôt ne revendique donc aucune priorité, et aucune vérification formelle n'a été faite ici. Ce que ce dossier
-ajoute : une preuve rédigée autonome et une vérification exacte par le calcul.
+ajoute : une carte d'explication, une preuve rédigée autonome et une vérification exacte par le calcul.
 
 ## Vérification
 
@@ -55,8 +57,9 @@ script.
 
 La preuve a été relue par un agent indépendant (contexte neuf, chargé de chercher des erreurs). Il a jugé la preuve
 des trois affirmations correcte et suffisante pour l'énoncé Lean, et ses remarques sur la preuve et sur le script
-sont intégrées. Les versions françaises de ce fichier et de la preuve ont été comparées aux versions anglaises par
-un autre agent indépendant. Aucun humain ne l'a encore relue.
+sont intégrées. La carte d'explication a été comparée à `proof.md` par un second agent indépendant, et les versions
+françaises de ce fichier, de la preuve et de la carte aux versions anglaises par d'autres. Aucun humain ne l'a encore
+relue.
 
 ## Provenance
 
@@ -69,6 +72,6 @@ un autre agent indépendant. Aucun humain ne l'a encore relue.
 | Temps de modèle | 52 minutes, une session |
 | Contribution humaine | a choisi le problème ; n'a pas vérifié les mathématiques |
 
-Ces chiffres couvrent toute la session, qui a aussi mis en place ce dépôt. Ils laissent de côté la
-traduction française, faite dans une session ultérieure. Mesuré avec
+Ces chiffres couvrent toute la session, qui a aussi mis en place ce dépôt. Ils laissent de côté la carte
+d'explication et la traduction française, faites dans des sessions ultérieures. Mesuré avec
 [`tools/session_usage.py`](../../tools/session_usage.py) sur le journal de session.

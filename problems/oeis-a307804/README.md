@@ -4,7 +4,9 @@
 
 **Status:** `proved` (known result: see below)
 
-**Explanation card:** not written yet. **Level:** 4 (Advanced), planned.
+**Explanation card:** [read it online](https://tomsihap.github.io/math-proofs/problems/oeis-a307804/) (source:
+[`index.html`](index.html)), **Level:** 4 (Advanced). Interactive. To read it offline, see the root
+[`README.md`](../../README.md#reading-the-cards).
 
 **Source:** [OEIS A307804](https://oeis.org/A307804).
 
@@ -25,6 +27,7 @@ the connected ones. Mikhail Kurkov conjectured (March 2025), for this $b$ and fo
 Both statements are true. [`proof.md`](proof.md) gives a complete proof with formal power series, in the generality of
 the Lean statement (any rational $b$ with $b(1)=1$, then the graph case). The two key identities are
 $G F' = xF' - F$ for the e.g.f. $G$ of $c$, and $R \circ F = F'$ for the e.g.f. $R$ of $d$.
+[`index.html`](index.html) explains the argument step by step, with figures.
 
 **This was already solved when we took it** (10 December 2026):
 
@@ -35,8 +38,8 @@ $G F' = xF' - F$ for the e.g.f. $G$ of $c$, and $R \circ F = F'$ for the e.g.f. 
   ([`proofs/oeis-a307804.lean`](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a307804.lean),
   1 December 2026), by another contributor, in the `lefttosolve2/open-math-agents` repository.
 
-So this repo makes no claim of priority, and no formal verification was done here. What this folder adds is a
-self-contained written proof and an exact computational check.
+So this repo makes no claim of priority, and no formal verification was done here. What this folder adds is an
+explanation card, a self-contained written proof and an exact computational check.
 
 ## Verification
 
@@ -52,8 +55,8 @@ negative controls. See the script header for the full list.
 
 The proof was refereed by an independent agent (fresh context, asked to look for errors). It found the proof of the
 three claims correct and sufficient for the Lean statement, and its remarks on the proof and on the script are
-incorporated. The French versions of this file and of the proof were compared with the English ones by another
-independent agent. No human has reviewed this yet.
+incorporated. The explanation card was compared with `proof.md` by a second independent agent, and the French
+versions of this file, of the proof and of the card with the English ones by others. No human has reviewed this yet.
 
 ## Provenance
 
@@ -66,6 +69,6 @@ independent agent. No human has reviewed this yet.
 | Model time | 52 minutes, one session |
 | Human contribution | chose the problem; did not check the mathematics |
 
-These figures cover the whole session, which also set up this repository. They leave out the French
-translation, made in a later session. Measured with
+These figures cover the whole session, which also set up this repository. They leave out the explanation card
+and the French translation, made in later sessions. Measured with
 [`tools/session_usage.py`](../../tools/session_usage.py) on the session log.

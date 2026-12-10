@@ -31,7 +31,7 @@ Chacun le dit en tête et cite ses sources. Rien ici n'est une revendication de 
 | Problème | Carte d'explication | Statut | Modèle, tokens, coût | Dossier |
 |---|---|---|---|---|
 | `oeis-a088884` : un nombre premier collé à son miroir, et pourquoi $c - 2$ et $c + 2$ ne sont jamais premiers tous les deux ([OEIS A088884](https://oeis.org/A088884), résultat connu) | [Niveau 2 : Lycée](https://tomsihap.github.io/math-proofs/problems/oeis-a088884/?lang=fr) | `formally verified` (vérifié formellement) | Claude Fable 5.2, 4,7 M de tokens, 3,38 $ | [problems/oeis-a088884](problems/oeis-a088884/README.fr.md) |
-| `oeis-a307804` : récurrence par colonne et matrice de production du triangle qui compte les digraphes 2-réguliers ([OEIS A307804](https://oeis.org/A307804), résultat connu) | pas encore écrite (niveau 4 prévu) | `proved` (démontré) | Claude Fable 5.2, Opus 5.5 et Sonnet 5.5, 9,9 M de tokens, 9,56 $ | [problems/oeis-a307804](problems/oeis-a307804/README.fr.md) |
+| `oeis-a307804` : récurrence par colonne et matrice de production du triangle qui compte les digraphes 2-réguliers ([OEIS A307804](https://oeis.org/A307804), résultat connu) | [Niveau 4 : Avancé](https://tomsihap.github.io/math-proofs/problems/oeis-a307804/?lang=fr) | `proved` (démontré) | Claude Fable 5.2, Opus 5.5 et Sonnet 5.5, 9,9 M de tokens, 9,56 $ | [problems/oeis-a307804](problems/oeis-a307804/README.fr.md) |
 
 ## Lire les cartes
 
