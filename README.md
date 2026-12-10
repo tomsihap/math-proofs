@@ -1,6 +1,7 @@
 # math-proofs
 
 **Proofs found with an AI, explained so a person can follow them.**
+Read the explanations at <https://tomsihap.github.io/math-proofs/>.
 
 ## Why this repo exists
 
@@ -26,18 +27,22 @@ says so at the top and credits its sources. Nothing here is a claim of priority.
 
 | Problem | Explanation card | Status | Model, tokens, cost | Folder |
 |---|---|---|---|---|
-| `oeis-a088884`: a prime glued to its mirror image, and why $c - 2$ and $c + 2$ are never both prime ([OEIS A088884](https://oeis.org/A088884), known result) | [Level 2: High school](problems/oeis-a088884/index.html) | formally verified | Claude Fable 5.2, 4.7 M tokens, $3.38 | [problems/oeis-a088884](problems/oeis-a088884) |
+| `oeis-a088884`: a prime glued to its mirror image, and why $c - 2$ and $c + 2$ are never both prime ([OEIS A088884](https://oeis.org/A088884), known result) | [Level 2: High school](https://tomsihap.github.io/math-proofs/problems/oeis-a088884/) | formally verified | Claude Fable 5.2, 4.7 M tokens, $3.38 | [problems/oeis-a088884](problems/oeis-a088884) |
 | `oeis-a307804`: column recurrence and production matrix of the triangle counting 2-regular digraphs ([OEIS A307804](https://oeis.org/A307804), known result) | not written yet (planned level 4) | proved | Claude Fable 5.2, Opus 5.5 and Sonnet 5.5, 9.9 M tokens, $9.56 | [problems/oeis-a307804](problems/oeis-a307804) |
 
 ## Reading the cards
 
-The cards are plain web pages with no dependency. GitHub shows their source, not the page, so to read them:
+The cards are online at **<https://tomsihap.github.io/math-proofs/>**. The home page lists every problem with its
+level.
+
+They are plain web pages with no dependency, served as they are in this repo. To read them offline, clone the repo
+and run:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-then open <http://localhost:8000/>. The home page lists every problem with its level.
+then open <http://localhost:8000/>.
 
 ## Reading levels
 

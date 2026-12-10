@@ -25,7 +25,9 @@ Shared by all problems:
 - `docs/explanation-card.md`: how to write a card. Read it before writing or changing one.
 - `tools/session_usage.py`: tokens and cost of a session, for the provenance block.
 - `tools/check_repo.py`: checks that folders, `site/problems.js` and the root `README.md` agree.
-- `.nojekyll`: the site is served as plain files.
+- `.nojekyll`: the site is served as plain files, by GitHub Pages from the root of `main`, at
+  <https://tomsihap.github.io/math-proofs/>. A push to `main` publishes it. Link a card by its address on the site
+  (`https://tomsihap.github.io/math-proofs/problems/<slug>/`): GitHub shows the source of `index.html`, not the page.
 
 The root `README.md` holds the manifest and the index table of all problems.
 
