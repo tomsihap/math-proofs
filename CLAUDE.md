@@ -22,6 +22,7 @@ Shared by all problems:
 
 - `index.html` (root): home page of the site. It draws the list in `site/problems.js`.
 - `site/card.css`, `site/card.js`: styles and helpers every card uses. `site/problems.js`: one entry per problem.
+  `site/favicon.svg`: the tab icon, linked by every page.
 - `docs/explanation-card.md`: how to write a card. Read it before writing or changing one.
 - `tools/session_usage.py`: tokens and cost of a session, for the provenance block.
 - `tools/check_repo.py`: checks that folders, `site/problems.js` and the root `README.md` agree.
