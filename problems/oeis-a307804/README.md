@@ -2,8 +2,9 @@
 
 **Status:** `proved` (known result: see below)
 
-**Source:** [OEIS A307804](https://oeis.org/A307804), as listed on
-[lefttosolve.com/p/oeis-a307804](https://lefttosolve.com/p/oeis-a307804).
+**Explanation card:** not written yet. **Level:** 4 (Advanced), planned.
+
+**Source:** [OEIS A307804](https://oeis.org/A307804).
 
 ## Statement
 
@@ -30,10 +31,10 @@ $G F' = xF' - F$ for the e.g.f. $G$ of $c$, and $R \circ F = F'$ for the e.g.f. 
   [production matrix](https://mathoverflow.net/a/490571).
 - A Lean 4 proof of the exact statement is merged upstream
   ([`proofs/oeis-a307804.lean`](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/oeis-a307804.lean),
-  1 December 2026), by another contributor. The lefttosolve page still listed the problem as open.
+  1 December 2026), by another contributor, in the `lefttosolve2/open-math-agents` repository.
 
-So nothing was submitted to lefttosolve from this repo, and no formal verification was done here. What this folder adds
-is a self-contained written proof and an exact computational check.
+So this repo makes no claim of priority, and no formal verification was done here. What this folder adds is a
+self-contained written proof and an exact computational check.
 
 ## Verification
 
@@ -50,3 +51,17 @@ negative controls. See the script header for the full list.
 The proof was refereed by an independent agent (fresh context, asked to look for errors). It found the proof of the
 three claims correct and sufficient for the Lean statement, and its remarks on the proof and on the script are
 incorporated. No human has reviewed this yet.
+
+## Provenance
+
+| | |
+|---|---|
+| Model | Claude Fable 5.2 (`claude-fable-5-2`) in Claude Code, with subagents on Claude Opus 5.5 and Claude Sonnet 5.5 |
+| Date | 10 December 2026 |
+| Tokens | 9,924,520: 112 fresh input, 434,392 cache write, 9,398,250 cache read, 91,766 output |
+| Cost | about $9.56 (estimate at API list prices of 3 November 2026; the session ran on a subscription) |
+| Model time | 52 minutes, one session |
+| Human contribution | chose the problem; did not check the mathematics |
+
+These figures cover the whole session, which also set up this repository. Measured with
+[`tools/session_usage.py`](../../tools/session_usage.py) on the session log.

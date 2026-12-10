@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A prime, its mirror image, and the number 3 · math-proofs</title>
+<meta name="description" content="Explanation card for OEIS A088884, high-school level: glue a prime to its mirror image, step 2 down and 2 up, and see why the two results are never both prime.">
+<link rel="stylesheet" href="../../site/card.css">
+<script src="../../site/card.js"></script>
+<style>
+  /* Figures specific to this card. Shared pieces live in site/card.css. */
+  .machine { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 20px; }
+  .machine .op { font: 600 24px/1 var(--serif); color: var(--text-2); }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+  .trio .box { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); min-width: 0; }
+  .trio .box.mid { border-style: dashed; }
+  .trio .lab { font: 600 13.5px/1.3 var(--mono); color: var(--text-2); }
+  #explorer th { text-transform: none; letter-spacing: 0.02em; font-size: 13.5px; }
+  .trio .val { font: 600 clamp(15px, 2.6vw, 21px)/1.3 var(--mono); margin: 6px 0 4px; overflow-wrap: anywhere; }
+
+  .place { display: grid; grid-template-columns: minmax(150px, auto) 1fr; gap: 6px 16px; align-items: center; margin-bottom: 12px; }
+  .place .what { font: 500 14.5px/1.4 var(--mono); color: var(--text-2); }
+  .blocks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .blk { display: inline-flex; align-items: center; gap: 4px; }
+  .nines {
+    font: 500 12px/1 var(--mono); color: var(--text-2); padding: 5px 7px; border-radius: 7px;
+    background: var(--surface-3); border: 1px dashed var(--line);
+  }
+  .left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+  .triple { display: inline-flex; gap: 3px; padding: 4px 6px; border-radius: 999px; border: 1px dashed var(--text-2); opacity: 0.45; }
+  .rest { display: inline-flex; gap: 4px; padding: 4px 6px; }
+  .rule { height: 1px; background: var(--line); margin: 16px 0; }
+
+  .glue { display: grid; grid-template-columns: auto 1fr auto; gap: 12px 18px; align-items: center; }
+  .glue .sum { font: 500 15px/1.4 var(--mono); color: var(--text-2); }
+  .map { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .map .pair { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; border: 1.5px solid transparent; }
+  .map .pair.now { border-color: var(--text); background: var(--surface); }
+
+  .lane { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; background: var(--surface); }
+  .lane.now { border-color: var(--text); box-shadow: var(--shadow); }
+  .lane .head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14.5px; }
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .cell { border-radius: 10px; padding: 8px 4px 9px; text-align: center; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 13%, var(--surface)); min-width: 0; }
+  .cell .name { font: 600 13.5px/1.3 var(--mono); }
+  .cell .rem { font-size: 12px; color: var(--text-2); }
+  .cell.dead { border-width: 2.5px; }
+  .cell .tag { display: block; font: 600 11.5px/1.25 var(--sans); margin-top: 4px; }
+  .lane .yours { font-size: 14px; color: var(--text-2); margin: 10px 0 0; }
+
+  .clock-wrap { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 20px; align-items: center; }
+  @media (max-width: 640px) { .clock-wrap { grid-template-columns: 1fr; } .place { grid-template-columns: 1fr; } }
+  svg.clock { width: 100%; height: auto; display: block; }
+  svg.clock .ring { fill: none; stroke: var(--line); stroke-width: 2; }
+  svg.clock .node circle { stroke-width: 2.5; transition: opacity 0.3s ease; }
+  svg.clock .node text { font: 600 15px var(--mono); fill: var(--text); text-anchor: middle; dominant-baseline: central; transition: opacity 0.3s ease; }
+  svg.clock .node .why { font: 600 11px var(--sans); fill: var(--text-2); opacity: 0; }
+  svg.clock .node .cross { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; opacity: 0; transition: opacity 0.3s ease; }
+  svg.clock .node.out circle, svg.clock .node.out .lbl { opacity: 0.28; }
+  svg.clock .node.out .cross, svg.clock .node.out .why { opacity: 1; }
+  svg.clock .node.win circle { stroke-width: 5; }
+  .steps { display: flex; flex-direction: column; gap: 8px; }
+  .steps .btn { text-align: left; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  table.data tbody tr { cursor: pointer; }
+  table.data tbody tr:hover td { background: var(--surface-3); }
+  .need { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0; }
+  .need > div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .need h3 { margin: 0 0 6px; font: 600 13px/1.3 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2); }
+  .need p { margin: 0; font-size: 15.5px; }
+  @media (max-width: 560px) {
+    .need, .trio { grid-template-columns: 1fr; }
+    .cell { padding: 8px 2px 9px; }
+    .cell .name { font-size: 12.5px; }
+    .cell .tag { font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../">math-proofs</a>
+  <span style="display:flex;gap:16px;align-items:center">
+    <a href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a088884">Proof on GitHub</a>
+    <button class="theme-toggle" type="button">Dark mode</button>
+  </span>
+</header>
+
+<main>
+  <p class="small" style="margin:20px 0 0">Explanation card · <a href="https://oeis.org/A088884">OEIS A088884</a></p>
+  <h1>A prime, its mirror image, and the number 3</h1>
+  <p class="lede">Write a prime number, then write it again backwards right next to it: 53 becomes 5335.
+  Two things were noticed about these numbers and recorded as guesses. Both are true, and the whole reason
+  is one remainder.</p>
+
+  <div class="badges">
+    <span class="badge" id="level-badge"></span>
+    <span class="badge"><strong>formally verified</strong> · known result</span>
+    <span class="badge">Claude Fable 5.2 · 4.7 M tokens · $3.38</span>
+  </div>
+
+  <div class="need">
+    <div><h3>What you need</h3><p>Prime numbers, and division with a remainder (17 divided by 3 is 5, remainder 2).</p></div>
+    <div><h3>What you will learn</h3><p>Why adding up the digits of a number tells you its remainder by 3, and how that settles both guesses.</p></div>
+  </div>
+
+  <!-- ------------------------------------------------------------ 1 -->
+  <section class="step" id="game">
+    <span class="step-no">Step 1</span>
+    <h2>The game</h2>
+    <p>Take a prime <em>p</em>. Write its digits, then the same digits in reverse order, and read the result as
+    one number. Call it <em>c</em>. Then look at the two numbers that sit 2 below and 2 above <em>c</em>.</p>
+
+    <div class="stage">
+      <p class="stage-title">Try it with any prime</p>
+      <div class="controls">
+        <button class="btn" id="prev" type="button" aria-label="Previous prime">← previous prime</button>
+        <input class="field" id="p" inputmode="numeric" autocomplete="off" aria-label="The prime p" value="53">
+        <button class="btn" id="next" type="button" aria-label="Next prime">next prime →</button>
+      </div>
+      <div class="chips" id="quick" style="margin-top:12px" aria-label="Primes to try"></div>
+      <p class="small" id="note" style="margin:10px 0 0" role="status"></p>
+
+      <div class="machine" id="machine" aria-live="polite"></div>
+      <div class="trio" id="trio"></div>
+      <p class="caption">The number you choose here is used in every figure below.</p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 2 -->
+  <section class="step" id="guesses">
+    <span class="step-no">Step 2</span>
+    <h2>Two guesses</h2>
+    <p>The <a href="https://oeis.org">OEIS</a> is an encyclopedia of number sequences. Its entry
+    <a href="https://oeis.org/A088884">A088884</a> lists the primes <em>p</em> for which <em>c</em> − 2 is prime:
+    3, 5, 11, 53, 107, 131, 149 and so on. Two remarks sit in that entry.</p>
+    <ol>
+      <li><strong>Never both.</strong> If <em>c</em> − 2 is prime then <em>c</em> + 2 is not, and the other way round.
+      The entry says this was tested on the first 60 000 primes.</li>
+      <li><strong>Always one less than a multiple of 6.</strong> Apart from 3, every prime in the list has the form
+      6<em>k</em> − 1, like 5, 11 or 53 (a guess by Davide Rotondo, 2025).</li>
+    </ol>
+    <p>A test on 60 000 primes is good evidence. It says nothing about the next prime after those. A proof covers
+    all of them at once, and here the proof is short.</p>
+
+    <div class="stage">
+      <p class="stage-title">Look for a pattern</p>
+      <div class="filters" id="filters"></div>
+      <div class="table-wrap">
+        <table class="data" id="explorer">
+          <thead><tr><th>p</th><th>p divided by 3 leaves</th><th>c</th><th>c − 2</th><th>c + 2</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="controls" style="margin-top:14px">
+        <button class="btn" id="more" type="button">Show more primes</button>
+        <span class="small" id="count" role="status"></span>
+      </div>
+      <p class="caption">Click a row to load that prime in the other figures. Watch the second column: it decides
+      everything.</p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 3 -->
+  <section class="step" id="threes">
+    <span class="step-no">Step 3</span>
+    <h2>The one idea: remainders by 3</h2>
+    <p>Divide any whole number by 3 and the remainder is 0, 1 or 2. This card gives each remainder a colour:
+    <span class="res r0">remainder 0</span> <span class="res r1">remainder 1</span>
+    <span class="res r2">remainder 2</span>. Remainder 0 means the number is a multiple of 3.</p>
+    <p>You may know the school trick: to find the remainder of a number by 3, add up its digits and take the
+    remainder of that sum. Here is why it works. Ten is 9 + 1, a hundred is 99 + 1, a thousand is 999 + 1. The
+    numbers 9, 99, 999 are multiples of 3, so they add nothing to the remainder. Each ten, each hundred, each
+    thousand leaves just 1 behind. The figure draws each leftover 1 as a dot.</p>
+
+    <div class="stage">
+      <p class="stage-title" id="cast-title">Break the number into pieces</p>
+      <div id="cast"></div>
+      <div class="rule"></div>
+      <div id="cast-sum"></div>
+      <p class="caption">Grey blocks are multiples of 3: remove them and the remainder does not change. Three dots
+      make 3, a multiple of 3 too, so remove the dots three at a time. What is left is the remainder.</p>
+    </div>
+
+    <div class="keyfact">A number and the sum of its digits leave the same remainder when divided by 3.</div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 4 -->
+  <section class="step" id="glue">
+    <span class="step-no">Step 4</span>
+    <h2>Mirror, then glue</h2>
+    <p>The mirror image of <em>p</em> has the same digits in another order, so the same digit sum, so the same
+    remainder by 3. The glued number <em>c</em> contains every digit of <em>p</em> twice, so its digit sum is twice
+    the digit sum of <em>p</em>. By step 3, <em>c</em> then leaves the same remainder as twice the digit sum of
+    <em>p</em>, which leaves the same remainder as 2 × <em>p</em>.</p>
+
+    <div class="stage">
+      <p class="stage-title">Same digits, twice</p>
+      <div class="glue" id="glue-fig"></div>
+      <div class="map" id="map"></div>
+      <p class="caption">Doubling turns remainder 1 into 2, and remainder 2 into 4, which is the same as 1 after
+      removing one group of three.</p>
+    </div>
+
+    <div class="keyfact"><em>c</em> and 2 × <em>p</em> leave the same remainder when divided by 3.
+      <small>In the usual notation: <em>c</em> ≡ 2<em>p</em> (mod 3). This is Lemma 1 of the written proof.</small></div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 5 -->
+  <section class="step" id="cases">
+    <span class="step-no">Step 5</span>
+    <h2>Three cases, and the first guess is settled</h2>
+    <p>A prime <em>p</em> leaves remainder 0, 1 or 2. Step 4 gives the remainder of <em>c</em> in each case, and
+    then the remainders of its neighbours. Going 2 up adds 2 to the remainder and going 2 down takes 2 away, counting
+    in a circle: 0, 1, 2, 0, 1, 2.</p>
+
+    <div class="stage">
+      <p class="stage-title">Where the multiple of 3 lands</p>
+      <div id="lanes"></div>
+      <p class="caption">Each box shows the remainder that number leaves when divided by 3. A multiple of 3 is prime only if it is 3 itself. Here <em>c</em> is at least 20: it has at
+      least two digits and starts with the digits of <em>p</em> (the smallest case is <em>p</em> = 2, <em>c</em> = 22).
+      So <em>c</em> − 2 and <em>c</em> + 2 are far above 3.</p>
+    </div>
+
+    <p>So in every case at least one of <em>c</em> − 2 and <em>c</em> + 2 is not prime. That is the first guess,
+    now proved for every prime and no longer only for the first 60 000.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 6 -->
+  <section class="step" id="six">
+    <span class="step-no">Step 6</span>
+    <h2>The second guess: why 6<em>k</em> − 1</h2>
+    <p>Suppose <em>c</em> − 2 is prime and <em>p</em> is not 3. Sort all whole numbers by their remainder when
+    divided by 6. There are six positions, and three simple facts remove five of them.</p>
+
+    <div class="stage">
+      <p class="stage-title">Six positions, one survivor</p>
+      <div class="clock-wrap">
+        <svg class="clock" id="clock" viewBox="0 0 360 330" role="img"
+             aria-label="The six remainders by 6 on a circle. Positions 0, 2 and 4 are even, position 3 is a multiple of 3, position 1 makes c minus 2 a multiple of 3. Only position 5 remains."></svg>
+        <div class="steps" id="clock-steps"></div>
+      </div>
+      <p class="caption" id="clock-cap"></p>
+    </div>
+
+    <p>The numbers at position 5 are 5, 11, 17, 23 and so on: each is one less than a multiple of 6. That is the
+    second guess. A similar argument with <em>c</em> + 2 in place of <em>c</em> − 2 leaves position 1 instead:
+    when <em>c</em> + 2 is prime, <em>p</em> is one more than a multiple of 6, like 7, 19 or 97. There the prime 3
+    is ruled out by hand, since 33 + 2 = 35 = 5 × 7. This variant is proved in the written proof and is not part of
+    the Lean proof.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 7 -->
+  <section class="step" id="machine-did">
+    <span class="step-no">Step 7</span>
+    <h2>What the machine did</h2>
+    <p>This is not a hard problem. Once you look at remainders by 3 it takes a few lines. The two remarks were still
+    listed as unproved in the entry on 10 December 2026. A Lean proof of the same statement was
+    already public when this one was written, by other people; the
+    <a href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a088884#readme">problem page</a>
+    credits them.</p>
+    <p>The model wrote three things: a proof in plain mathematics, a script that checks the two statements on the first
+    100 000 primes, and a proof in Lean 4, a language in which a program checks each step. The Lean proof has the
+    same shape as this card: one lemma for step 4, one for "<em>c</em> is at least 20", one for "a multiple of 3
+    that is at least 4 is not prime", then the two guesses. A second model then read everything, looking for
+    mistakes.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="k">Model</div><div class="v">Claude Fable 5.2</div><div class="n">Review by Claude Sonnet 5.5</div></div>
+      <div class="stat"><div class="k">Tokens</div><div class="v">4.7 million</div><div class="n">96% are re-reads of earlier context; 42&nbsp;000 were written by the model</div></div>
+      <div class="stat"><div class="k">Cost</div><div class="v">$3.38</div><div class="n">Estimate at API list prices</div></div>
+      <div class="stat"><div class="k">Time</div><div class="v">15 minutes</div><div class="n">Of model work, in one session</div></div>
+    </div>
+    <p class="small">Choosing the problem cost more than proving it: the same session first spent 18.5 million
+    tokens (about $17.69) scanning a board of open problems. The person chose the problem and asked for the
+    write-up. No mathematician has reviewed the result.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 8 -->
+  <section class="step" id="check">
+    <span class="step-no">Step 8</span>
+    <h2>Check that you followed</h2>
+    <details class="q">
+      <summary>9973 is prime. Without any large computation, which of <em>c</em> − 2 and <em>c</em> + 2 is certainly not prime?</summary>
+      <p>The digits add up to 9 + 9 + 7 + 3 = 28, and 28 leaves remainder 1. So <em>c</em> leaves the same
+      remainder as 2 × 1 = 2, and <em>c</em> − 2 is a multiple of 3. Indeed <em>c</em> − 2 = 99 733 797 = 3 × 33 244 599.</p>
+    </details>
+    <details class="q">
+      <summary>Why does the proof need to say that <em>c</em> is at least 20?</summary>
+      <p>Because 3 is a multiple of 3 and it is prime. "Multiple of 3" only means "not prime" for numbers above 3,
+      so the proof has to rule out <em>c</em> − 2 = 3 and <em>c</em> + 2 = 3.</p>
+    </details>
+    <details class="q">
+      <summary>Replace −2 and +2 by −4 and +4. Is it still true that the two numbers are never both prime?</summary>
+      <p>Almost. The remainders work the same way: if <em>p</em> leaves 1 then <em>c</em> + 4 is a multiple of 3,
+      and if <em>p</em> leaves 2 then <em>c</em> − 4 is. But the case <em>p</em> = 3 has to be checked by hand, and
+      this time it fails: 33 − 4 = 29 and 33 + 4 = 37 are both prime. So the statement holds for every prime except
+      3. With ±2 the same check gave 31 and 35, and 35 = 5 × 7.</p>
+    </details>
+    <details class="q">
+      <summary>Harder: <em>c</em> is always a multiple of 11. Can you see why?</summary>
+      <p>Divided by 11, the number 10 leaves 10, which is 1 short of 11: think of it as −1. Then 100 behaves like +1,
+      1000 like −1, and so on. So the test for 11 adds the digits with alternating signs, + − + − from the right.
+      In <em>c</em>, each digit
+      and its mirror twin sit at positions of opposite sign, because <em>c</em> has an even number of digits. They
+      cancel in pairs, the alternating sum is 0, and <em>c</em> is a multiple of 11. Try 5335 = 11 × 485.</p>
+    </details>
+  </section>
+
+  <section class="step" id="go-further">
+    <span class="step-no">Go further</span>
+    <h2>The proof itself</h2>
+    <ul>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/proof.md">The written proof</a>, about one page.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/lean/oeis-a088884.lean">The Lean 4 proof</a>, and how it was checked in the <a href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a088884#verification">problem page</a>.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/scripts/verify.py">The verification script</a>: Python, no dependency, a few seconds.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="page">
+  <a href="../../">All problems</a> · Proofs here are written by language models and are not peer-reviewed unless
+  stated. Corrections are welcome through GitHub issues.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var C = window.Card, el = C.el, clear = C.clear;
+  var MAX = 999999;
+  var $ = function (id) { return document.getElementById(id); };
+
+  $("level-badge").appendChild(C.levelDots(2));
+  $("level-badge").appendChild(el("strong", "Level 2: High school"));
+
+  function mirror(n) { return Number(String(n).split("").reverse().join("")); }
+  function glue(n) { return Number(String(n) + String(n).split("").reverse().join("")); }
+  function res(r, text) { return el("span.res.r" + r, text || "remainder " + r); }
+  function verdict(n) {
+    var f = C.smallestFactor(n);
+    return f === n ? el("span.verdict.prime", "✓ prime") : el("span.verdict.comp", "✗ = " + f + " × " + n / f);
+  }
+  function tiles(n, extra) {
+    var wrap = el("span.tiles");
+    C.digits(n).forEach(function (d, i) {
+      var t = el("span.tile.pop" + (extra || ""), String(d));
+      t.style.animationDelay = (i * 45) + "ms";
+      wrap.appendChild(t);
+    });
+    return wrap;
+  }
+
+  var p = 53;
+
+  // ---------- step 1 ----------
+  function renderMachine() {
+    var c = glue(p);
+    var m = clear($("machine"));
+    m.appendChild(el("span", { "aria-label": "p equals " + p }, tiles(p)));
+    m.appendChild(el("span.op", "then its mirror"));
+    m.appendChild(el("span", { "aria-label": "mirror image " + String(p).split("").reverse().join("") },
+      tilesText(String(p).split("").reverse().join(""), ".mirror")));
+    m.appendChild(el("span.op", "→"));
+    m.appendChild(el("span.num", { style: "font:600 26px/1 var(--mono)" }, "c = " + c));
+
+    var t = clear($("trio"));
+    [["c − 2", c - 2, ""], ["c", c, ".mid"], ["c + 2", c + 2, ""]].forEach(function (row) {
+      t.appendChild(el("div.box.fade" + row[2],
+        el("div.lab", row[0]), el("div.val", String(row[1])),
+        row[2] ? el("span.small", "the glued number") : verdict(row[1])));
+    });
+    $("note").textContent = C.isPrime(p) ? "" :
+      p + " is not prime. The game is played with primes, but steps 3 and 4 work for any number.";
+  }
+  function tilesText(text, extra) {
+    var wrap = el("span.tiles");
+    text.split("").forEach(function (d, i) {
+      var t = el("span.tile.pop" + (extra || ""), d);
+      t.style.animationDelay = (120 + i * 45) + "ms";
+      wrap.appendChild(t);
+    });
+    return wrap;
+  }
+
+  // ---------- step 3 ----------
+  function renderCast() {
+    var ds = C.digits(p), L = ds.length, sum = C.digitSum(p), r = sum % 3;
+    $("cast-title").textContent = "Break " + p + " into pieces";
+    var box = clear($("cast"));
+    ds.forEach(function (d, i) {
+      var k = L - 1 - i;
+      if (d === 0) return;
+      var unit = Math.pow(10, k);
+      var blocks = el("div.blocks");
+      for (var j = 0; j < d; j++) {
+        blocks.appendChild(k === 0 ? el("span.blk", el("span.dot"))
+          : el("span.blk", el("span.nines", String(unit - 1)), el("span.dot")));
+      }
+      var what = k === 0 ? d + " × 1" : d + " × " + unit + " = " + d + " × (" + (unit - 1) + " + 1)";
+      box.appendChild(el("div.place", el("div.what", what), blocks));
+    });
+
+    var s = clear($("cast-sum"));
+    s.appendChild(el("div.what", { style: "font:500 15px/1.5 var(--mono);color:var(--text-2)" },
+      "dots left: " + ds.join(" + ") + " = " + sum));
+    var row = el("div.left");
+    for (var g = 0; g < Math.floor(sum / 3); g++) {
+      row.appendChild(el("span.triple", el("span.dot"), el("span.dot"), el("span.dot")));
+    }
+    if (r > 0) {
+      var rest = el("span.rest.c" + r);
+      for (var q = 0; q < r; q++) rest.appendChild(el("span.dot"));
+      row.appendChild(rest);
+    }
+    row.appendChild(el("span", "→"));
+    row.appendChild(res(r, r === 0 ? "nothing left: remainder 0" : r + " left: remainder " + r));
+    s.appendChild(row);
+    s.appendChild(el("p.small", { style: "margin:10px 0 0" },
+      "Check: " + p + " = 3 × " + Math.floor(p / 3) + (p % 3 ? " + " + (p % 3) : "") + "."));
+  }
+
+  // ---------- step 4 ----------
+  function renderGlue() {
+    var ds = C.digits(p), s = C.digitSum(p), r = s % 3, c = glue(p), rc = (2 * r) % 3;
+    var rev = ds.slice().reverse();
+    var g = clear($("glue-fig"));
+    function line(label, sumText, rr) {
+      g.appendChild(el("strong", label));
+      g.appendChild(el("span.sum", sumText));
+      g.appendChild(res(rr));
+    }
+    line("p = " + p, ds.join(" + ") + " = " + s, r);
+    line("mirror = " + rev.join(""), rev.join(" + ") + " = " + s, r);
+    line("c = " + c, s + " + " + s + " = " + (2 * s), rc);
+
+    var map = clear($("map"));
+    [0, 1, 2].forEach(function (a) {
+      map.appendChild(el("span.pair" + (a === r ? ".now" : ""),
+        res(a, "p leaves " + a), "→", res((2 * a) % 3, "c leaves " + (2 * a) % 3)));
+    });
+  }
+
+  // ---------- step 5 ----------
+  function renderLanes() {
+    var r = p % 3, c = glue(p), prime = C.isPrime(p);
+    var box = clear($("lanes"));
+    [1, 2, 0].forEach(function (a) {
+      var rc = (2 * a) % 3;
+      var lane = el("div.lane" + (prime && a === r ? ".now" : ""));
+      lane.appendChild(el("div.head", res(a, "p leaves " + a), "so", res(rc, "c leaves " + rc),
+        a === 0 ? el("span.small", "· the only prime here is p = 3") : null));
+      var strip = el("div.strip");
+      [-2, -1, 0, 1, 2].forEach(function (off) {
+        var rr = ((rc + off) % 3 + 3) % 3;
+        var name = off === 0 ? "c" : "c " + (off < 0 ? "−" : "+") + " " + Math.abs(off);
+        var dead = rr === 0 && Math.abs(off) === 2;
+        strip.appendChild(el("div.cell.c" + rr + (dead ? ".dead" : ""),
+          el("div.name", name), el("div.rem", "leaves " + rr),
+          dead ? el("span.tag", "multiple of 3") : null));
+      });
+      lane.appendChild(strip);
+      if (a === 0) {
+        lane.appendChild(el("p.yours", "Remainders do not decide this lane, so check it by hand: c = 33, " +
+          "c − 2 = 31 is prime and c + 2 = 35 = 5 × 7 is not."));
+      } else if (prime && a === r) {
+        var n = a === 1 ? c - 2 : c + 2;
+        lane.appendChild(el("p.yours", "Your number p = " + p + " is in this lane: " +
+          (a === 1 ? "c − 2" : "c + 2") + " = " + n + " = 3 × " + n / 3 + "."));
+      }
+      box.appendChild(lane);
+    });
+  }
+
+  // ---------- step 6: the clock ----------
+  var NS = "http://www.w3.org/2000/svg";
+  function svg(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  var REASON = { 0: "even", 2: "even", 4: "even", 3: "multiple of 3", 1: "ruled out by step 5" };
+  var OUT_AT = { 0: 1, 2: 1, 4: 1, 3: 2, 1: 3 };
+  var STEPS = [
+    ["Start", "Every whole number sits at one of six positions, by its remainder when divided by 6."],
+    ["Remove even numbers", "Positions 0, 2 and 4 hold even numbers. The only even prime is 2, and for p = 2 we get c − 2 = 20, which is not prime."],
+    ["Remove multiples of 3", "Position 3 holds odd multiples of 3. The only prime there is 3, which the statement sets aside."],
+    ["Use the three cases of step 5", "Position 1 holds numbers that leave remainder 1 by 3. Step 5 says c − 2 is then a multiple of 3, so it is not prime."]
+  ];
+  var clockStep = 0;
+  function buildClock() {
+    var s = $("clock");
+    s.appendChild(svg("circle", { "class": "ring", cx: 180, cy: 165, r: 108 }));
+    for (var i = 0; i < 6; i++) {
+      var ang = (-90 + i * 60) * Math.PI / 180, x = 180 + 108 * Math.cos(ang), y = 165 + 108 * Math.sin(ang);
+      var g = svg("g", { "class": "node c" + (i % 3), id: "node" + i });
+      g.appendChild(svg("circle", { cx: x, cy: y, r: 31, fill: "var(--surface)", stroke: "var(--c)" }));
+      g.appendChild(svg("text", { "class": "lbl", x: x, y: y }, i === 0 ? "6k" : "6k+" + i));
+      g.appendChild(svg("line", { "class": "cross", x1: x - 21, y1: y + 21, x2: x + 21, y2: y - 21 }));
+      var below = y > 165 || i === 1 || i === 5;
+      g.appendChild(svg("text", { "class": "why", x: x, y: below ? y + 44 : y - 44 }, REASON[i] || ""));
+      s.appendChild(g);
+    }
+    var steps = $("clock-steps");
+    STEPS.forEach(function (st, n) {
+      var b = el("button.btn", { type: "button" }, (n + 1) + ". " + st[0]);
+      b.addEventListener("click", function () { clockStep = n; renderClock(); });
+      steps.appendChild(b);
+    });
+  }
+  function renderClock() {
+    for (var i = 0; i < 6; i++) {
+      var node = $("node" + i);
+      var out = OUT_AT[i] !== undefined && OUT_AT[i] <= clockStep;
+      node.setAttribute("class", "node c" + (i % 3) + (out ? " out" : "") + (i === 5 && clockStep === 3 ? " win" : ""));
+    }
+    Array.prototype.forEach.call($("clock-steps").children, function (b, n) {
+      b.setAttribute("aria-pressed", n === clockStep ? "true" : "false");
+    });
+    $("clock-cap").textContent = STEPS[clockStep][1] +
+      (clockStep === 3 ? " Only position 5 is left: p is 5 more than a multiple of 6, which is the same as 1 less than the next multiple of 6." : "");
+  }
+
+  // ---------- step 2: the table ----------
+  var primes = [];
+  for (var n = 2; primes.length < 1000; n++) if (C.isPrime(n)) primes.push(n);
+  var rows = primes.map(function (q) {
+    var c = glue(q);
+    return { p: q, c: c, minus: C.isPrime(c - 2), plus: C.isPrime(c + 2) };
+  });
+  var filter = "all", shown = 12;
+  var FILTERS = [["all", "All primes"], ["minus", "c − 2 is prime"], ["plus", "c + 2 is prime"], ["none", "Neither is prime"]];
+  function keep(row) {
+    if (filter === "minus") return row.minus;
+    if (filter === "plus") return row.plus;
+    if (filter === "none") return !row.minus && !row.plus;
+    return true;
+  }
+  function renderTable() {
+    var body = clear(document.querySelector("#explorer tbody"));
+    var list = rows.filter(keep);
+    list.slice(0, shown).forEach(function (row) {
+      var tr = el("tr" + (row.minus ? ".hit" : ""), { tabindex: "0" },
+        el("td.num", String(row.p)), el("td", res(row.p % 3)), el("td.num", String(row.c)),
+        el("td", verdict(row.c - 2)), el("td", verdict(row.c + 2)));
+      function load() { setP(row.p); $("game").scrollIntoView(); }
+      tr.addEventListener("click", load);
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") load(); });
+      body.appendChild(tr);
+    });
+    $("more").style.display = shown < list.length ? "" : "none";
+    var both = rows.filter(function (r) { return r.minus && r.plus; }).length;
+    $("count").textContent = "Among the first 1000 primes: " + rows.filter(function (r) { return r.minus; }).length +
+      " have c − 2 prime, " + rows.filter(function (r) { return r.plus; }).length + " have c + 2 prime, " +
+      both + " have both.";
+    Array.prototype.forEach.call($("filters").children, function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-f") === filter ? "true" : "false");
+    });
+  }
+  FILTERS.forEach(function (f) {
+    var b = el("button.btn", { type: "button", "data-f": f[0] }, f[1]);
+    b.addEventListener("click", function () { filter = f[0]; shown = 12; renderTable(); });
+    $("filters").appendChild(b);
+  });
+  $("more").addEventListener("click", function () { shown += 24; renderTable(); });
+
+  // ---------- wiring ----------
+  function setP(value) {
+    p = Math.max(2, Math.min(MAX, value));
+    $("p").value = String(p);
+    renderMachine(); renderCast(); renderGlue(); renderLanes();
+  }
+  function step(dir) {
+    var q = p + dir;
+    while (q >= 2 && q <= MAX && !C.isPrime(q)) q += dir;
+    if (q >= 2 && q <= MAX) setP(q);
+  }
+  $("prev").addEventListener("click", function () { step(-1); });
+  $("next").addEventListener("click", function () { step(1); });
+  $("p").addEventListener("change", function () {
+    var v = parseInt(this.value.replace(/\D/g, ""), 10);
+    setP(isNaN(v) ? 53 : v);
+  });
+  $("p").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+  [3, 5, 7, 11, 53, 107, 1049, 9973, 104729].forEach(function (q) {
+    var chip = el("button.chip", { type: "button" }, String(q));
+    chip.addEventListener("click", function () { setP(q); });
+    $("quick").appendChild(chip);
+  });
+
+  buildClock(); renderClock(); renderTable(); setP(53);
+})();
+</script>
+</body>
+</html>

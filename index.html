@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>math-proofs: proofs found with an AI, explained for people</title>
+<meta name="description" content="Mathematical proofs found with a language model. Each one comes with a formal proof, an explanation card with a reading level, and what the model cost.">
+<link rel="stylesheet" href="site/card.css">
+<script src="site/card.js"></script>
+<script src="site/problems.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <span class="brand">math-proofs</span>
+  <span style="display:flex;gap:16px;align-items:center">
+    <a id="repo-link" href="#">GitHub</a>
+    <button class="theme-toggle" type="button">Dark mode</button>
+  </span>
+</header>
+
+<main class="wide">
+  <div class="hero">
+    <h1>Proofs found with an AI, explained so a person can follow them</h1>
+    <p class="lede">A language model can now write a proof that a proof checker accepts. The person who asked for
+    it may not understand a line of it. Each problem here comes with the proof, a card that explains it with pictures
+    you can play with, and what the model cost.</p>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="manifest">
+    <h2>What every problem comes with</h2>
+    <ul>
+      <li><strong>An explanation card.</strong> The problem and the idea of the proof, with interactive pictures.
+      Each card states its reading level, so you can pick one you can follow.</li>
+      <li><strong>The proof.</strong> A complete written proof, a script that checks it by computation, and a
+      Lean proof when there is one. Each problem states plainly how far it has been checked.</li>
+      <li><strong>What the machine did.</strong> The model, the number of tokens, the cost at list price, and
+      what the person contributed.</li>
+    </ul>
+
+    <h2 style="margin-top:44px">Reading levels</h2>
+    <p>The level rates the card: what you need to know to follow the explanation. It says nothing about how
+    hard the problem was to solve.</p>
+    <div class="levels" id="levels"></div>
+
+    <p class="small" style="margin-top:36px">Some problems here were already solved by others. They are included
+    because explaining a known proof is useful too, and each one credits its sources.
+    Proofs are written by language models and are not peer-reviewed unless stated.</p>
+  </div>
+</main>
+
+<footer class="page" style="max-width:1040px">
+  Text and code under the MIT license. Corrections are welcome through GitHub issues.
+</footer>
+
+<script>
+(function () {
+  var C = window.Card, el = C.el;
+  document.getElementById("repo-link").href = window.REPO;
+
+  var grid = document.getElementById("grid");
+  window.PROBLEMS.forEach(function (p) {
+    var href = p.card ? "problems/" + p.slug + "/" : window.REPO + "/tree/main/problems/" + p.slug;
+    var levelText = "Level " + p.level + ": " + C.LEVELS[p.level];
+    grid.appendChild(
+      el("a.pcard", { href: href },
+        el("span.small", p.source),
+        el("h3", p.title),
+        el("p", p.hook),
+        el("div.meta",
+          el("span.badge", { title: levelText }, C.levelDots(p.level), el("strong", levelText),
+            p.card ? null : " (card not written yet)"),
+          el("span.badge", el("strong", p.status), p.known ? " · known result" : null),
+          el("span.badge", p.models),
+          el("span.badge", p.tokens + " tokens · " + p.cost)
+        ),
+        el("span.go", p.card ? "Open the explanation →" : "Open the proof on GitHub →")
+      )
+    );
+  });
+
+  var notes = {
+    1: "Arithmetic only. No algebra, no notation to learn.",
+    2: "School algebra, divisibility, remainders, a first idea of what a proof is.",
+    3: "First years of university: induction, modular arithmetic, calculus, linear algebra.",
+    4: "A full undergraduate course: generating functions, abstract algebra, analysis.",
+    5: "Specialist background in the field of the problem."
+  };
+  var levels = document.getElementById("levels");
+  [1, 2, 3, 4, 5].forEach(function (n) {
+    levels.appendChild(el("span.badge", C.levelDots(n), el("strong", n + " · " + C.LEVELS[n])));
+    levels.appendChild(el("span", notes[n]));
+  });
+})();
+</script>
+</body>
+</html>

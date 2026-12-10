@@ -1,22 +1,70 @@
 # math-proofs
 
-An experiment in LLM-assisted mathematics: an AI agent attacks an open or semi-open problem (often from [OEIS](https://oeis.org) or [lefttosolve.com](https://lefttosolve.com)), explores it computationally, writes a proof, and the result is kept here with an honest status.
+**Proofs found with an AI, explained so a person can follow them.**
+
+## Why this repo exists
+
+Language models now write proofs that a proof checker accepts. That changes who can contribute to mathematics:
+anyone with a model and some patience can point it at an open problem, and sometimes it comes back with a proof.
+
+It also means a person can publish a proof without understanding a line of it. A proof like that is correct, and
+nobody has learned anything from it yet.
+
+This repo does the other half of the work. For every problem it keeps three things:
+
+- **The proof.** A complete written proof, a script that checks it by computation, and a Lean proof when there is
+  one. The status says plainly how far it has been checked.
+- **An explanation card.** A web page that explains the problem and the idea of the proof with pictures you can
+  play with. Each card states its reading level, so you can pick one you can follow.
+- **What the machine did.** The model, the number of tokens, the cost at list price, and what the person
+  contributed.
+
+Problems that others have already solved are welcome here: explaining a known proof well is useful too. Each one
+says so at the top and credits its sources. Nothing here is a claim of priority.
 
 ## Problems
 
-| Problem | Source | Status | Folder |
-|---|---|---|---|
-| `oeis-a307804`: column recurrence and production matrix of A307804 (known result, already proved elsewhere) | [OEIS A307804](https://oeis.org/A307804) via [lefttosolve.com](https://lefttosolve.com/p/oeis-a307804) | proved | [problems/oeis-a307804](problems/oeis-a307804) |
-| `oeis-a088884`: residue class and exclusivity for primes concatenated with their reversal (known result, already proved elsewhere) | [OEIS A088884](https://oeis.org/A088884) via [lefttosolve.com](https://lefttosolve.com/p/oeis-a088884) | formally verified | [problems/oeis-a088884](problems/oeis-a088884) |
+| Problem | Explanation card | Status | Model, tokens, cost | Folder |
+|---|---|---|---|---|
+| `oeis-a088884`: a prime glued to its mirror image, and why $c - 2$ and $c + 2$ are never both prime ([OEIS A088884](https://oeis.org/A088884), known result) | [Level 2: High school](problems/oeis-a088884/index.html) | formally verified | Claude Fable 5.2, 4.7 M tokens, $3.38 | [problems/oeis-a088884](problems/oeis-a088884) |
+| `oeis-a307804`: column recurrence and production matrix of the triangle counting 2-regular digraphs ([OEIS A307804](https://oeis.org/A307804), known result) | not written yet (planned level 4) | proved | Claude Fable 5.2, Opus 5.5 and Sonnet 5.5, 9.9 M tokens, $9.56 | [problems/oeis-a307804](problems/oeis-a307804) |
+
+## Reading the cards
+
+The cards are plain web pages with no dependency. GitHub shows their source, not the page, so to read them:
+
+```bash
+python3 -m http.server 8000
+```
+
+then open <http://localhost:8000/>. The home page lists every problem with its level.
+
+## Reading levels
+
+The level rates the card: what you need to know to follow the explanation. It says nothing about how hard the
+problem was to solve.
+
+| Level | Name | What you need |
+|---|---|---|
+| 1 | Curious | Arithmetic only. No algebra, no notation to learn. |
+| 2 | High school | School algebra, divisibility, remainders, a first idea of what a proof is. |
+| 3 | Undergraduate | First years of university: induction, modular arithmetic, calculus, linear algebra. |
+| 4 | Advanced | A full undergraduate course: generating functions, abstract algebra, analysis. |
+| 5 | Research | Specialist background in the field of the problem. |
 
 ## Layout
 
 ```
+index.html           home page of the site: every problem with its level
+site/                styles and scripts shared by the cards, and the list of problems
 problems/<slug>/
-  README.md   statement, source link, status, result summary
-  proof.md    the full proof (GitHub-flavoured Markdown, LaTeX math)
-  scripts/    self-contained verification scripts (Python stdlib by default)
-  lean/       Lean 4 proof, when there is one (optional)
+  README.md          statement, source, status, level, result summary, provenance
+  index.html         the explanation card
+  proof.md           the full proof (GitHub-flavoured Markdown, LaTeX math)
+  scripts/           self-contained verification scripts (Python stdlib by default)
+  lean/              Lean 4 proof, when there is one (optional)
+docs/                how to write an explanation card
+tools/               token accounting and repository checks
 ```
 
 ## Status vocabulary
@@ -31,6 +79,8 @@ problems/<slug>/
 
 ## Honesty
 
-Proofs here are written by LLMs and are not peer-reviewed unless stated. Corrections are welcome via issues.
+Proofs and explanation cards here are written by language models. They are reviewed by a second model and are not
+peer-reviewed by a mathematician unless stated. The cost figures are estimates at API list prices. Corrections are
+welcome via issues.
 
 Text and code are released under the MIT license.
