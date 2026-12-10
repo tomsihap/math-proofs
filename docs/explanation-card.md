@@ -51,8 +51,9 @@ Keep this order. Rename the steps to fit the problem.
 
 ## 4. Figures
 
-- One self-contained page: link `../../site/card.css` and `../../site/card.js`, put the styles and the script of
-  the card's own figures inside the page. Nothing from the network: no CDN, no web font, no analytics.
+- One self-contained page: link `../../site/card.css`, `../../site/card.js` and the tab icon
+  `../../site/favicon.svg`, put the styles and the script of the card's own figures inside the page. Nothing from
+  the network: no CDN, no web font, no analytics.
 - Reuse what `site/card.css` gives: `.stage` (a figure panel), `.tile` (a digit), `.res` (a labelled colour mark),
   `.keyfact` (a framed statement), `.stats` (stat tiles), `details.q` (a question), `.btn`, `.chip`, `table.data`.
   `site/card.js` gives `Card.el`, `Card.clear`, `Card.isPrime`, `Card.smallestFactor`, `Card.digits`,

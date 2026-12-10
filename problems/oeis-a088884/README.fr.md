@@ -4,8 +4,9 @@
 
 **Statut :** `formally verified` (vérifié formellement ; résultat connu : voir plus bas)
 
-**Carte d'explication :** [`index.html`](index.html), **Niveau :** 2 (Lycée). Interactive : pour la lire, servez le
-dépôt comme l'indique le [`README.fr.md`](../../README.fr.md#lire-les-cartes) de la racine.
+**Carte d'explication :** [à lire en ligne](https://tomsihap.github.io/math-proofs/problems/oeis-a088884/?lang=fr)
+(source : [`index.html`](index.html)), **Niveau :** 2 (Lycée). Interactive. Pour la lire hors ligne, voyez le
+[`README.fr.md`](../../README.fr.md#lire-les-cartes) de la racine.
 
 **Source :** [OEIS A088884](https://oeis.org/A088884).
 

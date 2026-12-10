@@ -4,8 +4,9 @@
 
 **Status:** `formally verified` (known result: see below)
 
-**Explanation card:** [`index.html`](index.html), **Level:** 2 (High school). Interactive: to read it, serve the
-repo as described in the root [`README.md`](../../README.md#reading-the-cards).
+**Explanation card:** [read it online](https://tomsihap.github.io/math-proofs/problems/oeis-a088884/) (source:
+[`index.html`](index.html)), **Level:** 2 (High school). Interactive. To read it offline, see the root
+[`README.md`](../../README.md#reading-the-cards).
 
 **Source:** [OEIS A088884](https://oeis.org/A088884).
 

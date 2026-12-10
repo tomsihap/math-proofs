@@ -7,7 +7,8 @@ What it checks, for every folder of problems/ and every entry of site/problems.j
   2. The entry's status is in the status vocabulary and its level is between 1 and 5.
   3. The problem's README.md states the same status and the same level, and has a Provenance section.
   4. The entry says there is a card exactly when problems/<slug>/index.html exists.
-  5. A card loads nothing from the network: every script and stylesheet it links is a relative path.
+  5. A card loads nothing from the network: every script and stylesheet it links is a relative path. It links
+     the tab icon site/favicon.svg.
   6. The root README.md has a row for the problem, with the same status.
 
 And for the French version of everything a person reads:
@@ -185,6 +186,7 @@ def main():
             loaded += re.findall(r"<link[^>]*\shref=\"([^\"]+)\"", html)
             for url in loaded:
                 check(not re.match(r"(?:[a-z]+:)?//", url), "%s: the card loads %s from the network" % (slug, url))
+            check("../../site/favicon.svg" in loaded, "%s: the card does not link ../../site/favicon.svg" % slug)
             check_page("%s: the card" % slug, card)
 
         rows = [line for line in root_readme.splitlines() if line.startswith("|") and "`%s`" % slug in line]

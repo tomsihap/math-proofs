@@ -24,12 +24,16 @@ Shared by all problems:
 
 - `index.html` (root): home page of the site, in both languages. It draws the list in `site/problems.js`.
 - `site/card.css`, `site/card.js`: styles and helpers every card uses, including the language switch.
-  `site/problems.js`: one entry per problem, with its title and hook in both languages.
+  `site/problems.js`: one entry per problem, with its title and hook in both languages. `site/favicon.svg`: the tab
+  icon, linked by every page.
 - `docs/explanation-card.md`: how to write a card. Read it before writing or changing one.
 - `tools/session_usage.py`: tokens and cost of a session, for the provenance block.
 - `tools/check_repo.py`: checks that folders, `site/problems.js` and the README files agree, and that the French
   version of every file and page is there and matches the English one.
-- `.nojekyll`: the site is served as plain files.
+- `.nojekyll`: the site is served as plain files, by GitHub Pages from the root of `main`, at
+  <https://tomsihap.github.io/math-proofs/>. A push to `main` publishes it. Link a card by its address on the site
+  (`https://tomsihap.github.io/math-proofs/problems/<slug>/`, with `?lang=fr` from a French file): GitHub shows the
+  source of `index.html`, not the page.
 
 The root `README.md` holds the manifest and the index table of all problems. `README.fr.md` is its French twin.
 
