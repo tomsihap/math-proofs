@@ -7,12 +7,12 @@
 Pour un entier naturel $n \ge 1$ dont les chiffres décimaux sont $d_{L-1} \dots d_1 d_0$ (donc $L \ge 1$ est le
 nombre de chiffres et $d_{L-1} \ne 0$), on pose
 
-$$n = \sum_{i=0}^{L-1} d_i \, 10^i, \qquad \operatorname{rev}(n) = \sum_{i=0}^{L-1} d_i \, 10^{L-1-i}, \qquad
+$$n = \sum_{i=0}^{L-1} d_i \cdot 10^i, \qquad \mathrm{rev}(n) = \sum_{i=0}^{L-1} d_i \cdot 10^{L-1-i}, \qquad
 s(n) = \sum_{i=0}^{L-1} d_i .$$
 
 La concaténation de $n$ et du nombre obtenu en renversant ses chiffres est
 
-$$c(n) = n \cdot 10^{L} + \operatorname{rev}(n).$$
+$$c(n) = n \cdot 10^{L} + \mathrm{rev}(n).$$
 
 Pour $n = 0$, la liste des chiffres est vide, $L = 0$ et $c(0) = 0$. C'est la fonction `concatRev` de l'énoncé Lean.
 Exemple : $c(53) = 53 \cdot 100 + 35 = 5335$.
@@ -31,11 +31,11 @@ Les deux découlent d'une seule congruence modulo 3.
 
 *Démonstration.* Comme $10 \equiv 1 \pmod 3$, toute puissance de 10 est congrue à 1 modulo 3. Donc
 
-$$n = \sum_i d_i \, 10^i \equiv \sum_i d_i = s(n), \qquad
-\operatorname{rev}(n) = \sum_i d_i \, 10^{L-1-i} \equiv \sum_i d_i = s(n) \pmod 3,$$
+$$n = \sum_i d_i \cdot 10^i \equiv \sum_i d_i = s(n), \qquad
+\mathrm{rev}(n) = \sum_i d_i \cdot 10^{L-1-i} \equiv \sum_i d_i = s(n) \pmod 3,$$
 
-d'où $\operatorname{rev}(n) \equiv n \pmod 3$. De plus, $n \cdot 10^L \equiv n \pmod 3$. En additionnant les deux,
-$c(n) = n \cdot 10^L + \operatorname{rev}(n) \equiv 2n \pmod 3$. Pour $n = 0$, les deux membres valent 0. $\blacksquare$
+d'où $\mathrm{rev}(n) \equiv n \pmod 3$. De plus, $n \cdot 10^L \equiv n \pmod 3$. En additionnant les deux,
+$c(n) = n \cdot 10^L + \mathrm{rev}(n) \equiv 2n \pmod 3$. Pour $n = 0$, les deux membres valent 0. $\blacksquare$
 
 **Lemme 2.** Pour tout $n \ge 2$, $c(n) \ge 20$.
 
@@ -52,14 +52,14 @@ $c(n) \ge n \cdot 10^L \ge 2 \cdot 10 = 20$. $\blacksquare$
 
 *Démonstration.* D'après le lemme 2, $c(p) \ge 20$, donc $c(p) - 2 \ge 18$.
 
-*$p$ n'est pas divisible par 3.* Un nombre premier divisible par 3 est égal à 3, qui est exclu.
+*Étape 1.* $p$ n'est pas divisible par 3 : un nombre premier divisible par 3 est égal à 3, qui est exclu.
 
-*$p \not\equiv 1 \pmod 3$.* Si $p \equiv 1 \pmod 3$, le lemme 1 donne $c(p) \equiv 2 \pmod 3$, donc $3 \mid c(p) - 2$.
+*Étape 2.* $p \not\equiv 1 \pmod 3$. En effet, si $p \equiv 1 \pmod 3$, le lemme 1 donne $c(p) \equiv 2 \pmod 3$, donc $3 \mid c(p) - 2$.
 Comme $c(p) - 2 \ge 18$, le lemme 3 dit que $c(p) - 2$ n'est pas premier : contradiction.
 
 Donc $p \equiv 2 \pmod 3$.
 
-*$p$ est impair.* Si $p = 2$, alors $c(2) = 22$ et $c(2) - 2 = 20$ n'est pas premier. Donc $p$ est un nombre premier
+*Étape 3.* $p$ est impair. Si $p = 2$, alors $c(2) = 22$ et $c(2) - 2 = 20$ n'est pas premier. Donc $p$ est un nombre premier
 impair.
 
 Un nombre impair congru à 2 modulo 3 est congru à 5 modulo 6. $\blacksquare$
@@ -108,7 +108,7 @@ def concatRev (p : ℕ) : ℕ :=
 
 `Nat.digits 10 p` est la liste des chiffres, chiffre des unités en tête, $[d_0, \dots, d_{L-1}]$ (vide pour
 $p = 0$), sa longueur est $L$, et `Nat.ofDigits 10` appliqué à la liste renversée vaut
-$\sum_i d_{L-1-i} \, 10^i = \operatorname{rev}(p)$. Donc `concatRev p` est $c(p)$.
+$\sum_i d_{L-1-i} \cdot 10^i = \mathrm{rev}(p)$. Donc `concatRev p` est $c(p)$.
 
 L'énoncé utilise la soustraction tronquée des entiers naturels dans `concatRev p - 2`. D'après le lemme 2, c'est la
 soustraction ordinaire pour tout nombre premier $p$.

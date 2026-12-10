@@ -7,12 +7,12 @@
 For a natural number $n \ge 1$ with decimal digits $d_{L-1} \dots d_1 d_0$ (so $L \ge 1$ is the number of digits and
 $d_{L-1} \ne 0$), write
 
-$$n = \sum_{i=0}^{L-1} d_i \, 10^i, \qquad \operatorname{rev}(n) = \sum_{i=0}^{L-1} d_i \, 10^{L-1-i}, \qquad
+$$n = \sum_{i=0}^{L-1} d_i \cdot 10^i, \qquad \mathrm{rev}(n) = \sum_{i=0}^{L-1} d_i \cdot 10^{L-1-i}, \qquad
 s(n) = \sum_{i=0}^{L-1} d_i .$$
 
 The concatenation of $n$ with its digit reversal is
 
-$$c(n) = n \cdot 10^{L} + \operatorname{rev}(n).$$
+$$c(n) = n \cdot 10^{L} + \mathrm{rev}(n).$$
 
 For $n = 0$ the digit list is empty, $L = 0$ and $c(0) = 0$. This is the function `concatRev` of the Lean statement.
 Example: $c(53) = 53 \cdot 100 + 35 = 5335$.
@@ -30,11 +30,11 @@ Both follow from one congruence modulo 3.
 
 *Proof.* Since $10 \equiv 1 \pmod 3$, every power of 10 is congruent to 1 modulo 3. Hence
 
-$$n = \sum_i d_i \, 10^i \equiv \sum_i d_i = s(n), \qquad
-\operatorname{rev}(n) = \sum_i d_i \, 10^{L-1-i} \equiv \sum_i d_i = s(n) \pmod 3,$$
+$$n = \sum_i d_i \cdot 10^i \equiv \sum_i d_i = s(n), \qquad
+\mathrm{rev}(n) = \sum_i d_i \cdot 10^{L-1-i} \equiv \sum_i d_i = s(n) \pmod 3,$$
 
-so $\operatorname{rev}(n) \equiv n \pmod 3$. Also $n \cdot 10^L \equiv n \pmod 3$. Adding the two,
-$c(n) = n \cdot 10^L + \operatorname{rev}(n) \equiv 2n \pmod 3$. For $n = 0$ both sides are 0. $\blacksquare$
+so $\mathrm{rev}(n) \equiv n \pmod 3$. Also $n \cdot 10^L \equiv n \pmod 3$. Adding the two,
+$c(n) = n \cdot 10^L + \mathrm{rev}(n) \equiv 2n \pmod 3$. For $n = 0$ both sides are 0. $\blacksquare$
 
 **Lemma 2.** For every $n \ge 2$, $c(n) \ge 20$.
 
@@ -51,14 +51,14 @@ $c(n) \ge n \cdot 10^L \ge 2 \cdot 10 = 20$. $\blacksquare$
 
 *Proof.* By Lemma 2, $c(p) \ge 20$, so $c(p) - 2 \ge 18$.
 
-*$p$ is not divisible by 3.* A prime divisible by 3 equals 3, which is excluded.
+*Step 1.* $p$ is not divisible by 3: a prime divisible by 3 equals 3, which is excluded.
 
-*$p \not\equiv 1 \pmod 3$.* If $p \equiv 1 \pmod 3$, Lemma 1 gives $c(p) \equiv 2 \pmod 3$, so $3 \mid c(p) - 2$.
+*Step 2.* $p \not\equiv 1 \pmod 3$. Indeed, if $p \equiv 1 \pmod 3$, Lemma 1 gives $c(p) \equiv 2 \pmod 3$, so $3 \mid c(p) - 2$.
 As $c(p) - 2 \ge 18$, Lemma 3 says $c(p) - 2$ is not prime, a contradiction.
 
 So $p \equiv 2 \pmod 3$.
 
-*$p$ is odd.* If $p = 2$ then $c(2) = 22$ and $c(2) - 2 = 20$ is not prime. So $p$ is an odd prime.
+*Step 3.* $p$ is odd. If $p = 2$ then $c(2) = 22$ and $c(2) - 2 = 20$ is not prime. So $p$ is an odd prime.
 
 An odd number congruent to 2 modulo 3 is congruent to 5 modulo 6. $\blacksquare$
 
@@ -104,7 +104,7 @@ def concatRev (p : ℕ) : ℕ :=
 ```
 
 `Nat.digits 10 p` is the little-endian digit list $[d_0, \dots, d_{L-1}]$ (empty for $p = 0$), its length is $L$, and
-`Nat.ofDigits 10` of the reversed list is $\sum_i d_{L-1-i} \, 10^i = \operatorname{rev}(p)$. So `concatRev p` is
+`Nat.ofDigits 10` of the reversed list is $\sum_i d_{L-1-i} \cdot 10^i = \mathrm{rev}(p)$. So `concatRev p` is
 $c(p)$.
 
 The statement uses truncated subtraction on natural numbers in `concatRev p - 2`. By Lemma 2 this is the ordinary

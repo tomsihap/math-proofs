@@ -24,6 +24,11 @@ And for the French version of everything a person reads:
  12. Every page (the home page and each card) has as many lang="fr" blocks as lang="en" blocks, a French title,
      a language button, and as many fr: strings as en: strings in its scripts.
 
+And for the formulas of every Markdown file, which GitHub renders with a restricted MathJax:
+
+ 13. No \\operatorname (GitHub refuses it), no backslash before punctuation such as \\, or \\{ (Markdown removes
+     the backslash), and no formula that opens an italic span (it is not read as math).
+
 Run:  python3 tools/check_repo.py
 Python standard library only. Exit status 1 when a check fails.
 """
@@ -68,6 +73,22 @@ def formulas(markdown):
     """Display and inline formulas, in order, with whitespace normalised."""
     found = re.findall(r"\$\$.+?\$\$|\$[^$]+?\$", without_code(markdown), flags=re.S)
     return [" ".join(formula.split()) for formula in found]
+
+
+def github_math_problems(markdown):
+    """What GitHub would not render in the formulas of a Markdown file. Each case was observed on github.com."""
+    problems = []
+    for formula in formulas(markdown):
+        if "\\operatorname" in formula:
+            problems.append("GitHub refuses \\operatorname, write \\mathrm{...}: %s" % formula[:70])
+        escaped = sorted(set(re.findall(r"\\[,;:!{}|_#%&]", formula)))
+        if escaped:
+            problems.append("Markdown removes the backslash of %s, use a command made of letters "
+                            "(\\cdot, \\lbrace, \\rbrace, \\mid): %s" % (" ".join(escaped), formula[:70]))
+    for match in re.finditer(r"(?<![\w*\\])[*_]\$[^$\n]*", without_code(markdown)):
+        problems.append("a formula that opens an italic span is not read as math, "
+                        "put a word before it: %s" % match.group(0)[:70])
+    return problems
 
 
 def first_difference(left, right):
@@ -198,6 +219,12 @@ def main():
         if rows:
             check("| `%s`" % status in rows[0],
                   "%s: the row of README.fr.md does not show the status `%s`" % (slug, status))
+
+    markdown_files = [ROOT / "README.md", ROOT / "README.fr.md"]
+    markdown_files += sorted((ROOT / "problems").glob("*/*.md"))
+    for path in markdown_files:
+        for problem in github_math_problems(read(path)):
+            check(False, "%s: %s" % (path.relative_to(ROOT), problem))
 
     for message in failures:
         print("FAIL " + message)
