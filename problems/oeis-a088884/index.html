@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-fr="Un nombre premier, son miroir et le nombre 3 · math-proofs">A prime, its mirror image, and the number 3 · math-proofs</title>
 <meta name="description" lang="en" content="Explanation card for OEIS A088884, high-school level: glue a prime to its mirror image, step 2 down and 2 up, and see why the two results are never both prime.">
-<meta name="description" lang="fr" content="Carte d'explication de la suite OEIS A088884, niveau lycée : collez un nombre premier à son miroir, descendez de 2 puis montez de 2, et voyez pourquoi les deux résultats ne sont jamais premiers tous les deux.">
+<meta name="description" lang="fr" content="Carte d'explication de la suite OEIS A088884, niveau lycée : collez un nombre premier à son miroir, retirez 2 d'un côté, ajoutez 2 de l'autre, et voyez pourquoi les deux résultats ne sont jamais premiers tous les deux.">
 <link rel="stylesheet" href="../../site/card.css">
 <script src="../../site/card.js"></script>
 <style>
@@ -175,7 +175,7 @@
     <p lang="en">A test on 60 000 primes is good evidence. It says nothing about the next prime after those. A proof covers
     all of them at once, and here the proof is short.</p>
     <p lang="fr">Un test sur 60 000 nombres premiers est un bon indice. Il ne dit rien du nombre premier qui vient
-    juste après. Une preuve les couvre tous d'un coup, et ici la preuve est courte.</p>
+    juste après. Une preuve, elle, couvre d'un coup tous les nombres premiers, et ici elle est courte.</p>
 
     <div class="stage">
       <p class="stage-title" lang="en">Look for a pattern</p>
@@ -203,7 +203,7 @@
     <span class="step-no" lang="en">Step 3</span>
     <span class="step-no" lang="fr">Étape 3</span>
     <h2 lang="en">The one idea: remainders by 3</h2>
-    <h2 lang="fr">L'idée unique : les restes dans la division par 3</h2>
+    <h2 lang="fr">Une seule idée : les restes dans la division par 3</h2>
     <p lang="en">Divide any whole number by 3 and the remainder is 0, 1 or 2. This card gives each remainder a colour:
     <span class="res r0">remainder 0</span> <span class="res r1">remainder 1</span>
     <span class="res r2">remainder 2</span>. Remainder 0 means the number is a multiple of 3.</p>
@@ -280,7 +280,7 @@
     in a circle: 0, 1, 2, 0, 1, 2.</p>
     <p lang="fr">Un nombre premier <em>p</em> a pour reste 0, 1 ou 2. L'étape 4 donne le reste de <em>c</em> dans
     chaque cas, puis les restes de ses voisins. Monter de 2 ajoute 2 au reste et descendre de 2 lui retire 2, en
-    comptant en rond : 0, 1, 2, 0, 1, 2.</p>
+    comptant en boucle : 0, 1, 2, 0, 1, 2.</p>
 
     <div class="stage">
       <p class="stage-title" lang="en">Where the multiple of 3 lands</p>
@@ -354,7 +354,7 @@
     lignes suffisent. Le 10 décembre 2026, la fiche présentait encore les deux remarques comme non démontrées. Une
     preuve Lean du même énoncé, écrite par d'autres personnes, était déjà publique quand celle-ci a été rédigée ; la
     <a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/README.fr.md">page du problème</a>
-    les cite.</p>
+    les nomme.</p>
     <p lang="en">The model wrote three things: a proof in plain mathematics, a script that checks the two statements on the first
     100 000 primes, and a proof in Lean 4, a language in which a program checks each step. The Lean proof has the
     same shape as this card: one lemma for step 4, one for "<em>c</em> is at least 20", one for "a multiple of 3
@@ -442,7 +442,7 @@
       cancel in pairs, the alternating sum is 0, and <em>c</em> is a multiple of 11. Try 5335 = 11 × 485.</p>
       <p lang="fr">Dans la division par 11, le nombre 10 a pour reste 10, soit 1 de moins que 11 : voyez-le comme −1.
       Alors 100 se comporte comme +1, 1000 comme −1, et ainsi de suite. Le test pour 11 additionne donc les chiffres
-      avec des signes alternés, + − + − en partant de la droite. Dans <em>c</em>, chaque chiffre et son jumeau du
+      avec des signes alternés, + − + − en partant de la droite. Dans <em>c</em>, chaque chiffre et son jumeau dans le
       miroir occupent des positions de signes opposés, parce que <em>c</em> a un nombre pair de chiffres. Ils
       s'annulent deux à deux, la somme alternée vaut 0, et <em>c</em> est un multiple de 11. Essayez avec
       5335 = 11 × 485.</p>
@@ -743,7 +743,7 @@
     var both = rows.filter(function (r) { return r.minus && r.plus; }).length;
     $("count").textContent = t({
       en: "Among the first 1000 primes: " + minus + " have c − 2 prime, " + plus + " have c + 2 prime, " + both + " have both.",
-      fr: "Parmi les 1000 premiers nombres premiers : " + minus + " donnent c − 2 premier, " + plus + " donnent c + 2 premier, " + both + " donnent les deux."
+      fr: "Parmi les 1000 premiers nombres premiers : c − 2 est premier pour " + minus + " d'entre eux, c + 2 pour " + plus + ", les deux pour " + both + "."
     });
     Array.prototype.forEach.call($("filters").children, function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-f") === filter ? "true" : "false");

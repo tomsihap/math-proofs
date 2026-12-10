@@ -58,8 +58,8 @@ eu à résoudre le problème.
 | Niveau | Nom | Ce qu'il faut savoir |
 |---|---|---|
 | 1 | Curieux | De l'arithmétique seulement. Pas d'algèbre, pas de notation à apprendre. |
-| 2 | Lycée | L'algèbre du collège et du lycée, la divisibilité, les restes, une première idée de ce qu'est une preuve. |
-| 3 | Licence | Les premières années d'université : récurrence, arithmétique modulaire, analyse, algèbre linéaire. |
+| 2 | Lycée | L'algèbre du secondaire, la divisibilité, les restes, une première idée de ce qu'est une preuve. |
+| 3 | Licence | Les premières années d'université : récurrence, arithmétique modulaire, calcul différentiel et intégral, algèbre linéaire. |
 | 4 | Avancé | Une licence complète : séries génératrices, algèbre générale, analyse. |
 | 5 | Recherche | Des connaissances de spécialiste dans le domaine du problème. |
 
@@ -85,7 +85,7 @@ tools/               décompte des tokens et contrôles du dépôt
 Les statuts s'écrivent en anglais dans tous les fichiers. Voici ce qu'ils veulent dire.
 
 - `in progress` (en cours) : le travail est en cours.
-- `conjecture` (conjecture) : appuyé par le calcul seulement.
+- `conjecture` (conjecture) : énoncé appuyé par le calcul seulement.
 - `proof sketch` (esquisse de preuve) : un plan dont certaines étapes ne sont pas démontrées.
 - `proved` (démontré) : preuve rédigée complète, vérifiée par le calcul quand c'est possible.
 - `formally verified` (vérifié formellement) : vérifié en Lean, en Coq ou dans un système semblable.
@@ -94,8 +94,8 @@ Les statuts s'écrivent en anglais dans tous les fichiers. Voici ce qu'ils veule
 
 ## Honnêteté
 
-Les preuves et les cartes d'explication de ce dépôt sont écrites par des modèles de langage. Elles sont relues par un
-second modèle et ne sont pas relues par un mathématicien, sauf mention contraire. Les coûts sont des estimations au
+Les preuves et les cartes d'explication de ce dépôt sont écrites par des modèles de langage. Elles sont relues par
+un second modèle ; sauf mention contraire, aucun mathématicien ne les a relues. Les coûts sont des estimations au
 tarif public de l'API. Les corrections sont bienvenues, dans les issues.
 
 Les textes et le code sont publiés sous licence MIT.

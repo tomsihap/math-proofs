@@ -160,7 +160,7 @@ est atteinte à l'intérieur d'une composante : les deux morceaux sont 2-réguli
 a $k$ composantes. Réciproquement, étant donnés $S$, un digraphe 2-régulier connexe sur $S$ et le sommet $n+1$, et un
 digraphe 2-régulier à $k$ composantes sur les autres sommets, leur union disjointe est 2-régulière, le premier
 morceau est exactement la composante du sommet $n+1$, et il y a $k+1$ composantes. Les deux constructions sont
-inverses l'une de l'autre. En renumérotant les sommets de chaque morceau dans l'ordre croissant, on voit qu'il y a
+inverses l'une de l'autre. En réétiquetant les sommets de chaque morceau dans l'ordre croissant, on voit qu'il y a
 $b(i+1)$ choix pour le premier et $N(n-i,k)$ pour le second. Donc $N$ vérifie la récurrence qui définit $T$.
 $\blacksquare$
 
@@ -173,7 +173,7 @@ cible Lean.
 aléatoires avec $b(1)=1$ et toutes les lignes jusqu'à $n = 12$ : le lemme 1, le lemme 2, $R \circ F = F'$ (avec $R$
 calculé à partir de la série inverse, comme dans la définition Lean) et (a), (b), (c). Il compare aussi $d(n)$ à la
 forme close $(n-1)! [x^{n-1}] F''(x) (x/F(x))^n$ donnée dans A356145, et vérifie la proposition par énumération
-exhaustive pour $n \le 6$, les 10 premières lignes de A307804, et (a), (b), (c) pour la suite des graphes sur les
+exhaustive pour $n \le 6$, puis les 10 premières lignes de A307804, et enfin (a), (b), (c) pour la suite des graphes sur les
 lignes jusqu'à $n = 16$. Pour $n \ge 7$, la suite des graphes est déduite des nombres totaux par la formule
 exponentielle, et non comptée directement. Trois contrôles négatifs confirment que les vérifications détectent un
 énoncé faux. Le calcul appuie la preuve mais n'en fait pas partie.

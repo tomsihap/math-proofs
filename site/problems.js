@@ -17,7 +17,7 @@ window.PROBLEMS = [
     },
     "hook": {
       "en": "Glue a prime to its mirror image: 53 becomes 5335. Now step 2 down and 2 up. The two numbers you get are never both prime, and one remainder explains why.",
-      "fr": "Collez un nombre premier à son miroir : 53 devient 5335. Descendez de 2, puis montez de 2. Les deux nombres obtenus ne sont jamais premiers tous les deux, et un seul reste explique pourquoi."
+      "fr": "Collez un nombre premier à son miroir : 53 devient 5335. Retirez 2 d'un côté, ajoutez 2 de l'autre. Les deux nombres obtenus ne sont jamais premiers tous les deux, et un seul reste explique pourquoi."
     },
     "source": "OEIS A088884",
     "sourceUrl": "https://oeis.org/A088884",

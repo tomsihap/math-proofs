@@ -77,8 +77,9 @@ reason: kernel accepted; axioms within propext, Classical.choice, Quot.sound
 The written proof, the Lean file and the script were refereed by an independent agent (fresh context, asked to look
 for errors). It found no error and no gap, and that the written proof matches the Lean statement. Its minor remarks
 are incorporated (a redundant step in the corollary, an informal closing sentence made precise, a non-emptiness
-guard in the script). The explanation card was compared with `proof.md` by a second independent agent. No
-mathematician has reviewed any of this yet.
+guard in the script). The explanation card was compared with `proof.md` by a second independent agent, and the
+French versions of this file, of the proof and of the card with the English ones by a third. No mathematician has
+reviewed any of this yet.
 
 ## Provenance
 
@@ -91,9 +92,9 @@ mathematician has reviewed any of this yet.
 | Model time | 15 minutes, one session |
 | Human contribution | chose the problem and asked for the write-up; did not check the mathematics |
 
-These figures cover the proof, the script, the Lean proof and the review. They leave out two things: the search
-for a problem before this one was picked (18,549,305 tokens, about $17.69, same model), and the explanation card,
-written later in the same session.
+These figures cover the proof, the script, the Lean proof and the review. They leave out three things: the search
+for a problem before this one was picked (18,549,305 tokens, about $17.69, same model), the explanation card,
+written later in the same session, and the French translation, made in a later session.
 
 Measured with [`tools/session_usage.py`](../../tools/session_usage.py) on the session log, restricted to the time
 window of the work.

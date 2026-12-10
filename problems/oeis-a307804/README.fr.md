@@ -55,7 +55,8 @@ script.
 
 La preuve a été relue par un agent indépendant (contexte neuf, chargé de chercher des erreurs). Il a jugé la preuve
 des trois affirmations correcte et suffisante pour l'énoncé Lean, et ses remarques sur la preuve et sur le script
-sont intégrées. Aucun humain ne l'a encore relue.
+sont intégrées. Les versions françaises de ce fichier et de la preuve ont été comparées aux versions anglaises par
+un autre agent indépendant. Aucun humain ne l'a encore relue.
 
 ## Provenance
 
@@ -68,5 +69,6 @@ sont intégrées. Aucun humain ne l'a encore relue.
 | Temps de modèle | 52 minutes, une session |
 | Contribution humaine | a choisi le problème ; n'a pas vérifié les mathématiques |
 
-Ces chiffres couvrent toute la session, qui a aussi mis en place ce dépôt. Mesuré avec
+Ces chiffres couvrent toute la session, qui a aussi mis en place ce dépôt. Ils laissent de côté la
+traduction française, faite dans une session ultérieure. Mesuré avec
 [`tools/session_usage.py`](../../tools/session_usage.py) sur le journal de session.

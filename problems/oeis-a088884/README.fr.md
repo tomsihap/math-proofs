@@ -78,7 +78,8 @@ La preuve rédigée, le fichier Lean et le script ont été relus par un agent i
 chercher des erreurs). Il n'a trouvé ni erreur ni lacune, et a constaté que la preuve rédigée correspond à l'énoncé
 Lean. Ses remarques mineures sont intégrées (une étape redondante dans le corollaire, une phrase de conclusion
 informelle rendue précise, une garde contre une liste vide dans le script). La carte d'explication a été comparée à
-`proof.md` par un second agent indépendant. Aucun mathématicien n'a encore relu quoi que ce soit de tout cela.
+`proof.md` par un second agent indépendant, et les versions françaises de ce fichier, de la preuve et de la carte
+aux versions anglaises par un troisième. Aucun mathématicien n'a encore relu quoi que ce soit de tout cela.
 
 ## Provenance
 
@@ -91,9 +92,9 @@ informelle rendue précise, une garde contre une liste vide dans le script). La 
 | Temps de modèle | 15 minutes, une session |
 | Contribution humaine | a choisi le problème et demandé la rédaction ; n'a pas vérifié les mathématiques |
 
-Ces chiffres couvrent la preuve, le script, la preuve Lean et la relecture. Ils laissent de côté deux choses : la
-recherche d'un problème avant que celui-ci soit retenu (18 549 305 tokens, environ 17,69 $, même modèle), et la carte
-d'explication, écrite plus tard dans la même session.
+Ces chiffres couvrent la preuve, le script, la preuve Lean et la relecture. Ils laissent de côté trois choses : la
+recherche d'un problème avant que celui-ci soit retenu (18 549 305 tokens, environ 17,69 $, même modèle), la carte
+d'explication, écrite plus tard dans la même session, et la traduction française, faite dans une session ultérieure.
 
 Mesuré avec [`tools/session_usage.py`](../../tools/session_usage.py) sur le journal de session, restreint à la
 fenêtre de temps du travail.

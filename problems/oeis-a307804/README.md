@@ -52,7 +52,8 @@ negative controls. See the script header for the full list.
 
 The proof was refereed by an independent agent (fresh context, asked to look for errors). It found the proof of the
 three claims correct and sufficient for the Lean statement, and its remarks on the proof and on the script are
-incorporated. No human has reviewed this yet.
+incorporated. The French versions of this file and of the proof were compared with the English ones by another
+independent agent. No human has reviewed this yet.
 
 ## Provenance
 
@@ -65,5 +66,6 @@ incorporated. No human has reviewed this yet.
 | Model time | 52 minutes, one session |
 | Human contribution | chose the problem; did not check the mathematics |
 
-These figures cover the whole session, which also set up this repository. Measured with
+These figures cover the whole session, which also set up this repository. They leave out the French
+translation, made in a later session. Measured with
 [`tools/session_usage.py`](../../tools/session_usage.py) on the session log.
