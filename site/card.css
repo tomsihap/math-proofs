@@ -1,4 +1,6 @@
 /* Shared styles of the site: the home page and every explanation card.
+   Every page holds English and French: the rule under "languages" hides the text that is not in the language of
+   <html lang>, which site/card.js sets.
    Colours are roles. The three residue colours (--r0, --r1, --r2) were checked for colour-blind separation
    on both surfaces; they are always shown with a text label, never alone. */
 
@@ -56,6 +58,10 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
+/* ---------- languages ---------- */
+html[lang="en"] [lang="fr"]:not(.lang-toggle),
+html[lang="fr"] [lang="en"]:not(.lang-toggle) { display: none !important; }
+
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -74,18 +80,19 @@ button { font: inherit; color: inherit; }
 
 /* ---------- page frame ---------- */
 .topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
   max-width: 1040px; margin: 0 auto; padding: 18px 24px;
   font-size: 15px; color: var(--text-2);
 }
 .topbar a { color: inherit; text-decoration: none; }
 .topbar a:hover { color: var(--text); }
 .brand { font-family: var(--serif); font-size: 18px; color: var(--text); letter-spacing: 0.01em; }
-.theme-toggle {
+.topbar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 14px; }
+.theme-toggle, .lang-toggle {
   border: 1px solid var(--line); background: transparent; border-radius: 999px;
   padding: 5px 12px; font-size: 13px; cursor: pointer; color: var(--text-2);
 }
-.theme-toggle:hover { color: var(--text); border-color: var(--text-2); }
+.theme-toggle:hover, .lang-toggle:hover { color: var(--text); border-color: var(--text-2); }
 
 main { max-width: 760px; margin: 0 auto; padding: 0 24px 96px; }
 main.wide { max-width: 1040px; }
@@ -107,7 +114,7 @@ p { margin: 0 0 16px; }
 .badge {
   display: inline-flex; align-items: center; gap: 8px;
   border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
-  font-size: 13px; color: var(--text-2); background: var(--surface); white-space: nowrap;
+  font-size: 13px; color: var(--text-2); background: var(--surface); white-space: nowrap; max-width: 100%;
 }
 .badge strong { color: var(--text); font-weight: 600; }
 .level-dots { display: inline-flex; gap: 3px; }
@@ -231,6 +238,7 @@ a.pcard:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 
 @media (max-width: 560px) {
   body { font-size: 16px; }
+  .badge { white-space: normal; border-radius: 16px; }
   .stage { margin: 20px -8px; padding: 18px 14px; }
   .tile { width: 34px; height: 44px; font-size: 21px; }
 }

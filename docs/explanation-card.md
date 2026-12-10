@@ -1,7 +1,8 @@
 # How to write an explanation card
 
 An explanation card is the page `problems/<slug>/index.html`. It explains one proof to a reader at a stated level,
-with figures the reader can play with. The model to copy is `problems/oeis-a088884/index.html`.
+with figures the reader can play with, in English and in French. The model to copy is
+`problems/oeis-a088884/index.html`.
 
 The card comes after the proof. Write `proof.md` and the verification script first, get the proof reviewed, then
 explain it.
@@ -54,7 +55,8 @@ Keep this order. Rename the steps to fit the problem.
   the card's own figures inside the page. Nothing from the network: no CDN, no web font, no analytics.
 - Reuse what `site/card.css` gives: `.stage` (a figure panel), `.tile` (a digit), `.res` (a labelled colour mark),
   `.keyfact` (a framed statement), `.stats` (stat tiles), `details.q` (a question), `.btn`, `.chip`, `table.data`.
-  `site/card.js` gives `Card.el`, `Card.isPrime`, `Card.smallestFactor`, `Card.digits`, `Card.levelDots`.
+  `site/card.js` gives `Card.el`, `Card.clear`, `Card.isPrime`, `Card.smallestFactor`, `Card.digits`,
+  `Card.levelBadge`, `Card.statusBadge`, and the language helpers of section 5.
 - Each figure answers one question and is driven by the reader's example. One control changes the example for the
   whole card.
 - Colour is a role, taken from the variables of `site/card.css`. At most three categories (`--r0`, `--r1`,
@@ -66,20 +68,53 @@ Keep this order. Rename the steps to fit the problem.
 - Motion explains a change (a digit appears, a position is crossed out). It never loops, and nothing depends on
   it.
 
-## 5. Provenance figures
+## 5. Two languages
+
+A card holds its English and its French in the same file, so that each figure is written once. Write the English
+first, then the French. The conventions common to all files (what is translated, the fixed words) are in the
+Languages section of `CLAUDE.md`.
+
+- **Static text.** An element that holds text comes twice, marked `lang="en"` then `lang="fr"`:
+  `<h2 lang="en">The game</h2>` followed by `<h2 lang="fr">Le jeu</h2>`. `site/card.css` hides the one that is not
+  in the language of the page. Where an element cannot be doubled (`<summary>`, a `<button>` with a listener), put
+  two `<span>` inside it. An element with no text of its own (the container of a figure, a number) is not doubled.
+- **Attributes.** `aria-label`, `title`, `placeholder` and `alt` hold the English, and the French goes next to them
+  in `data-fr-aria-label`, `data-fr-title` and so on. The `<title>` holds the English and its French is in
+  `data-fr`. The description is two `<meta name="description">` tags, `lang="en"` and `lang="fr"`.
+- **Text built in JavaScript** goes through `Card.t({ en: "…", fr: "…" })`. Put everything that draws text in
+  functions that clear what they fill, call them all from one `renderAll`, and register it with
+  `Card.onLang(renderAll)`: the page then draws itself again when the reader changes language. Never keep a
+  translated text in a variable computed once.
+- **Levels, statuses, numbers.** `Card.levelBadge(n)`, `Card.statusBadge(status)`, `Card.tokens(millions)`,
+  `Card.usd(cost)` and `Card.decimal(x)` write them in the current language (`4.7 M tokens`, `4,7 M de tokens`).
+- **Top bar.** Put `<button class="lang-toggle" type="button"></button>` before the theme button. `site/card.js`
+  labels both buttons, and sets `<html lang>` and the title: from `?lang=fr` or `?lang=en` in the address, else the
+  choice stored by the button, else the language of the browser, else English.
+- **Links.** The French text links to the French files: `proof.fr.md`, `README.fr.md`.
+- **French.** Natural French mathematics for the level of the card, not a word-for-word copy. Type ordinary spaces
+  before `: ; ? !`, inside `« »` and in grouped digits (`60 000`): `site/card.js` makes them non-breaking. French
+  runs longer than English, so check that no button, badge or figure label overflows.
+- The French says nothing more and nothing less than the English, and neither claims more than `proof.md`.
+
+## 6. Provenance figures
 
 Run `python3 tools/session_usage.py <session log> --from <start> --to <end>` over the work on the proof, and
 copy the result into the `## Provenance` section of the problem's `README.md` and into the stat tiles of the card.
 The cost is an estimate at API list prices: say so, with the date of the prices. Report separately what the figures
 leave out (for instance the search for a problem).
 
-## 6. Before committing
+## 7. Before committing
 
-1. Serve the repo (`python3 -m http.server 8000`) and open the card. Check light and dark, a desktop width and a
-   375 px width, every control, and that the browser console shows no error.
+1. Serve the repo (`python3 -m http.server 8000`) and open the card. Check both languages, light and dark, a desktop
+   width and a 375 px width, every control, and that the browser console shows no error. Change language after
+   using the figures: they must keep their state and change their text.
 2. Give the card and `proof.md` to an independent reader (a fresh agent with no other context). Ask for mathematical
    errors, for claims that go beyond `proof.md`, and for steps a reader at the stated level could not follow. Fix
    what it finds.
-3. Add or update the entry in `site/problems.js`, the row in the root `README.md`, and the level, card link and
-   provenance in the problem's `README.md`.
-4. Run `python3 tools/check_repo.py`.
+3. Give the two languages of the card, and `proof.fr.md` with `proof.md`, to another independent reader. Ask for
+   mistranslations, for a sentence present in one language only, and for French that claims more than the English.
+   Fix what it finds.
+4. Add or update the entry in `site/problems.js` (title and hook in both languages), the rows in the root
+   `README.md` and `README.fr.md`, and the level, card link and provenance in the problem's `README.md` and
+   `README.fr.md`.
+5. Run `python3 tools/check_repo.py`.

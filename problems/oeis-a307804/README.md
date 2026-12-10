@@ -1,5 +1,7 @@
 # oeis-a307804
 
+**English** · [Français](README.fr.md)
+
 **Status:** `proved` (known result: see below)
 
 **Explanation card:** not written yet. **Level:** 4 (Advanced), planned.

@@ -12,22 +12,26 @@ textbook) and can be open or already solved: explaining a known proof is in scop
 One folder per problem, `problems/<slug>/`:
 
 - `README.md`: statement, source link, status, level, result summary, verification, review, provenance.
-- `index.html`: the explanation card (see below). Absent until it is written; the `README.md` then says so.
+- `index.html`: the explanation card (see below), English and French in one file. Absent until it is written; the
+  `README.md` then says so.
 - `proof.md`: the full proof, GitHub-flavoured Markdown with `$...$` / `$$...$$` math.
+- `README.fr.md`, `proof.fr.md`: the French twins of the two Markdown files (see Languages).
 - `scripts/`: self-contained verification scripts. Python standard library by default. Each script states in its
   header what it checks and how to run it.
 - `lean/` (optional): a Lean 4 proof, `lean/<slug>.lean`. Its header names the statement file it proves.
 
 Shared by all problems:
 
-- `index.html` (root): home page of the site. It draws the list in `site/problems.js`.
-- `site/card.css`, `site/card.js`: styles and helpers every card uses. `site/problems.js`: one entry per problem.
+- `index.html` (root): home page of the site, in both languages. It draws the list in `site/problems.js`.
+- `site/card.css`, `site/card.js`: styles and helpers every card uses, including the language switch.
+  `site/problems.js`: one entry per problem, with its title and hook in both languages.
 - `docs/explanation-card.md`: how to write a card. Read it before writing or changing one.
 - `tools/session_usage.py`: tokens and cost of a session, for the provenance block.
-- `tools/check_repo.py`: checks that folders, `site/problems.js` and the root `README.md` agree.
+- `tools/check_repo.py`: checks that folders, `site/problems.js` and the README files agree, and that the French
+  version of every file and page is there and matches the English one.
 - `.nojekyll`: the site is served as plain files.
 
-The root `README.md` holds the manifest and the index table of all problems.
+The root `README.md` holds the manifest and the index table of all problems. `README.fr.md` is its French twin.
 
 ## Status vocabulary (use verbatim everywhere)
 
@@ -52,6 +56,27 @@ The level rates the explanation card: what a reader must know to follow it. It d
 Aim for the lowest level at which the real idea of the proof survives. A card may leave a technical step to
 `proof.md`, and then says so.
 
+## Languages
+
+Everything a person reads is in English and in French, from the first commit of a problem. English is the reference
+version: write it first, then the French, which says nothing more and nothing less.
+
+- In both languages: the home page, every card (text, figure labels, `aria-label`, page title), the `title` and
+  `hook` of `site/problems.js`, the root `README.md`, and each problem's `README.md` and `proof.md`.
+- In English only: code (scripts, Lean, comments), file names and identifiers, `CLAUDE.md`, `docs/`, commit
+  messages, and the status vocabulary, which is written verbatim in the files of both languages.
+- Markdown: `X.fr.md` next to `X.md`, with the same headings in the same order and the same code blocks. Under the
+  title, each version links to the other (`**English** · [Français](README.fr.md)`). In `proof.fr.md` the formulas
+  are those of `proof.md`, unchanged and in the same order: build the French sentences around them.
+- Pages: one file holds both languages, so that a figure is written once. The procedure is in
+  `docs/explanation-card.md`.
+- French is written as French mathematics for the level of the card, never word for word ("nombre premier", "reste
+  dans la division par 3", "miroir"). Numbers follow the language: `4,7 M de tokens`, `3,38 $`, `60 000`,
+  `10 décembre 2026`.
+- Fixed translations. Levels: 1 `Curieux`, 2 `Lycée`, 3 `Licence`, 4 `Avancé`, 5 `Recherche`. Statuses, shown next to
+  the English word: `en cours`, `conjecture`, `esquisse de preuve`, `démontré`, `vérifié formellement`, `réfuté`,
+  `abandonné`. A French README states them as ``**Statut :** `proved` (démontré)`` and `**Niveau :** 4 (Avancé)`.
+
 ## Rigor rules
 
 - Never claim `proved` with a gap. State every unproved step explicitly.
@@ -69,11 +94,14 @@ Every problem gets one. The full procedure is in `docs/explanation-card.md`. The
 - The card explains the proof that is in `proof.md`. It never claims more than `proof.md` proves, and it says which
   steps it skips.
 - It is one self-contained page: `site/card.css`, `site/card.js`, and nothing loaded from the network.
+- It holds its English and its French text in the same file. The reader changes language with the button of the
+  top bar, and every text of the page follows, including the text drawn by the figures.
 - Its figures are interactive and run on an example the reader can change. Numbers shown are computed in the page
   or come from the verification script.
 - It states its level, the status, and the provenance figures.
-- Before it is committed: look at it in a browser (light and dark, desktop and a 375 px wide screen, no console
-  error), and have an independent reader (fresh context) compare it with `proof.md`.
+- Before it is committed: look at it in a browser (both languages, light and dark, desktop and a 375 px wide
+  screen, no console error), have an independent reader (fresh context) compare it with `proof.md`, and have another
+  compare the French with the English.
 
 ## Provenance
 
@@ -99,8 +127,10 @@ cache read, output), cost, model time, what the person contributed, and what the
 ## Living documentation
 
 - Adding a problem, or changing its status, level, card or provenance, updates in the same change: the problem's
-  `README.md`, its entry in `site/problems.js`, and the index table in the root `README.md`. Then run
-  `python3 tools/check_repo.py`.
+  `README.md` and `README.fr.md`, its entry in `site/problems.js`, and the index tables of the root `README.md` and
+  `README.fr.md`. Then run `python3 tools/check_repo.py`.
+- A change to an English text changes its French twin in the same commit: the other block of the page, or the
+  `.fr.md` file.
 - Update this `CLAUDE.md` and `docs/explanation-card.md` whenever a convention changes.
 - Docs describe the current state, not history: git has the history.
 

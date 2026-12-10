@@ -1,5 +1,7 @@
 # OEIS A088884: proof of the two conjectural comments
 
+**English** · [Français](proof.fr.md)
+
 ## Setting
 
 For a natural number $n \ge 1$ with decimal digits $d_{L-1} \dots d_1 d_0$ (so $L \ge 1$ is the number of digits and

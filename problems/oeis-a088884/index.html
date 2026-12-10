@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A prime, its mirror image, and the number 3 · math-proofs</title>
-<meta name="description" content="Explanation card for OEIS A088884, high-school level: glue a prime to its mirror image, step 2 down and 2 up, and see why the two results are never both prime.">
+<title data-fr="Un nombre premier, son miroir et le nombre 3 · math-proofs">A prime, its mirror image, and the number 3 · math-proofs</title>
+<meta name="description" lang="en" content="Explanation card for OEIS A088884, high-school level: glue a prime to its mirror image, step 2 down and 2 up, and see why the two results are never both prime.">
+<meta name="description" lang="fr" content="Carte d'explication de la suite OEIS A088884, niveau lycée : collez un nombre premier à son miroir, descendez de 2 puis montez de 2, et voyez pourquoi les deux résultats ne sont jamais premiers tous les deux.">
 <link rel="stylesheet" href="../../site/card.css">
 <script src="../../site/card.js"></script>
 <style>
@@ -80,312 +81,464 @@
 <body>
 <header class="topbar">
   <a class="brand" href="../../">math-proofs</a>
-  <span style="display:flex;gap:16px;align-items:center">
-    <a href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a088884">Proof on GitHub</a>
-    <button class="theme-toggle" type="button">Dark mode</button>
+  <span class="topbar-actions">
+    <a lang="en" href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a088884">Proof on GitHub</a>
+    <a lang="fr" href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/README.fr.md">Preuve sur GitHub</a>
+    <button class="lang-toggle" type="button"></button>
+    <button class="theme-toggle" type="button"></button>
   </span>
 </header>
 
 <main>
-  <p class="small" style="margin:20px 0 0">Explanation card · <a href="https://oeis.org/A088884">OEIS A088884</a></p>
-  <h1>A prime, its mirror image, and the number 3</h1>
-  <p class="lede">Write a prime number, then write it again backwards right next to it: 53 becomes 5335.
+  <p class="small" style="margin:20px 0 0"><span lang="en">Explanation card</span><span lang="fr">Carte d'explication</span> · <a href="https://oeis.org/A088884">OEIS A088884</a></p>
+  <h1 lang="en">A prime, its mirror image, and the number 3</h1>
+  <h1 lang="fr">Un nombre premier, son miroir et le nombre 3</h1>
+  <p class="lede" lang="en">Write a prime number, then write it again backwards right next to it: 53 becomes 5335.
   Two things were noticed about these numbers and recorded as guesses. Both are true, and the whole reason
   is one remainder.</p>
+  <p class="lede" lang="fr">Écrivez un nombre premier, puis écrivez-le de nouveau à l'envers, juste à côté : 53
+  devient 5335. Deux choses ont été remarquées sur ces nombres et notées comme des conjectures. Les deux sont
+  vraies, et tout s'explique par un seul reste.</p>
 
-  <div class="badges">
-    <span class="badge" id="level-badge"></span>
-    <span class="badge"><strong>formally verified</strong> · known result</span>
-    <span class="badge">Claude Fable 5.2 · 4.7 M tokens · $3.38</span>
-  </div>
+  <div class="badges" id="badges"></div>
 
   <div class="need">
-    <div><h3>What you need</h3><p>Prime numbers, and division with a remainder (17 divided by 3 is 5, remainder 2).</p></div>
-    <div><h3>What you will learn</h3><p>Why adding up the digits of a number tells you its remainder by 3, and how that settles both guesses.</p></div>
+    <div>
+      <h3 lang="en">What you need</h3>
+      <h3 lang="fr">Ce qu'il faut savoir</h3>
+      <p lang="en">Prime numbers, and division with a remainder (17 divided by 3 is 5, remainder 2).</p>
+      <p lang="fr">Les nombres premiers, et la division avec reste (17 divisé par 3 donne 5, reste 2).</p>
+    </div>
+    <div>
+      <h3 lang="en">What you will learn</h3>
+      <h3 lang="fr">Ce que vous allez apprendre</h3>
+      <p lang="en">Why adding up the digits of a number tells you its remainder by 3, and how that settles both guesses.</p>
+      <p lang="fr">Pourquoi la somme des chiffres d'un nombre donne son reste dans la division par 3, et comment cela règle les deux conjectures.</p>
+    </div>
   </div>
 
   <!-- ------------------------------------------------------------ 1 -->
   <section class="step" id="game">
-    <span class="step-no">Step 1</span>
-    <h2>The game</h2>
-    <p>Take a prime <em>p</em>. Write its digits, then the same digits in reverse order, and read the result as
+    <span class="step-no" lang="en">Step 1</span>
+    <span class="step-no" lang="fr">Étape 1</span>
+    <h2 lang="en">The game</h2>
+    <h2 lang="fr">Le jeu</h2>
+    <p lang="en">Take a prime <em>p</em>. Write its digits, then the same digits in reverse order, and read the result as
     one number. Call it <em>c</em>. Then look at the two numbers that sit 2 below and 2 above <em>c</em>.</p>
+    <p lang="fr">Prenez un nombre premier <em>p</em>. Écrivez ses chiffres, puis les mêmes chiffres dans l'ordre
+    inverse, et lisez le tout comme un seul nombre. Appelons-le <em>c</em>. Regardez ensuite les deux nombres situés
+    2 en dessous et 2 au-dessus de <em>c</em>.</p>
 
     <div class="stage">
-      <p class="stage-title">Try it with any prime</p>
+      <p class="stage-title" lang="en">Try it with any prime</p>
+      <p class="stage-title" lang="fr">Essayez avec n'importe quel nombre premier</p>
       <div class="controls">
-        <button class="btn" id="prev" type="button" aria-label="Previous prime">← previous prime</button>
-        <input class="field" id="p" inputmode="numeric" autocomplete="off" aria-label="The prime p" value="53">
-        <button class="btn" id="next" type="button" aria-label="Next prime">next prime →</button>
+        <button class="btn" id="prev" type="button" aria-label="Previous prime" data-fr-aria-label="Nombre premier précédent"><span lang="en">← previous prime</span><span lang="fr">← premier précédent</span></button>
+        <input class="field" id="p" inputmode="numeric" autocomplete="off" aria-label="The prime p" data-fr-aria-label="Le nombre premier p" value="53">
+        <button class="btn" id="next" type="button" aria-label="Next prime" data-fr-aria-label="Nombre premier suivant"><span lang="en">next prime →</span><span lang="fr">premier suivant →</span></button>
       </div>
-      <div class="chips" id="quick" style="margin-top:12px" aria-label="Primes to try"></div>
+      <div class="chips" id="quick" style="margin-top:12px" aria-label="Primes to try" data-fr-aria-label="Nombres premiers à essayer"></div>
       <p class="small" id="note" style="margin:10px 0 0" role="status"></p>
 
       <div class="machine" id="machine" aria-live="polite"></div>
       <div class="trio" id="trio"></div>
-      <p class="caption">The number you choose here is used in every figure below.</p>
+      <p class="caption" lang="en">The number you choose here is used in every figure below.</p>
+      <p class="caption" lang="fr">Le nombre choisi ici sert dans toutes les figures qui suivent.</p>
     </div>
   </section>
 
   <!-- ------------------------------------------------------------ 2 -->
   <section class="step" id="guesses">
-    <span class="step-no">Step 2</span>
-    <h2>Two guesses</h2>
-    <p>The <a href="https://oeis.org">OEIS</a> is an encyclopedia of number sequences. Its entry
+    <span class="step-no" lang="en">Step 2</span>
+    <span class="step-no" lang="fr">Étape 2</span>
+    <h2 lang="en">Two guesses</h2>
+    <h2 lang="fr">Deux conjectures</h2>
+    <p lang="en">The <a href="https://oeis.org">OEIS</a> is an encyclopedia of number sequences. Its entry
     <a href="https://oeis.org/A088884">A088884</a> lists the primes <em>p</em> for which <em>c</em> − 2 is prime:
     3, 5, 11, 53, 107, 131, 149 and so on. Two remarks sit in that entry.</p>
-    <ol>
+    <p lang="fr">L'<a href="https://oeis.org">OEIS</a> est une encyclopédie des suites de nombres. Sa fiche
+    <a href="https://oeis.org/A088884">A088884</a> donne la liste des nombres premiers <em>p</em> pour lesquels
+    <em>c</em> − 2 est premier : 3, 5, 11, 53, 107, 131, 149 et ainsi de suite. Cette fiche contient deux
+    remarques.</p>
+    <ol lang="en">
       <li><strong>Never both.</strong> If <em>c</em> − 2 is prime then <em>c</em> + 2 is not, and the other way round.
       The entry says this was tested on the first 60 000 primes.</li>
       <li><strong>Always one less than a multiple of 6.</strong> Apart from 3, every prime in the list has the form
       6<em>k</em> − 1, like 5, 11 or 53 (a guess by Davide Rotondo, 2025).</li>
     </ol>
-    <p>A test on 60 000 primes is good evidence. It says nothing about the next prime after those. A proof covers
+    <ol lang="fr">
+      <li><strong>Jamais les deux.</strong> Si <em>c</em> − 2 est premier, alors <em>c</em> + 2 ne l'est pas, et
+      inversement. La fiche dit que cela a été testé sur les 60 000 premiers nombres premiers.</li>
+      <li><strong>Toujours un multiple de 6, moins 1.</strong> À part 3, tous les nombres premiers de la liste sont
+      de la forme 6<em>k</em> − 1, comme 5, 11 ou 53 (conjecture de Davide Rotondo, 2025).</li>
+    </ol>
+    <p lang="en">A test on 60 000 primes is good evidence. It says nothing about the next prime after those. A proof covers
     all of them at once, and here the proof is short.</p>
+    <p lang="fr">Un test sur 60 000 nombres premiers est un bon indice. Il ne dit rien du nombre premier qui vient
+    juste après. Une preuve les couvre tous d'un coup, et ici la preuve est courte.</p>
 
     <div class="stage">
-      <p class="stage-title">Look for a pattern</p>
+      <p class="stage-title" lang="en">Look for a pattern</p>
+      <p class="stage-title" lang="fr">Cherchez une régularité</p>
       <div class="filters" id="filters"></div>
       <div class="table-wrap">
         <table class="data" id="explorer">
-          <thead><tr><th>p</th><th>p divided by 3 leaves</th><th>c</th><th>c − 2</th><th>c + 2</th></tr></thead>
+          <thead><tr><th>p</th><th lang="en">p divided by 3 leaves</th><th lang="fr">reste de p divisé par 3</th><th>c</th><th>c − 2</th><th>c + 2</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
       <div class="controls" style="margin-top:14px">
-        <button class="btn" id="more" type="button">Show more primes</button>
+        <button class="btn" id="more" type="button"><span lang="en">Show more primes</span><span lang="fr">Afficher plus de nombres premiers</span></button>
         <span class="small" id="count" role="status"></span>
       </div>
-      <p class="caption">Click a row to load that prime in the other figures. Watch the second column: it decides
+      <p class="caption" lang="en">Click a row to load that prime in the other figures. Watch the second column: it decides
       everything.</p>
+      <p class="caption" lang="fr">Cliquez sur une ligne pour charger ce nombre premier dans les autres figures.
+      Regardez la deuxième colonne : c'est elle qui décide de tout.</p>
     </div>
   </section>
 
   <!-- ------------------------------------------------------------ 3 -->
   <section class="step" id="threes">
-    <span class="step-no">Step 3</span>
-    <h2>The one idea: remainders by 3</h2>
-    <p>Divide any whole number by 3 and the remainder is 0, 1 or 2. This card gives each remainder a colour:
+    <span class="step-no" lang="en">Step 3</span>
+    <span class="step-no" lang="fr">Étape 3</span>
+    <h2 lang="en">The one idea: remainders by 3</h2>
+    <h2 lang="fr">L'idée unique : les restes dans la division par 3</h2>
+    <p lang="en">Divide any whole number by 3 and the remainder is 0, 1 or 2. This card gives each remainder a colour:
     <span class="res r0">remainder 0</span> <span class="res r1">remainder 1</span>
     <span class="res r2">remainder 2</span>. Remainder 0 means the number is a multiple of 3.</p>
-    <p>You may know the school trick: to find the remainder of a number by 3, add up its digits and take the
+    <p lang="fr">Divisez n'importe quel nombre entier par 3 : le reste vaut 0, 1 ou 2. Cette carte donne une couleur
+    à chaque reste : <span class="res r0">reste 0</span> <span class="res r1">reste 1</span>
+    <span class="res r2">reste 2</span>. Un reste 0 signifie que le nombre est un multiple de 3.</p>
+    <p lang="en">You may know the school trick: to find the remainder of a number by 3, add up its digits and take the
     remainder of that sum. Here is why it works. Ten is 9 + 1, a hundred is 99 + 1, a thousand is 999 + 1. The
     numbers 9, 99, 999 are multiples of 3, so they add nothing to the remainder. Each ten, each hundred, each
     thousand leaves just 1 behind. The figure draws each leftover 1 as a dot.</p>
+    <p lang="fr">Vous connaissez peut-être l'astuce apprise à l'école : pour trouver le reste d'un nombre dans la
+    division par 3, on additionne ses chiffres et on prend le reste de cette somme. Voici pourquoi elle marche.
+    Dix, c'est 9 + 1 ; cent, c'est 99 + 1 ; mille, c'est 999 + 1. Les nombres 9, 99 et 999 sont des multiples de 3 :
+    ils n'ajoutent rien au reste. Chaque dizaine, chaque centaine, chaque millier ne laisse donc que 1. La figure
+    représente chacun de ces 1 restants par un point.</p>
 
     <div class="stage">
-      <p class="stage-title" id="cast-title">Break the number into pieces</p>
+      <p class="stage-title" id="cast-title"></p>
       <div id="cast"></div>
       <div class="rule"></div>
       <div id="cast-sum"></div>
-      <p class="caption">Grey blocks are multiples of 3: remove them and the remainder does not change. Three dots
+      <p class="caption" lang="en">Grey blocks are multiples of 3: remove them and the remainder does not change. Three dots
       make 3, a multiple of 3 too, so remove the dots three at a time. What is left is the remainder.</p>
+      <p class="caption" lang="fr">Les blocs gris sont des multiples de 3 : retirez-les, le reste ne change pas. Trois
+      points font 3, encore un multiple de 3 : retirez donc les points trois par trois. Ce qui subsiste est le
+      reste.</p>
     </div>
 
-    <div class="keyfact">A number and the sum of its digits leave the same remainder when divided by 3.</div>
+    <div class="keyfact" lang="en">A number and the sum of its digits leave the same remainder when divided by 3.</div>
+    <div class="keyfact" lang="fr">Un nombre et la somme de ses chiffres ont le même reste dans la division par 3.</div>
   </section>
 
   <!-- ------------------------------------------------------------ 4 -->
   <section class="step" id="glue">
-    <span class="step-no">Step 4</span>
-    <h2>Mirror, then glue</h2>
-    <p>The mirror image of <em>p</em> has the same digits in another order, so the same digit sum, so the same
+    <span class="step-no" lang="en">Step 4</span>
+    <span class="step-no" lang="fr">Étape 4</span>
+    <h2 lang="en">Mirror, then glue</h2>
+    <h2 lang="fr">Le miroir, puis le collage</h2>
+    <p lang="en">The mirror image of <em>p</em> has the same digits in another order, so the same digit sum, so the same
     remainder by 3. The glued number <em>c</em> contains every digit of <em>p</em> twice, so its digit sum is twice
     the digit sum of <em>p</em>. By step 3, <em>c</em> then leaves the same remainder as twice the digit sum of
     <em>p</em>, which leaves the same remainder as 2 × <em>p</em>.</p>
+    <p lang="fr">Le miroir de <em>p</em> a les mêmes chiffres dans un autre ordre, donc la même somme des chiffres,
+    donc le même reste dans la division par 3. Le nombre collé <em>c</em> contient deux fois chaque chiffre de
+    <em>p</em> : la somme de ses chiffres est donc le double de celle de <em>p</em>. D'après l'étape 3, <em>c</em>
+    a alors le même reste que le double de la somme des chiffres de <em>p</em>, qui a lui-même le même reste que
+    2 × <em>p</em>.</p>
 
     <div class="stage">
-      <p class="stage-title">Same digits, twice</p>
+      <p class="stage-title" lang="en">Same digits, twice</p>
+      <p class="stage-title" lang="fr">Les mêmes chiffres, deux fois</p>
       <div class="glue" id="glue-fig"></div>
       <div class="map" id="map"></div>
-      <p class="caption">Doubling turns remainder 1 into 2, and remainder 2 into 4, which is the same as 1 after
+      <p class="caption" lang="en">Doubling turns remainder 1 into 2, and remainder 2 into 4, which is the same as 1 after
       removing one group of three.</p>
+      <p class="caption" lang="fr">Doubler change le reste 1 en 2, et le reste 2 en 4, ce qui revient à 1 une fois
+      retiré un groupe de trois.</p>
     </div>
 
-    <div class="keyfact"><em>c</em> and 2 × <em>p</em> leave the same remainder when divided by 3.
+    <div class="keyfact" lang="en"><em>c</em> and 2 × <em>p</em> leave the same remainder when divided by 3.
       <small>In the usual notation: <em>c</em> ≡ 2<em>p</em> (mod 3). This is Lemma 1 of the written proof.</small></div>
+    <div class="keyfact" lang="fr"><em>c</em> et 2 × <em>p</em> ont le même reste dans la division par 3.
+      <small>Avec la notation habituelle : <em>c</em> ≡ 2<em>p</em> (mod 3). C'est le lemme 1 de la preuve rédigée.</small></div>
   </section>
 
   <!-- ------------------------------------------------------------ 5 -->
   <section class="step" id="cases">
-    <span class="step-no">Step 5</span>
-    <h2>Three cases, and the first guess is settled</h2>
-    <p>A prime <em>p</em> leaves remainder 0, 1 or 2. Step 4 gives the remainder of <em>c</em> in each case, and
+    <span class="step-no" lang="en">Step 5</span>
+    <span class="step-no" lang="fr">Étape 5</span>
+    <h2 lang="en">Three cases, and the first guess is settled</h2>
+    <h2 lang="fr">Trois cas, et la première conjecture est réglée</h2>
+    <p lang="en">A prime <em>p</em> leaves remainder 0, 1 or 2. Step 4 gives the remainder of <em>c</em> in each case, and
     then the remainders of its neighbours. Going 2 up adds 2 to the remainder and going 2 down takes 2 away, counting
     in a circle: 0, 1, 2, 0, 1, 2.</p>
+    <p lang="fr">Un nombre premier <em>p</em> a pour reste 0, 1 ou 2. L'étape 4 donne le reste de <em>c</em> dans
+    chaque cas, puis les restes de ses voisins. Monter de 2 ajoute 2 au reste et descendre de 2 lui retire 2, en
+    comptant en rond : 0, 1, 2, 0, 1, 2.</p>
 
     <div class="stage">
-      <p class="stage-title">Where the multiple of 3 lands</p>
+      <p class="stage-title" lang="en">Where the multiple of 3 lands</p>
+      <p class="stage-title" lang="fr">Où tombe le multiple de 3</p>
       <div id="lanes"></div>
-      <p class="caption">Each box shows the remainder that number leaves when divided by 3. A multiple of 3 is prime only if it is 3 itself. Here <em>c</em> is at least 20: it has at
+      <p class="caption" lang="en">Each box shows the remainder that number leaves when divided by 3. A multiple of 3 is prime only if it is 3 itself. Here <em>c</em> is at least 20: it has at
       least two digits and starts with the digits of <em>p</em> (the smallest case is <em>p</em> = 2, <em>c</em> = 22).
       So <em>c</em> − 2 and <em>c</em> + 2 are far above 3.</p>
+      <p class="caption" lang="fr">Chaque case indique le reste de ce nombre dans la division par 3. Un multiple de 3
+      n'est premier que s'il est 3 lui-même. Ici, <em>c</em> vaut au moins 20 : il a au moins deux chiffres et
+      commence par les chiffres de <em>p</em> (le plus petit cas est <em>p</em> = 2, <em>c</em> = 22). Donc
+      <em>c</em> − 2 et <em>c</em> + 2 sont bien au-dessus de 3.</p>
     </div>
 
-    <p>So in every case at least one of <em>c</em> − 2 and <em>c</em> + 2 is not prime. That is the first guess,
+    <p lang="en">So in every case at least one of <em>c</em> − 2 and <em>c</em> + 2 is not prime. That is the first guess,
     now proved for every prime and no longer only for the first 60 000.</p>
+    <p lang="fr">Dans tous les cas, au moins l'un des deux nombres <em>c</em> − 2 et <em>c</em> + 2 n'est donc pas
+    premier. C'est la première conjecture, désormais démontrée pour tous les nombres premiers, et plus seulement
+    pour les 60 000 premiers.</p>
   </section>
 
   <!-- ------------------------------------------------------------ 6 -->
   <section class="step" id="six">
-    <span class="step-no">Step 6</span>
-    <h2>The second guess: why 6<em>k</em> − 1</h2>
-    <p>Suppose <em>c</em> − 2 is prime and <em>p</em> is not 3. Sort all whole numbers by their remainder when
+    <span class="step-no" lang="en">Step 6</span>
+    <span class="step-no" lang="fr">Étape 6</span>
+    <h2 lang="en">The second guess: why 6<em>k</em> − 1</h2>
+    <h2 lang="fr">La deuxième conjecture : pourquoi 6<em>k</em> − 1</h2>
+    <p lang="en">Suppose <em>c</em> − 2 is prime and <em>p</em> is not 3. Sort all whole numbers by their remainder when
     divided by 6. There are six positions, and three simple facts remove five of them.</p>
+    <p lang="fr">Supposons que <em>c</em> − 2 soit premier et que <em>p</em> ne soit pas 3. Rangeons tous les nombres
+    entiers selon leur reste dans la division par 6. Il y a six positions, et trois faits simples en éliminent
+    cinq.</p>
 
     <div class="stage">
-      <p class="stage-title">Six positions, one survivor</p>
+      <p class="stage-title" lang="en">Six positions, one survivor</p>
+      <p class="stage-title" lang="fr">Six positions, une seule survivante</p>
       <div class="clock-wrap">
         <svg class="clock" id="clock" viewBox="0 0 360 330" role="img"
-             aria-label="The six remainders by 6 on a circle. Positions 0, 2 and 4 are even, position 3 is a multiple of 3, position 1 makes c minus 2 a multiple of 3. Only position 5 remains."></svg>
+             aria-label="The six remainders by 6 on a circle. Positions 0, 2 and 4 are even, position 3 is a multiple of 3, position 1 makes c minus 2 a multiple of 3. Only position 5 remains."
+             data-fr-aria-label="Les six restes de la division par 6 placés sur un cercle. Les positions 0, 2 et 4 sont paires, la position 3 est un multiple de 3, la position 1 fait de c moins 2 un multiple de 3. Il ne reste que la position 5."></svg>
         <div class="steps" id="clock-steps"></div>
       </div>
       <p class="caption" id="clock-cap"></p>
     </div>
 
-    <p>The numbers at position 5 are 5, 11, 17, 23 and so on: each is one less than a multiple of 6. That is the
+    <p lang="en">The numbers at position 5 are 5, 11, 17, 23 and so on: each is one less than a multiple of 6. That is the
     second guess. A similar argument with <em>c</em> + 2 in place of <em>c</em> − 2 leaves position 1 instead:
     when <em>c</em> + 2 is prime, <em>p</em> is one more than a multiple of 6, like 7, 19 or 97. There the prime 3
     is ruled out by hand, since 33 + 2 = 35 = 5 × 7. This variant is proved in the written proof and is not part of
     the Lean proof.</p>
+    <p lang="fr">Les nombres de la position 5 sont 5, 11, 17, 23 et ainsi de suite : chacun vaut un multiple de 6,
+    moins 1. C'est la deuxième conjecture. Un raisonnement semblable, avec <em>c</em> + 2 à la place de
+    <em>c</em> − 2, laisse cette fois la position 1 : quand <em>c</em> + 2 est premier, <em>p</em> vaut un multiple
+    de 6, plus 1, comme 7, 19 ou 97. Dans ce cas, le nombre premier 3 est écarté à la main, puisque
+    33 + 2 = 35 = 5 × 7. Cette variante est démontrée dans la preuve rédigée et ne fait pas partie de la preuve
+    Lean.</p>
   </section>
 
   <!-- ------------------------------------------------------------ 7 -->
   <section class="step" id="machine-did">
-    <span class="step-no">Step 7</span>
-    <h2>What the machine did</h2>
-    <p>This is not a hard problem. Once you look at remainders by 3 it takes a few lines. The two remarks were still
+    <span class="step-no" lang="en">Step 7</span>
+    <span class="step-no" lang="fr">Étape 7</span>
+    <h2 lang="en">What the machine did</h2>
+    <h2 lang="fr">Ce qu'a fait la machine</h2>
+    <p lang="en">This is not a hard problem. Once you look at remainders by 3 it takes a few lines. The two remarks were still
     listed as unproved in the entry on 10 December 2026. A Lean proof of the same statement was
     already public when this one was written, by other people; the
     <a href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a088884#readme">problem page</a>
     credits them.</p>
-    <p>The model wrote three things: a proof in plain mathematics, a script that checks the two statements on the first
+    <p lang="fr">Ce n'est pas un problème difficile. Dès qu'on regarde les restes dans la division par 3, quelques
+    lignes suffisent. Le 10 décembre 2026, la fiche présentait encore les deux remarques comme non démontrées. Une
+    preuve Lean du même énoncé, écrite par d'autres personnes, était déjà publique quand celle-ci a été rédigée ; la
+    <a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/README.fr.md">page du problème</a>
+    les cite.</p>
+    <p lang="en">The model wrote three things: a proof in plain mathematics, a script that checks the two statements on the first
     100 000 primes, and a proof in Lean 4, a language in which a program checks each step. The Lean proof has the
     same shape as this card: one lemma for step 4, one for "<em>c</em> is at least 20", one for "a multiple of 3
     that is at least 4 is not prime", then the two guesses. A second model then read everything, looking for
     mistakes.</p>
+    <p lang="fr">Le modèle a écrit trois choses : une preuve en mathématiques ordinaires, un script qui vérifie les
+    deux énoncés sur les 100 000 premiers nombres premiers, et une preuve en Lean 4, un langage dans lequel un
+    programme contrôle chaque étape. La preuve Lean a la même forme que cette carte : un lemme pour l'étape 4, un
+    pour « <em>c</em> vaut au moins 20 », un pour « un multiple de 3 qui vaut au moins 4 n'est pas premier », puis
+    les deux conjectures. Un second modèle a ensuite tout relu, à la recherche d'erreurs.</p>
 
     <div class="stats">
-      <div class="stat"><div class="k">Model</div><div class="v">Claude Fable 5.2</div><div class="n">Review by Claude Sonnet 5.5</div></div>
-      <div class="stat"><div class="k">Tokens</div><div class="v">4.7 million</div><div class="n">96% are re-reads of earlier context; 42&nbsp;000 were written by the model</div></div>
-      <div class="stat"><div class="k">Cost</div><div class="v">$3.38</div><div class="n">Estimate at API list prices</div></div>
-      <div class="stat"><div class="k">Time</div><div class="v">15 minutes</div><div class="n">Of model work, in one session</div></div>
+      <div class="stat">
+        <div class="k" lang="en">Model</div><div class="k" lang="fr">Modèle</div>
+        <div class="v">Claude Fable 5.2</div>
+        <div class="n" lang="en">Review by Claude Sonnet 5.5</div>
+        <div class="n" lang="fr">Relecture par Claude Sonnet 5.5</div>
+      </div>
+      <div class="stat">
+        <div class="k">Tokens</div>
+        <div class="v" lang="en">4.7 million</div><div class="v" lang="fr">4,7 millions</div>
+        <div class="n" lang="en">96% are re-reads of earlier context; 42 000 were written by the model</div>
+        <div class="n" lang="fr">96 % sont des relectures du contexte déjà lu ; 42 000 ont été écrits par le modèle</div>
+      </div>
+      <div class="stat">
+        <div class="k" lang="en">Cost</div><div class="k" lang="fr">Coût</div>
+        <div class="v" lang="en">$3.38</div><div class="v" lang="fr">3,38 $</div>
+        <div class="n" lang="en">Estimate at API list prices</div>
+        <div class="n" lang="fr">Estimation au tarif public de l'API</div>
+      </div>
+      <div class="stat">
+        <div class="k" lang="en">Time</div><div class="k" lang="fr">Durée</div>
+        <div class="v">15 minutes</div>
+        <div class="n" lang="en">Of model work, in one session</div>
+        <div class="n" lang="fr">De travail du modèle, en une session</div>
+      </div>
     </div>
-    <p class="small">Choosing the problem cost more than proving it: the same session first spent 18.5 million
+    <p class="small" lang="en">Choosing the problem cost more than proving it: the same session first spent 18.5 million
     tokens (about $17.69) scanning a board of open problems. The person chose the problem and asked for the
     write-up. No mathematician has reviewed the result.</p>
+    <p class="small" lang="fr">Choisir le problème a coûté plus cher que le démontrer : la même session a d'abord
+    dépensé 18,5 millions de tokens (environ 17,69 $) à parcourir un tableau de problèmes ouverts. La personne a
+    choisi le problème et demandé la rédaction. Aucun mathématicien n'a relu le résultat.</p>
   </section>
 
   <!-- ------------------------------------------------------------ 8 -->
   <section class="step" id="check">
-    <span class="step-no">Step 8</span>
-    <h2>Check that you followed</h2>
+    <span class="step-no" lang="en">Step 8</span>
+    <span class="step-no" lang="fr">Étape 8</span>
+    <h2 lang="en">Check that you followed</h2>
+    <h2 lang="fr">Vérifiez que vous avez suivi</h2>
     <details class="q">
-      <summary>9973 is prime. Without any large computation, which of <em>c</em> − 2 and <em>c</em> + 2 is certainly not prime?</summary>
-      <p>The digits add up to 9 + 9 + 7 + 3 = 28, and 28 leaves remainder 1. So <em>c</em> leaves the same
+      <summary><span lang="en">9973 is prime. Without any large computation, which of <em>c</em> − 2 and <em>c</em> + 2 is certainly not prime?</span><span lang="fr">9973 est premier. Sans grand calcul, lequel des deux nombres <em>c</em> − 2 et <em>c</em> + 2 n'est certainement pas premier ?</span></summary>
+      <p lang="en">The digits add up to 9 + 9 + 7 + 3 = 28, and 28 leaves remainder 1. So <em>c</em> leaves the same
       remainder as 2 × 1 = 2, and <em>c</em> − 2 is a multiple of 3. Indeed <em>c</em> − 2 = 99 733 797 = 3 × 33 244 599.</p>
+      <p lang="fr">La somme des chiffres vaut 9 + 9 + 7 + 3 = 28, et 28 a pour reste 1. Donc <em>c</em> a le même
+      reste que 2 × 1 = 2, et <em>c</em> − 2 est un multiple de 3. En effet, <em>c</em> − 2 = 99 733 797 = 3 × 33 244 599.</p>
     </details>
     <details class="q">
-      <summary>Why does the proof need to say that <em>c</em> is at least 20?</summary>
-      <p>Because 3 is a multiple of 3 and it is prime. "Multiple of 3" only means "not prime" for numbers above 3,
+      <summary><span lang="en">Why does the proof need to say that <em>c</em> is at least 20?</span><span lang="fr">Pourquoi la preuve doit-elle préciser que <em>c</em> vaut au moins 20 ?</span></summary>
+      <p lang="en">Because 3 is a multiple of 3 and it is prime. "Multiple of 3" only means "not prime" for numbers above 3,
       so the proof has to rule out <em>c</em> − 2 = 3 and <em>c</em> + 2 = 3.</p>
+      <p lang="fr">Parce que 3 est un multiple de 3 et qu'il est premier. « Multiple de 3 » ne veut dire « pas
+      premier » que pour les nombres plus grands que 3 : la preuve doit donc écarter <em>c</em> − 2 = 3 et
+      <em>c</em> + 2 = 3.</p>
     </details>
     <details class="q">
-      <summary>Replace −2 and +2 by −4 and +4. Is it still true that the two numbers are never both prime?</summary>
-      <p>Almost. The remainders work the same way: if <em>p</em> leaves 1 then <em>c</em> + 4 is a multiple of 3,
+      <summary><span lang="en">Replace −2 and +2 by −4 and +4. Is it still true that the two numbers are never both prime?</span><span lang="fr">Remplacez −2 et +2 par −4 et +4. Est-il encore vrai que les deux nombres ne sont jamais premiers tous les deux ?</span></summary>
+      <p lang="en">Almost. The remainders work the same way: if <em>p</em> leaves 1 then <em>c</em> + 4 is a multiple of 3,
       and if <em>p</em> leaves 2 then <em>c</em> − 4 is. But the case <em>p</em> = 3 has to be checked by hand, and
       this time it fails: 33 − 4 = 29 and 33 + 4 = 37 are both prime. So the statement holds for every prime except
       3. With ±2 the same check gave 31 and 35, and 35 = 5 × 7.</p>
+      <p lang="fr">Presque. Les restes fonctionnent de la même façon : si <em>p</em> a pour reste 1, alors
+      <em>c</em> + 4 est un multiple de 3, et si <em>p</em> a pour reste 2, c'est <em>c</em> − 4 qui en est un.
+      Mais le cas <em>p</em> = 3 doit être vérifié à la main, et cette fois il échoue : 33 − 4 = 29 et 33 + 4 = 37
+      sont premiers tous les deux. L'énoncé est donc vrai pour tous les nombres premiers sauf 3. Avec ±2, la même
+      vérification donnait 31 et 35, et 35 = 5 × 7.</p>
     </details>
     <details class="q">
-      <summary>Harder: <em>c</em> is always a multiple of 11. Can you see why?</summary>
-      <p>Divided by 11, the number 10 leaves 10, which is 1 short of 11: think of it as −1. Then 100 behaves like +1,
+      <summary><span lang="en">Harder: <em>c</em> is always a multiple of 11. Can you see why?</span><span lang="fr">Plus difficile : <em>c</em> est toujours un multiple de 11. Voyez-vous pourquoi ?</span></summary>
+      <p lang="en">Divided by 11, the number 10 leaves 10, which is 1 short of 11: think of it as −1. Then 100 behaves like +1,
       1000 like −1, and so on. So the test for 11 adds the digits with alternating signs, + − + − from the right.
       In <em>c</em>, each digit
       and its mirror twin sit at positions of opposite sign, because <em>c</em> has an even number of digits. They
       cancel in pairs, the alternating sum is 0, and <em>c</em> is a multiple of 11. Try 5335 = 11 × 485.</p>
+      <p lang="fr">Dans la division par 11, le nombre 10 a pour reste 10, soit 1 de moins que 11 : voyez-le comme −1.
+      Alors 100 se comporte comme +1, 1000 comme −1, et ainsi de suite. Le test pour 11 additionne donc les chiffres
+      avec des signes alternés, + − + − en partant de la droite. Dans <em>c</em>, chaque chiffre et son jumeau du
+      miroir occupent des positions de signes opposés, parce que <em>c</em> a un nombre pair de chiffres. Ils
+      s'annulent deux à deux, la somme alternée vaut 0, et <em>c</em> est un multiple de 11. Essayez avec
+      5335 = 11 × 485.</p>
     </details>
   </section>
 
   <section class="step" id="go-further">
-    <span class="step-no">Go further</span>
-    <h2>The proof itself</h2>
-    <ul>
+    <span class="step-no" lang="en">Go further</span>
+    <span class="step-no" lang="fr">Pour aller plus loin</span>
+    <h2 lang="en">The proof itself</h2>
+    <h2 lang="fr">La preuve elle-même</h2>
+    <ul lang="en">
       <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/proof.md">The written proof</a>, about one page.</li>
       <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/lean/oeis-a088884.lean">The Lean 4 proof</a>, and how it was checked in the <a href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a088884#verification">problem page</a>.</li>
       <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/scripts/verify.py">The verification script</a>: Python, no dependency, a few seconds.</li>
+    </ul>
+    <ul lang="fr">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/proof.fr.md">La preuve rédigée</a>, une page environ.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/lean/oeis-a088884.lean">La preuve en Lean 4</a>, et la façon dont elle a été vérifiée, sur la <a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/README.fr.md#vérification">page du problème</a>.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a088884/scripts/verify.py">Le script de vérification</a> : Python, sans dépendance, quelques secondes.</li>
     </ul>
   </section>
 </main>
 
 <footer class="page">
-  <a href="../../">All problems</a> · Proofs here are written by language models and are not peer-reviewed unless
-  stated. Corrections are welcome through GitHub issues.
+  <span lang="en"><a href="../../">All problems</a> · Proofs here are written by language models and are not peer-reviewed unless
+  stated. Corrections are welcome through GitHub issues.</span>
+  <span lang="fr"><a href="../../">Tous les problèmes</a> · Les preuves présentées ici sont écrites par des modèles de
+  langage et ne sont pas relues par des pairs, sauf mention contraire. Les corrections sont bienvenues, dans les
+  issues GitHub.</span>
 </footer>
 
 <script>
 (function () {
   "use strict";
-  var C = window.Card, el = C.el, clear = C.clear;
+  var C = window.Card, el = C.el, clear = C.clear, t = C.t;
   var MAX = 999999;
   var $ = function (id) { return document.getElementById(id); };
 
-  $("level-badge").appendChild(C.levelDots(2));
-  $("level-badge").appendChild(el("strong", "Level 2: High school"));
-
-  function mirror(n) { return Number(String(n).split("").reverse().join("")); }
+  // Text built here goes through t({ en: ..., fr: ... }); renderAll draws it again when the language changes.
   function glue(n) { return Number(String(n) + String(n).split("").reverse().join("")); }
-  function res(r, text) { return el("span.res.r" + r, text || "remainder " + r); }
+  function res(r, text) { return el("span.res.r" + r, text || t({ en: "remainder " + r, fr: "reste " + r })); }
+  function leaves(name, r) { return t({ en: name + " leaves " + r, fr: name + " : reste " + r }); }
   function verdict(n) {
     var f = C.smallestFactor(n);
-    return f === n ? el("span.verdict.prime", "✓ prime") : el("span.verdict.comp", "✗ = " + f + " × " + n / f);
+    return f === n ? el("span.verdict.prime", t({ en: "✓ prime", fr: "✓ premier" }))
+      : el("span.verdict.comp", "✗ = " + f + " × " + n / f);
   }
-  function tiles(n, extra) {
+  function tiles(text, extra, delay) {
     var wrap = el("span.tiles");
-    C.digits(n).forEach(function (d, i) {
-      var t = el("span.tile.pop" + (extra || ""), String(d));
-      t.style.animationDelay = (i * 45) + "ms";
-      wrap.appendChild(t);
+    String(text).split("").forEach(function (d, i) {
+      var tile = el("span.tile.pop" + (extra || ""), d);
+      tile.style.animationDelay = ((delay || 0) + i * 45) + "ms";
+      wrap.appendChild(tile);
     });
     return wrap;
   }
 
   var p = 53;
 
+  // ---------- header ----------
+  function renderBadges() {
+    var badges = clear($("badges"));
+    badges.appendChild(C.levelBadge(2));
+    badges.appendChild(C.statusBadge("formally verified"));
+    badges.appendChild(el("span.badge", t({ en: "known result", fr: "résultat connu" })));
+    badges.appendChild(el("span.badge", "Claude Fable 5.2 · " + C.tokens(4.7) + " · " + C.usd(3.38)));
+  }
+
   // ---------- step 1 ----------
   function renderMachine() {
-    var c = glue(p);
+    var c = glue(p), back = String(p).split("").reverse().join("");
     var m = clear($("machine"));
-    m.appendChild(el("span", { "aria-label": "p equals " + p }, tiles(p)));
-    m.appendChild(el("span.op", "then its mirror"));
-    m.appendChild(el("span", { "aria-label": "mirror image " + String(p).split("").reverse().join("") },
-      tilesText(String(p).split("").reverse().join(""), ".mirror")));
+    m.appendChild(el("span", { "aria-label": t({ en: "p equals " + p, fr: "p égale " + p }) }, tiles(p)));
+    m.appendChild(el("span.op", t({ en: "then its mirror", fr: "puis son miroir" })));
+    m.appendChild(el("span", { "aria-label": t({ en: "mirror image " + back, fr: "miroir " + back }) },
+      tiles(back, ".mirror", 120)));
     m.appendChild(el("span.op", "→"));
     m.appendChild(el("span.num", { style: "font:600 26px/1 var(--mono)" }, "c = " + c));
 
-    var t = clear($("trio"));
+    var trio = clear($("trio"));
     [["c − 2", c - 2, ""], ["c", c, ".mid"], ["c + 2", c + 2, ""]].forEach(function (row) {
-      t.appendChild(el("div.box.fade" + row[2],
+      trio.appendChild(el("div.box.fade" + row[2],
         el("div.lab", row[0]), el("div.val", String(row[1])),
-        row[2] ? el("span.small", "the glued number") : verdict(row[1])));
+        row[2] ? el("span.small", t({ en: "the glued number", fr: "le nombre collé" })) : verdict(row[1])));
     });
-    $("note").textContent = C.isPrime(p) ? "" :
-      p + " is not prime. The game is played with primes, but steps 3 and 4 work for any number.";
-  }
-  function tilesText(text, extra) {
-    var wrap = el("span.tiles");
-    text.split("").forEach(function (d, i) {
-      var t = el("span.tile.pop" + (extra || ""), d);
-      t.style.animationDelay = (120 + i * 45) + "ms";
-      wrap.appendChild(t);
+    $("note").textContent = C.isPrime(p) ? "" : t({
+      en: p + " is not prime. The game is played with primes, but steps 3 and 4 work for any number.",
+      fr: p + " n'est pas premier. Le jeu se joue avec des nombres premiers, mais les étapes 3 et 4 valent pour n'importe quel nombre."
     });
-    return wrap;
   }
 
   // ---------- step 3 ----------
   function renderCast() {
     var ds = C.digits(p), L = ds.length, sum = C.digitSum(p), r = sum % 3;
-    $("cast-title").textContent = "Break " + p + " into pieces";
+    $("cast-title").textContent = t({ en: "Break " + p + " into pieces", fr: "Décomposez " + p + " en morceaux" });
     var box = clear($("cast"));
     ds.forEach(function (d, i) {
       var k = L - 1 - i;
@@ -402,7 +555,7 @@
 
     var s = clear($("cast-sum"));
     s.appendChild(el("div.what", { style: "font:500 15px/1.5 var(--mono);color:var(--text-2)" },
-      "dots left: " + ds.join(" + ") + " = " + sum));
+      t({ en: "dots left: ", fr: "points restants : " }) + ds.join(" + ") + " = " + sum));
     var row = el("div.left");
     for (var g = 0; g < Math.floor(sum / 3); g++) {
       row.appendChild(el("span.triple", el("span.dot"), el("span.dot"), el("span.dot")));
@@ -413,10 +566,12 @@
       row.appendChild(rest);
     }
     row.appendChild(el("span", "→"));
-    row.appendChild(res(r, r === 0 ? "nothing left: remainder 0" : r + " left: remainder " + r));
+    row.appendChild(res(r, r === 0
+      ? t({ en: "nothing left: remainder 0", fr: "il ne reste rien : reste 0" })
+      : t({ en: r + " left: remainder " + r, fr: "il en reste " + r + " : reste " + r })));
     s.appendChild(row);
     s.appendChild(el("p.small", { style: "margin:10px 0 0" },
-      "Check: " + p + " = 3 × " + Math.floor(p / 3) + (p % 3 ? " + " + (p % 3) : "") + "."));
+      t({ en: "Check: ", fr: "Vérification : " }) + p + " = 3 × " + Math.floor(p / 3) + (p % 3 ? " + " + (p % 3) : "") + "."));
   }
 
   // ---------- step 4 ----------
@@ -430,13 +585,13 @@
       g.appendChild(res(rr));
     }
     line("p = " + p, ds.join(" + ") + " = " + s, r);
-    line("mirror = " + rev.join(""), rev.join(" + ") + " = " + s, r);
+    line(t({ en: "mirror = ", fr: "miroir = " }) + rev.join(""), rev.join(" + ") + " = " + s, r);
     line("c = " + c, s + " + " + s + " = " + (2 * s), rc);
 
     var map = clear($("map"));
     [0, 1, 2].forEach(function (a) {
       map.appendChild(el("span.pair" + (a === r ? ".now" : ""),
-        res(a, "p leaves " + a), "→", res((2 * a) % 3, "c leaves " + (2 * a) % 3)));
+        res(a, leaves("p", a)), "→", res((2 * a) % 3, leaves("c", (2 * a) % 3))));
     });
   }
 
@@ -447,25 +602,30 @@
     [1, 2, 0].forEach(function (a) {
       var rc = (2 * a) % 3;
       var lane = el("div.lane" + (prime && a === r ? ".now" : ""));
-      lane.appendChild(el("div.head", res(a, "p leaves " + a), "so", res(rc, "c leaves " + rc),
-        a === 0 ? el("span.small", "· the only prime here is p = 3") : null));
+      lane.appendChild(el("div.head", res(a, leaves("p", a)), t({ en: "so", fr: "donc" }), res(rc, leaves("c", rc)),
+        a === 0 ? el("span.small", t({ en: "· the only prime here is p = 3", fr: "· le seul nombre premier ici est p = 3" })) : null));
       var strip = el("div.strip");
       [-2, -1, 0, 1, 2].forEach(function (off) {
         var rr = ((rc + off) % 3 + 3) % 3;
         var name = off === 0 ? "c" : "c " + (off < 0 ? "−" : "+") + " " + Math.abs(off);
         var dead = rr === 0 && Math.abs(off) === 2;
         strip.appendChild(el("div.cell.c" + rr + (dead ? ".dead" : ""),
-          el("div.name", name), el("div.rem", "leaves " + rr),
-          dead ? el("span.tag", "multiple of 3") : null));
+          el("div.name", name), el("div.rem", t({ en: "leaves " + rr, fr: "reste " + rr })),
+          dead ? el("span.tag", t({ en: "multiple of 3", fr: "multiple de 3" })) : null));
       });
       lane.appendChild(strip);
       if (a === 0) {
-        lane.appendChild(el("p.yours", "Remainders do not decide this lane, so check it by hand: c = 33, " +
-          "c − 2 = 31 is prime and c + 2 = 35 = 5 × 7 is not."));
+        lane.appendChild(el("p.yours", t({
+          en: "Remainders do not decide this lane, so check it by hand: c = 33, c − 2 = 31 is prime and c + 2 = 35 = 5 × 7 is not.",
+          fr: "Les restes ne tranchent pas cette ligne, on la vérifie donc à la main : c = 33, c − 2 = 31 est premier et c + 2 = 35 = 5 × 7 ne l'est pas."
+        })));
       } else if (prime && a === r) {
         var n = a === 1 ? c - 2 : c + 2;
-        lane.appendChild(el("p.yours", "Your number p = " + p + " is in this lane: " +
-          (a === 1 ? "c − 2" : "c + 2") + " = " + n + " = 3 × " + n / 3 + "."));
+        var fact = (a === 1 ? "c − 2" : "c + 2") + " = " + n + " = 3 × " + n / 3 + ".";
+        lane.appendChild(el("p.yours", t({
+          en: "Your number p = " + p + " is in this lane: " + fact,
+          fr: "Votre nombre p = " + p + " est dans cette ligne : " + fact
+        })));
       }
       box.appendChild(lane);
     });
@@ -479,17 +639,34 @@
     if (text !== undefined) node.textContent = text;
     return node;
   }
-  var REASON = { 0: "even", 2: "even", 4: "even", 3: "multiple of 3", 1: "ruled out by step 5" };
+  var EVEN = { en: "even", fr: "pair" };
+  var REASON = {
+    0: EVEN, 2: EVEN, 4: EVEN,
+    3: { en: "multiple of 3", fr: "multiple de 3" },
+    1: { en: "ruled out by step 5", fr: "écarté par l'étape 5" }
+  };
   var OUT_AT = { 0: 1, 2: 1, 4: 1, 3: 2, 1: 3 };
   var STEPS = [
-    ["Start", "Every whole number sits at one of six positions, by its remainder when divided by 6."],
-    ["Remove even numbers", "Positions 0, 2 and 4 hold even numbers. The only even prime is 2, and for p = 2 we get c − 2 = 20, which is not prime."],
-    ["Remove multiples of 3", "Position 3 holds odd multiples of 3. The only prime there is 3, which the statement sets aside."],
-    ["Use the three cases of step 5", "Position 1 holds numbers that leave remainder 1 by 3. Step 5 says c − 2 is then a multiple of 3, so it is not prime."]
+    [{ en: "Start", fr: "Départ" },
+     { en: "Every whole number sits at one of six positions, by its remainder when divided by 6.",
+       fr: "Chaque nombre entier occupe l'une des six positions, selon son reste dans la division par 6." }],
+    [{ en: "Remove even numbers", fr: "Retirer les nombres pairs" },
+     { en: "Positions 0, 2 and 4 hold even numbers. The only even prime is 2, and for p = 2 we get c − 2 = 20, which is not prime.",
+       fr: "Les positions 0, 2 et 4 contiennent les nombres pairs. Le seul nombre premier pair est 2, et pour p = 2 on obtient c − 2 = 20, qui n'est pas premier." }],
+    [{ en: "Remove multiples of 3", fr: "Retirer les multiples de 3" },
+     { en: "Position 3 holds odd multiples of 3. The only prime there is 3, which the statement sets aside.",
+       fr: "La position 3 contient les multiples impairs de 3. Le seul nombre premier qui s'y trouve est 3, que l'énoncé met à part." }],
+    [{ en: "Use the three cases of step 5", fr: "Utiliser les trois cas de l'étape 5" },
+     { en: "Position 1 holds numbers that leave remainder 1 by 3. Step 5 says c − 2 is then a multiple of 3, so it is not prime.",
+       fr: "La position 1 contient des nombres dont le reste dans la division par 3 est 1. D'après l'étape 5, c − 2 est alors un multiple de 3, donc il n'est pas premier." }]
   ];
+  var LAST = {
+    en: " Only position 5 is left: p is 5 more than a multiple of 6, which is the same as 1 less than the next multiple of 6.",
+    fr: " Il ne reste que la position 5 : p vaut un multiple de 6, plus 5, ce qui revient au multiple de 6 suivant, moins 1."
+  };
   var clockStep = 0;
   function buildClock() {
-    var s = $("clock");
+    var s = clear($("clock"));
     s.appendChild(svg("circle", { "class": "ring", cx: 180, cy: 165, r: 108 }));
     for (var i = 0; i < 6; i++) {
       var ang = (-90 + i * 60) * Math.PI / 180, x = 180 + 108 * Math.cos(ang), y = 165 + 108 * Math.sin(ang);
@@ -498,12 +675,12 @@
       g.appendChild(svg("text", { "class": "lbl", x: x, y: y }, i === 0 ? "6k" : "6k+" + i));
       g.appendChild(svg("line", { "class": "cross", x1: x - 21, y1: y + 21, x2: x + 21, y2: y - 21 }));
       var below = y > 165 || i === 1 || i === 5;
-      g.appendChild(svg("text", { "class": "why", x: x, y: below ? y + 44 : y - 44 }, REASON[i] || ""));
+      g.appendChild(svg("text", { "class": "why", x: x, y: below ? y + 44 : y - 44 }, REASON[i] ? t(REASON[i]) : ""));
       s.appendChild(g);
     }
-    var steps = $("clock-steps");
+    var steps = clear($("clock-steps"));
     STEPS.forEach(function (st, n) {
-      var b = el("button.btn", { type: "button" }, (n + 1) + ". " + st[0]);
+      var b = el("button.btn", { type: "button" }, (n + 1) + ". " + t(st[0]));
       b.addEventListener("click", function () { clockStep = n; renderClock(); });
       steps.appendChild(b);
     });
@@ -517,8 +694,7 @@
     Array.prototype.forEach.call($("clock-steps").children, function (b, n) {
       b.setAttribute("aria-pressed", n === clockStep ? "true" : "false");
     });
-    $("clock-cap").textContent = STEPS[clockStep][1] +
-      (clockStep === 3 ? " Only position 5 is left: p is 5 more than a multiple of 6, which is the same as 1 less than the next multiple of 6." : "");
+    $("clock-cap").textContent = t(STEPS[clockStep][1]) + (clockStep === 3 ? t(LAST) : "");
   }
 
   // ---------- step 2: the table ----------
@@ -529,12 +705,25 @@
     return { p: q, c: c, minus: C.isPrime(c - 2), plus: C.isPrime(c + 2) };
   });
   var filter = "all", shown = 12;
-  var FILTERS = [["all", "All primes"], ["minus", "c − 2 is prime"], ["plus", "c + 2 is prime"], ["none", "Neither is prime"]];
+  var FILTERS = [
+    ["all", { en: "All primes", fr: "Tous les nombres premiers" }],
+    ["minus", { en: "c − 2 is prime", fr: "c − 2 est premier" }],
+    ["plus", { en: "c + 2 is prime", fr: "c + 2 est premier" }],
+    ["none", { en: "Neither is prime", fr: "Aucun des deux n'est premier" }]
+  ];
   function keep(row) {
     if (filter === "minus") return row.minus;
     if (filter === "plus") return row.plus;
     if (filter === "none") return !row.minus && !row.plus;
     return true;
+  }
+  function buildFilters() {
+    var box = clear($("filters"));
+    FILTERS.forEach(function (f) {
+      var b = el("button.btn", { type: "button", "data-f": f[0] }, t(f[1]));
+      b.addEventListener("click", function () { filter = f[0]; shown = 12; renderTable(); });
+      box.appendChild(b);
+    });
   }
   function renderTable() {
     var body = clear(document.querySelector("#explorer tbody"));
@@ -549,19 +738,17 @@
       body.appendChild(tr);
     });
     $("more").style.display = shown < list.length ? "" : "none";
+    var minus = rows.filter(function (r) { return r.minus; }).length;
+    var plus = rows.filter(function (r) { return r.plus; }).length;
     var both = rows.filter(function (r) { return r.minus && r.plus; }).length;
-    $("count").textContent = "Among the first 1000 primes: " + rows.filter(function (r) { return r.minus; }).length +
-      " have c − 2 prime, " + rows.filter(function (r) { return r.plus; }).length + " have c + 2 prime, " +
-      both + " have both.";
+    $("count").textContent = t({
+      en: "Among the first 1000 primes: " + minus + " have c − 2 prime, " + plus + " have c + 2 prime, " + both + " have both.",
+      fr: "Parmi les 1000 premiers nombres premiers : " + minus + " donnent c − 2 premier, " + plus + " donnent c + 2 premier, " + both + " donnent les deux."
+    });
     Array.prototype.forEach.call($("filters").children, function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-f") === filter ? "true" : "false");
     });
   }
-  FILTERS.forEach(function (f) {
-    var b = el("button.btn", { type: "button", "data-f": f[0] }, f[1]);
-    b.addEventListener("click", function () { filter = f[0]; shown = 12; renderTable(); });
-    $("filters").appendChild(b);
-  });
   $("more").addEventListener("click", function () { shown += 24; renderTable(); });
 
   // ---------- wiring ----------
@@ -588,7 +775,9 @@
     $("quick").appendChild(chip);
   });
 
-  buildClock(); renderClock(); renderTable(); setP(53);
+  function renderAll() { renderBadges(); buildClock(); renderClock(); buildFilters(); renderTable(); setP(p); }
+  renderAll();
+  C.onLang(renderAll);
 })();
 </script>
 </body>

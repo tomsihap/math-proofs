@@ -1,5 +1,7 @@
 # oeis-a088884
 
+**English** · [Français](README.fr.md)
+
 **Status:** `formally verified` (known result: see below)
 
 **Explanation card:** [`index.html`](index.html), **Level:** 2 (High school). Interactive: to read it, serve the

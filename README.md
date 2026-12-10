@@ -1,5 +1,7 @@
 # math-proofs
 
+**English** · [Français](README.fr.md)
+
 **Proofs found with an AI, explained so a person can follow them.**
 
 ## Why this repo exists
@@ -39,6 +41,13 @@ python3 -m http.server 8000
 
 then open <http://localhost:8000/>. The home page lists every problem with its level.
 
+## Languages
+
+Everything written for a reader is in English and in French. On the site, a button in the top bar switches the
+language (or add `?lang=fr` or `?lang=en` to the address). Each Markdown file has a French twin: `README.fr.md`,
+`proof.fr.md`. English is the reference version: if the two versions disagree, the English one is right and the
+French one has a mistake to report. Code, file names and the status vocabulary stay in English.
+
 ## Reading levels
 
 The level rates the card: what you need to know to follow the explanation. It says nothing about how hard the
@@ -59,8 +68,10 @@ index.html           home page of the site: every problem with its level
 site/                styles and scripts shared by the cards, and the list of problems
 problems/<slug>/
   README.md          statement, source, status, level, result summary, provenance
-  index.html         the explanation card
+  index.html         the explanation card, in English and French
   proof.md           the full proof (GitHub-flavoured Markdown, LaTeX math)
+  README.fr.md       the same page in French
+  proof.fr.md        the same proof in French
   scripts/           self-contained verification scripts (Python stdlib by default)
   lean/              Lean 4 proof, when there is one (optional)
 docs/                how to write an explanation card

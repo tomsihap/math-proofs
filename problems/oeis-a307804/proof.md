@@ -1,5 +1,7 @@
 # A307804: column recurrence and production matrix
 
+**English** · [Français](proof.fr.md)
+
 This is a written proof of the two statements conjectured by Mikhail Kurkov on [OEIS A307804](https://oeis.org/A307804),
 in the generality of the Lean statement used by [lefttosolve.com](https://lefttosolve.com/p/oeis-a307804): an arbitrary
 rational sequence $b$ with $b(1) = 1$, then the graph specialisation.

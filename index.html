@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>math-proofs: proofs found with an AI, explained for people</title>
-<meta name="description" content="Mathematical proofs found with a language model. Each one comes with a formal proof, an explanation card with a reading level, and what the model cost.">
+<title data-fr="math-proofs : des preuves trouvées avec une IA, expliquées aux humains">math-proofs: proofs found with an AI, explained for people</title>
+<meta name="description" lang="en" content="Mathematical proofs found with a language model. Each one comes with a formal proof, an explanation card with a reading level, and what the model cost.">
+<meta name="description" lang="fr" content="Des preuves mathématiques trouvées avec un modèle de langage. Chacune est accompagnée d'une preuve formelle, d'une carte d'explication avec un niveau de lecture, et de ce que le modèle a coûté.">
 <link rel="stylesheet" href="site/card.css">
 <script src="site/card.js"></script>
 <script src="site/problems.js"></script>
@@ -12,25 +13,31 @@
 <body>
 <header class="topbar">
   <span class="brand">math-proofs</span>
-  <span style="display:flex;gap:16px;align-items:center">
+  <span class="topbar-actions">
     <a id="repo-link" href="#">GitHub</a>
-    <button class="theme-toggle" type="button">Dark mode</button>
+    <button class="lang-toggle" type="button"></button>
+    <button class="theme-toggle" type="button"></button>
   </span>
 </header>
 
 <main class="wide">
   <div class="hero">
-    <h1>Proofs found with an AI, explained so a person can follow them</h1>
-    <p class="lede">A language model can now write a proof that a proof checker accepts. The person who asked for
-    it may not understand a line of it. Each problem here comes with the proof, a card that explains it with pictures
-    you can play with, and what the model cost.</p>
+    <h1 lang="en">Proofs found with an AI, explained so a person can follow them</h1>
+    <h1 lang="fr">Des preuves trouvées avec une IA, expliquées pour qu'on puisse les suivre</h1>
+    <p class="lede" lang="en">A language model can now write a proof that a proof checker accepts. The person who
+    asked for it may not understand a line of it. Each problem here comes with the proof, a card that explains it
+    with pictures you can play with, and what the model cost.</p>
+    <p class="lede" lang="fr">Un modèle de langage sait aujourd'hui écrire une preuve qu'un vérificateur de preuves
+    accepte. La personne qui l'a demandée peut ne pas en comprendre une ligne. Ici, chaque problème est accompagné
+    de la preuve, d'une carte qui l'explique avec des figures à manipuler, et de ce que le modèle a coûté.</p>
   </div>
 
   <div class="grid" id="grid"></div>
 
   <div class="manifest">
-    <h2>What every problem comes with</h2>
-    <ul>
+    <h2 lang="en">What every problem comes with</h2>
+    <h2 lang="fr">Ce qui accompagne chaque problème</h2>
+    <ul lang="en">
       <li><strong>An explanation card.</strong> The problem and the idea of the proof, with interactive pictures.
       Each card states its reading level, so you can pick one you can follow.</li>
       <li><strong>The proof.</strong> A complete written proof, a script that checks it by computation, and a
@@ -38,60 +45,94 @@
       <li><strong>What the machine did.</strong> The model, the number of tokens, the cost at list price, and
       what the person contributed.</li>
     </ul>
+    <ul lang="fr">
+      <li><strong>Une carte d'explication.</strong> Le problème et l'idée de la preuve, avec des figures
+      interactives. Chaque carte indique son niveau de lecture : vous pouvez en choisir une que vous saurez
+      suivre.</li>
+      <li><strong>La preuve.</strong> Une preuve rédigée complète, un script qui la vérifie par le calcul, et une
+      preuve Lean quand il y en a une. Chaque problème dit clairement jusqu'où elle a été vérifiée.</li>
+      <li><strong>Ce qu'a fait la machine.</strong> Le modèle, le nombre de tokens, le coût au tarif public, et ce
+      que la personne a apporté.</li>
+    </ul>
 
-    <h2 style="margin-top:44px">Reading levels</h2>
-    <p>The level rates the card: what you need to know to follow the explanation. It says nothing about how
-    hard the problem was to solve.</p>
+    <h2 style="margin-top:44px" lang="en">Reading levels</h2>
+    <h2 style="margin-top:44px" lang="fr">Niveaux de lecture</h2>
+    <p lang="en">The level rates the card: what you need to know to follow the explanation. It says nothing about
+    how hard the problem was to solve.</p>
+    <p lang="fr">Le niveau note la carte : ce qu'il faut savoir pour suivre l'explication. Il ne dit rien de la
+    difficulté qu'il y a eu à résoudre le problème.</p>
     <div class="levels" id="levels"></div>
 
-    <p class="small" style="margin-top:36px">Some problems here were already solved by others. They are included
-    because explaining a known proof is useful too, and each one credits its sources.
+    <p class="small" style="margin-top:36px" lang="en">Some problems here were already solved by others. They are
+    included because explaining a known proof is useful too, and each one credits its sources.
     Proofs are written by language models and are not peer-reviewed unless stated.</p>
+    <p class="small" style="margin-top:36px" lang="fr">Certains problèmes présentés ici avaient déjà été résolus par
+    d'autres. Ils figurent ici parce qu'expliquer une preuve connue est utile aussi, et chacun cite ses sources.
+    Les preuves sont écrites par des modèles de langage et ne sont pas relues par des pairs, sauf mention
+    contraire.</p>
   </div>
 </main>
 
 <footer class="page" style="max-width:1040px">
-  Text and code under the MIT license. Corrections are welcome through GitHub issues.
+  <span lang="en">Text and code under the MIT license. Corrections are welcome through GitHub issues.</span>
+  <span lang="fr">Textes et code sous licence MIT. Les corrections sont bienvenues, dans les issues GitHub.</span>
 </footer>
 
 <script>
 (function () {
-  var C = window.Card, el = C.el;
+  var C = window.Card, el = C.el, t = C.t;
   document.getElementById("repo-link").href = window.REPO;
 
-  var grid = document.getElementById("grid");
-  window.PROBLEMS.forEach(function (p) {
-    var href = p.card ? "problems/" + p.slug + "/" : window.REPO + "/tree/main/problems/" + p.slug;
-    var levelText = "Level " + p.level + ": " + C.LEVELS[p.level];
-    grid.appendChild(
-      el("a.pcard", { href: href },
-        el("span.small", p.source),
-        el("h3", p.title),
-        el("p", p.hook),
-        el("div.meta",
-          el("span.badge", { title: levelText }, C.levelDots(p.level), el("strong", levelText),
-            p.card ? null : " (card not written yet)"),
-          el("span.badge", el("strong", p.status), p.known ? " · known result" : null),
-          el("span.badge", p.models),
-          el("span.badge", p.tokens + " tokens · " + p.cost)
-        ),
-        el("span.go", p.card ? "Open the explanation →" : "Open the proof on GitHub →")
-      )
-    );
-  });
-
-  var notes = {
-    1: "Arithmetic only. No algebra, no notation to learn.",
-    2: "School algebra, divisibility, remainders, a first idea of what a proof is.",
-    3: "First years of university: induction, modular arithmetic, calculus, linear algebra.",
-    4: "A full undergraduate course: generating functions, abstract algebra, analysis.",
-    5: "Specialist background in the field of the problem."
+  var NOTES = {
+    1: { en: "Arithmetic only. No algebra, no notation to learn.",
+         fr: "De l'arithmétique seulement. Pas d'algèbre, pas de notation à apprendre." },
+    2: { en: "School algebra, divisibility, remainders, a first idea of what a proof is.",
+         fr: "L'algèbre du collège et du lycée, la divisibilité, les restes, une première idée de ce qu'est une preuve." },
+    3: { en: "First years of university: induction, modular arithmetic, calculus, linear algebra.",
+         fr: "Les premières années d'université : récurrence, arithmétique modulaire, analyse, algèbre linéaire." },
+    4: { en: "A full undergraduate course: generating functions, abstract algebra, analysis.",
+         fr: "Une licence complète : séries génératrices, algèbre générale, analyse." },
+    5: { en: "Specialist background in the field of the problem.",
+         fr: "Des connaissances de spécialiste dans le domaine du problème." }
   };
-  var levels = document.getElementById("levels");
-  [1, 2, 3, 4, 5].forEach(function (n) {
-    levels.appendChild(el("span.badge", C.levelDots(n), el("strong", n + " · " + C.LEVELS[n])));
-    levels.appendChild(el("span", notes[n]));
-  });
+
+  // Everything below is text built in JavaScript: it is drawn again when the language changes.
+  function render() {
+    var grid = C.clear(document.getElementById("grid"));
+    window.PROBLEMS.forEach(function (p) {
+      var folder = window.REPO + "/tree/main/problems/" + p.slug;
+      var readme = window.REPO + "/blob/main/problems/" + p.slug + "/README.fr.md";
+      var href = p.card ? "problems/" + p.slug + "/" : t({ en: folder, fr: readme });
+      var measured = typeof p.tokens === "number" && typeof p.cost === "number";
+      grid.appendChild(
+        el("a.pcard", { href: href },
+          el("span.small", p.source),
+          el("h3", t(p.title)),
+          el("p", t(p.hook)),
+          el("div.meta",
+            C.levelBadge(p.level),
+            p.card ? null : el("span.badge", t({ en: "card not written yet", fr: "carte pas encore écrite" })),
+            C.statusBadge(p.status),
+            p.known ? el("span.badge", t({ en: "known result", fr: "résultat connu" })) : null,
+            el("span.badge", p.models),
+            el("span.badge", measured ? C.tokens(p.tokens) + " · " + C.usd(p.cost)
+              : t({ en: "tokens and cost not measured", fr: "tokens et coût non mesurés" }))
+          ),
+          el("span.go", p.card ? t({ en: "Open the explanation →", fr: "Ouvrir l'explication →" })
+            : t({ en: "Open the proof on GitHub →", fr: "Ouvrir la preuve sur GitHub →" }))
+        )
+      );
+    });
+
+    var levels = C.clear(document.getElementById("levels"));
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      levels.appendChild(el("span.badge", C.levelDots(n), el("strong", n + " · " + C.LEVELS[n])));
+      levels.appendChild(el("span", t(NOTES[n])));
+    });
+  }
+
+  render();
+  C.onLang(render);
 })();
 </script>
 </body>
