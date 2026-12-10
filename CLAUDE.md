@@ -13,6 +13,7 @@ One folder per problem, `problems/<slug>/`:
 - `proof.md`: the full proof, GitHub-flavoured Markdown with `$...$` / `$$...$$` math.
 - `scripts/`: self-contained verification scripts. Python standard library by default. Each script states in its
   header what it checks and how to run it.
+- `lean/` (optional): a Lean 4 proof, `lean/<slug>.lean`. Its header names the statement file it proves.
 
 The root `README.md` holds the index table of all problems.
 
@@ -33,6 +34,8 @@ The root `README.md` holds the index table of all problems.
 - Every computational claim must be reproducible from a script in the repo.
 - Cite sources (OEIS entry, papers) with links.
 - Before promoting a status, do an independent re-read of the proof (fresh context, ideally another agent).
+- `formally verified` needs the Lean file in `lean/`, and in the problem's `README.md` the exact check command, its
+  verdict, and the versions it ran against. Parts proved only in writing are named as such.
 
 ## Before any proof work
 
