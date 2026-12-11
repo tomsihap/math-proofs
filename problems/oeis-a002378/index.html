@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Arrondir à l'entier inférieur, puis multiplier : les nombres qu'on n'atteint jamais · math-proofs">Round down, then multiply: the numbers you can never reach · math-proofs</title>
+<meta name="description" lang="en" content="Explanation card for OEIS A002378, high-school level: multiply a number by its value rounded down, and see why the whole numbers you can never get are exactly 2, 6, 12, 20, 30, …">
+<meta name="description" lang="fr" content="Carte d'explication de la suite OEIS A002378, niveau lycée : multipliez un nombre par son arrondi à l'entier inférieur, et voyez pourquoi les nombres entiers qu'on ne peut jamais obtenir sont exactement 2, 6, 12, 20, 30, …">
+<link rel="icon" type="image/svg+xml" href="../../site/favicon.svg">
+<link rel="stylesheet" href="../../site/card.css">
+<script src="../../site/card.js"></script>
+<script src="../../site/problems.js"></script>
+<style>
+  /* Figures specific to this card. Shared pieces live in site/card.css.
+     Colour roles: --r1 = pieces with x < 0, --r0 = pieces with x > 0, --r2 = reached from both sides. */
+  .need { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0; }
+  .need > div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .need h3 { margin: 0 0 6px; font: 600 13px/1.3 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2); }
+  .need p { margin: 0; font-size: 15.5px; }
+
+  .stat .v.models { font-size: 18px; }
+  .machine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+  .machine .box { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); min-width: 0; }
+  .machine .lab { font: 600 13px/1.3 var(--sans); color: var(--text-2); }
+  .machine .val { font: 600 clamp(17px, 3vw, 24px)/1.3 var(--mono); margin: 6px 0 2px; overflow-wrap: anywhere; }
+  .machine .sub { font-size: 13px; color: var(--text-2); }
+  .slider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+  .slider-row input[type="range"] { flex: 1 1 220px; min-width: 0; accent-color: var(--accent); }
+  .hit { font: 600 15px/1.4 var(--sans); margin: 12px 0 0; }
+  .hit.yes { color: var(--good); }
+  .hit.no { color: var(--text-2); }
+
+  .stage-title em { text-transform: none; font-size: 1.1em; }
+  svg.fig { width: 100%; height: auto; display: block; }
+  svg.fig.graph { max-width: 540px; margin: 0 auto; }
+  svg.fig .axis { stroke: var(--text-2); stroke-width: 1; }
+  svg.fig .grid { stroke: var(--line); stroke-width: 1; }
+  svg.fig text { font: 500 11px var(--sans); fill: var(--text-2); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; }
+  svg.fig text.strong { font-weight: 700; fill: var(--text); }
+  svg.fig .piece { stroke-width: 3; stroke-linecap: round; }
+  svg.fig .target { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg.fig .gap { stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 2 3; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  .ladder { display: flex; flex-direction: column; gap: 10px; }
+  .rung { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 12px; border: 1.5px solid transparent; }
+  .rung.now { border-color: var(--text); background: var(--surface); }
+  .rung .rlab { font: 600 12.5px/1.3 var(--mono); color: var(--text-2); min-width: 4.5em; }
+  .cell {
+    min-width: 2.3em; padding: 3px 4px; text-align: center; border-radius: 8px;
+    font: 600 13.5px/1.3 var(--mono); border: 1.5px solid var(--c);
+    background: color-mix(in srgb, var(--c) 14%, var(--surface));
+  }
+  .cell.gapcell { --c: var(--bad); background: transparent; border-style: dashed; color: var(--bad); }
+  .cell.zero { --c: var(--text-2); background: transparent; border-style: dashed; color: var(--text-2); }
+  .cell.me { box-shadow: 0 0 0 2.5px var(--text); }
+  .cases { display: grid; gap: 8px; margin-top: 16px; }
+  .case { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; background: var(--surface); font-size: 15px; }
+  .case.now { border-color: var(--text); box-shadow: var(--shadow); }
+  .case .cond { font: 600 14px/1.4 var(--mono); }
+
+  table.data tbody tr { cursor: pointer; }
+  table.data tbody tr:hover td { background: var(--surface-3); }
+  table.data tr.none td { background: color-mix(in srgb, var(--bad) 9%, transparent); }
+  table.data tr.sel td { font-weight: 700; }
+  .verdict.yes { color: var(--good); }
+  .verdict.no { color: var(--bad); }
+
+  @media (max-width: 560px) {
+    .need, .machine { grid-template-columns: 1fr; }
+    .rung .rlab { min-width: 100%; }
+    .cell { min-width: 2.1em; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../">math-proofs</a>
+  <span class="topbar-actions">
+    <a lang="en" href="https://github.com/tomsihap/math-proofs/tree/main/problems/oeis-a002378">Proof on GitHub</a>
+    <a lang="fr" href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a002378/README.fr.md">Preuve sur GitHub</a>
+    <button class="lang-toggle" type="button"></button>
+    <button class="theme-toggle" type="button"></button>
+  </span>
+</header>
+
+<main>
+  <p class="small" style="margin:20px 0 0"><span lang="en">Explanation card</span><span lang="fr">Carte d'explication</span> · <a href="https://oeis.org/A002378">OEIS A002378</a></p>
+  <div class="field-tags card-fields" id="fields" data-slug="oeis-a002378"></div>
+  <h1 lang="en">Round down, then multiply: the numbers you can never reach</h1>
+  <h1 lang="fr">Arrondir à l'entier inférieur, puis multiplier : les nombres qu'on n'atteint jamais</h1>
+  <p class="lede" lang="en">Take a number, round it down to a whole number, and multiply the two: 2.5 gives
+  2.5&nbsp;×&nbsp;2 = 5. Which whole numbers from 1 on can you get this way? All of them except 2, 6, 12, 20, 30, …, the products
+  1&nbsp;×&nbsp;2, 2&nbsp;×&nbsp;3, 3&nbsp;×&nbsp;4, … of two consecutive whole numbers. This card shows why.</p>
+  <p class="lede" lang="fr">Prenez un nombre, arrondissez-le à l'entier inférieur, et multipliez les deux : 2,5 donne
+  2,5&nbsp;×&nbsp;2 = 5. Quels nombres entiers à partir de 1 peut-on obtenir ainsi ? Tous, sauf 2, 6, 12, 20, 30, …, les produits
+  1&nbsp;×&nbsp;2, 2&nbsp;×&nbsp;3, 3&nbsp;×&nbsp;4, … de deux entiers consécutifs. Cette carte montre pourquoi.</p>
+
+  <div class="badges" id="badges"></div>
+
+  <div class="need">
+    <div>
+      <h3 lang="en">What you need</h3>
+      <h3 lang="fr">Ce qu'il faut savoir</h3>
+      <p lang="en">Negative numbers, and inequalities such as 2 ≤ <em>x</em> &lt; 3: how to read them, and what
+      happens when you multiply both sides by a number.</p>
+      <p lang="fr">Les nombres négatifs, et les inégalités comme 2 ≤ <em>x</em> &lt; 3 : comment les lire, et ce qui
+      se passe quand on multiplie les deux membres par un nombre.</p>
+    </div>
+    <div>
+      <h3 lang="en">What you will learn</h3>
+      <h3 lang="fr">Ce que vous allez apprendre</h3>
+      <p lang="en">Why rounding down turns the problem into a few straight lines, and why those lines miss exactly
+      the numbers 1&nbsp;×&nbsp;2, 2&nbsp;×&nbsp;3, 3&nbsp;×&nbsp;4, …, and nothing else.</p>
+      <p lang="fr">Pourquoi l'arrondi à l'entier inférieur ramène le problème à quelques droites, et pourquoi ces
+      droites manquent exactement les nombres 1&nbsp;×&nbsp;2, 2&nbsp;×&nbsp;3, 3&nbsp;×&nbsp;4, …, et rien d'autre.</p>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ 1 -->
+  <section class="step" id="game">
+    <span class="step-no" lang="en">Step 1</span>
+    <span class="step-no" lang="fr">Étape 1</span>
+    <h2 lang="en">The game</h2>
+    <h2 lang="fr">Le jeu</h2>
+    <p lang="en"><strong>Rounding down</strong> a number <em>x</em> gives the largest whole number that is not above
+    <em>x</em>. It is written ⌊<em>x</em>⌋ and called the <em>floor</em> of <em>x</em>: ⌊2.5⌋ = 2, ⌊7⌋ = 7. For a
+    negative number, "down" still means "to the left on the number line": ⌊−1.5⌋ = −2, not −1.</p>
+    <p lang="fr"><strong>Arrondir à l'entier inférieur</strong> un nombre <em>x</em>, c'est prendre le plus grand
+    nombre entier qui ne dépasse pas <em>x</em>. On le note ⌊<em>x</em>⌋ et on l'appelle la <em>partie entière</em> de
+    <em>x</em> : ⌊2,5⌋ = 2, ⌊7⌋ = 7. Pour un nombre négatif, « inférieur » veut toujours dire « vers la gauche sur la
+    droite graduée » : ⌊−1,5⌋ = −2, et non −1.</p>
+    <p lang="en">The game: choose a whole number <em>n</em> of at least 1, and find a number <em>x</em>, positive or
+    negative, such that <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ = <em>n</em>. For <em>n</em> = 5, the number <em>x</em> = 2.5 works:
+    2.5&nbsp;×&nbsp;2 = 5. For <em>n</em> = 3, the number <em>x</em> = −1.5 works: (−1.5)&nbsp;×&nbsp;(−2) = 3. For <em>n</em> = 6, try as
+    long as you like.</p>
+    <p lang="fr">Le jeu : choisissez un nombre entier <em>n</em> au moins égal à 1, et trouvez un nombre <em>x</em>,
+    positif ou négatif, tel que <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ = <em>n</em>. Pour <em>n</em> = 5, le nombre <em>x</em> = 2,5
+    convient : 2,5&nbsp;×&nbsp;2 = 5. Pour <em>n</em> = 3, le nombre <em>x</em> = −1,5 convient : (−1,5)&nbsp;×&nbsp;(−2) = 3. Pour
+    <em>n</em> = 6, cherchez aussi longtemps que vous voulez.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Choose a target <em>n</em> from 1 to 120, then look for <em>x</em></p>
+      <p class="stage-title" lang="fr">Choisissez une cible <em>n</em> de 1 à 120, puis cherchez <em>x</em></p>
+      <div class="controls">
+        <button class="btn" id="prev" type="button" aria-label="Previous whole number" data-fr-aria-label="Nombre entier précédent"><span lang="en">← n − 1</span><span lang="fr">← n − 1</span></button>
+        <input class="field" id="n" inputmode="numeric" autocomplete="off" aria-label="The target n, from 1 to 120" data-fr-aria-label="La cible n, de 1 à 120" value="5">
+        <button class="btn" id="next" type="button" aria-label="Next whole number" data-fr-aria-label="Nombre entier suivant"><span lang="en">n + 1 →</span><span lang="fr">n + 1 →</span></button>
+      </div>
+      <div class="chips" id="quick" style="margin-top:12px" aria-label="Numbers to try" data-fr-aria-label="Nombres à essayer"></div>
+      <p class="small" id="note" style="margin:10px 0 0" role="status"></p>
+
+      <div class="slider-row">
+        <label for="x" lang="en">Your x:</label>
+        <label for="x" lang="fr">Votre x :</label>
+        <input type="range" id="x" min="-240" max="240" step="1" value="40" aria-label="Your x, from −12 to 12" data-fr-aria-label="Votre x, de −12 à 12">
+      </div>
+      <div class="controls" id="jump" style="margin-top:10px"></div>
+      <div class="machine" id="machine" aria-live="polite"></div>
+      <p class="hit" id="hit" role="status"></p>
+      <p class="caption" lang="en">The slider moves <em>x</em> in steps of 0.05. The buttons put <em>x</em> exactly on
+      a solution when there is one. The target <em>n</em> chosen here is used in every figure below.</p>
+      <p class="caption" lang="fr">Le curseur déplace <em>x</em> par pas de 0,05. Les boutons placent <em>x</em>
+      exactement sur une solution quand il y en a une. La cible <em>n</em> choisie ici sert dans toutes les figures qui
+      suivent.</p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 2 -->
+  <section class="step" id="observed">
+    <span class="step-no" lang="en">Step 2</span>
+    <span class="step-no" lang="fr">Étape 2</span>
+    <h2 lang="en">What was observed</h2>
+    <h2 lang="fr">Ce qui a été observé</h2>
+    <p lang="en">The <a href="https://oeis.org">OEIS</a> is an encyclopedia of number sequences. Its entry
+    <a href="https://oeis.org/A002378">A002378</a> lists the numbers 0, 2, 6, 12, 20, 30, 42, …, each the product of
+    two consecutive whole numbers: 0&nbsp;×&nbsp;1, 1&nbsp;×&nbsp;2, 2&nbsp;×&nbsp;3, and so on. They are called <em>oblong</em> numbers, because
+    <em>m</em>&nbsp;×&nbsp;(<em>m</em> + 1) dots fill a rectangle one dot longer than it is wide.</p>
+    <p lang="fr">L'<a href="https://oeis.org">OEIS</a> est une encyclopédie des suites de nombres. Sa fiche
+    <a href="https://oeis.org/A002378">A002378</a> donne les nombres 0, 2, 6, 12, 20, 30, 42, …, dont chacun est le
+    produit de deux entiers consécutifs : 0&nbsp;×&nbsp;1, 1&nbsp;×&nbsp;2, 2&nbsp;×&nbsp;3, et ainsi de suite. On les appelle nombres
+    <em>oblongs</em>, car <em>m</em>&nbsp;×&nbsp;(<em>m</em> + 1) points remplissent un rectangle qui a un point de plus en
+    longueur qu'en largeur.</p>
+    <p lang="en">On 14 April 2016, Melvin Peralta added a comment to the entry. It says that it <em>appears</em> that,
+    apart from 0, these are exactly the whole numbers <em>n</em> ≥ 1 for which <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ = <em>n</em>
+    has no solution. His example was the one of step 1: 3 is reached by <em>x</em> = −1.5.</p>
+    <p lang="fr">Le 14 avril 2016, Melvin Peralta a ajouté un commentaire à la fiche. Il dit qu'il <em>semble</em>
+    que, à part 0, ce soient exactement les nombres entiers <em>n</em> ≥ 1 pour lesquels
+    <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ = <em>n</em> n'a pas de solution. Son exemple était celui de l'étape 1 : 3 est atteint
+    par <em>x</em> = −1,5.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Every <em>n</em>, and the <em>x</em> that reach it</p>
+      <p class="stage-title" lang="fr">Chaque <em>n</em>, et les <em>x</em> qui l'atteignent</p>
+      <div class="table-wrap">
+        <table class="data" id="explorer">
+          <thead><tr><th>n</th><th lang="en">Solutions x</th><th lang="fr">Solutions x</th><th lang="en">Reached?</th><th lang="fr">Atteint ?</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="controls" style="margin-top:14px">
+        <button class="btn" id="more" type="button"><span lang="en">Show more</span><span lang="fr">En voir plus</span></button>
+        <span class="small" id="count" role="status"></span>
+      </div>
+      <p class="caption" lang="en">The page finds these solutions by trying every possible value of the floor, without
+      using the proof. Click a row to load that <em>n</em> in the other figures.</p>
+      <p class="caption" lang="fr">La page trouve ces solutions en essayant toutes les valeurs possibles de la
+      partie entière, sans se servir de la preuve. Cliquez sur une ligne pour charger ce <em>n</em> dans les autres
+      figures.</p>
+    </div>
+
+    <p lang="en">The run that wrote this card checked the statement by computer for every <em>n</em> from 1 to
+    150,000: 386 of them have no solution, and they are exactly the oblong numbers of that range. That is strong
+    evidence, and it is still not a proof: it says nothing about <em>n</em> = 150,001 and beyond. The proof below
+    covers every <em>n</em> at once.</p>
+    <p lang="fr">L'exécution qui a écrit cette carte a vérifié l'énoncé par ordinateur pour tout <em>n</em> de 1 à
+    150 000 : 386 d'entre eux n'ont pas de solution, et ce sont exactement les nombres oblongs de cet intervalle. C'est
+    un indice fort, mais ce n'est pas une preuve : cela ne dit rien de <em>n</em> = 150 001 et au-delà. La preuve qui
+    suit traite tous les <em>n</em> d'un coup.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 3 -->
+  <section class="step" id="idea">
+    <span class="step-no" lang="en">Step 3</span>
+    <span class="step-no" lang="fr">Étape 3</span>
+    <h2 lang="en">The one idea: a straight piece on each stretch</h2>
+    <h2 lang="fr">L'idée unique : un morceau de droite sur chaque intervalle</h2>
+    <p lang="en">Cut the number line at every whole number. On the stretch 2 ≤ <em>x</em> &lt; 3, the floor is always 2,
+    so <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ is simply 2<em>x</em>. On the stretch −2 ≤ <em>x</em> &lt; −1, the floor is always −2,
+    so <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ is −2<em>x</em>. In general, on the stretch <em>k</em> ≤ <em>x</em> &lt; <em>k</em> + 1
+    the floor is the fixed whole number <em>k</em>, and the expression is <em>k</em>&nbsp;×&nbsp;<em>x</em>: its graph is a
+    straight piece.</p>
+    <p lang="fr">Coupez la droite graduée à chaque nombre entier. Sur l'intervalle 2 ≤ <em>x</em> &lt; 3, la partie
+    entière vaut toujours 2, donc <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ vaut simplement 2<em>x</em>. Sur l'intervalle
+    −2 ≤ <em>x</em> &lt; −1, la partie entière vaut toujours −2, donc <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ vaut −2<em>x</em>. En
+    général, sur l'intervalle <em>k</em> ≤ <em>x</em> &lt; <em>k</em> + 1, la partie entière est le nombre entier fixe
+    <em>k</em>, et l'expression vaut <em>k</em>&nbsp;×&nbsp;<em>x</em> : sa courbe est un morceau de droite.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">The pieces of the graph, and the height <em>n</em></p>
+      <p class="stage-title" lang="fr">Les morceaux de la courbe, et la hauteur <em>n</em></p>
+      <p class="small" id="graph-title" style="margin:-8px 0 12px"></p>
+      <svg class="fig graph" id="graph" viewBox="0 0 360 300" role="img" aria-label="Graph of x times floor of x: one straight piece on each stretch between two whole numbers, and a dashed horizontal line at height n." data-fr-aria-label="Courbe de x fois la partie entière de x : un morceau de droite sur chaque intervalle entre deux nombres entiers, et une droite horizontale en pointillés à la hauteur n."></svg>
+      <div class="legend" id="graph-legend"></div>
+      <p class="caption" lang="en">A filled dot is a point of the graph, an open dot is a point just missed: each piece
+      starts at its left end and stops just before its right end. The dashed line is the height <em>n</em>; a solution
+      is a place where a piece crosses it. The grey piece is the stretch 0 ≤ <em>x</em> &lt; 1: there the floor is 0,
+      and the graph stays at height 0.</p>
+      <p class="caption" lang="fr">Un point plein est un point de la courbe, un point creux est un point tout juste
+      manqué : chaque morceau commence à son extrémité gauche et s'arrête juste avant son extrémité droite. La ligne en
+      pointillés est la hauteur <em>n</em> ; une solution est un endroit où un morceau la traverse. Le morceau gris
+      correspond à l'intervalle 0 ≤ <em>x</em> &lt; 1 : la partie entière y vaut 0, et la courbe reste à la hauteur 0.</p>
+    </div>
+
+    <div class="keyfact" lang="en">Between two whole numbers the floor does not change, so <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋
+      is a straight piece <em>k</em>&nbsp;×&nbsp;<em>x</em>. The question becomes: which heights do these pieces reach?</div>
+    <div class="keyfact" lang="fr">Entre deux nombres entiers, la partie entière ne change pas, donc
+      <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ est un morceau de droite <em>k</em>&nbsp;×&nbsp;<em>x</em>. La question devient : quelles
+      hauteurs ces morceaux atteignent-ils ?</div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 4 -->
+  <section class="step" id="pieces">
+    <span class="step-no" lang="en">Step 4</span>
+    <span class="step-no" lang="fr">Étape 4</span>
+    <h2 lang="en">The heights one piece reaches</h2>
+    <h2 lang="fr">Les hauteurs qu'atteint un morceau</h2>
+    <p lang="en"><strong>Positive side.</strong> Take the stretch 2 ≤ <em>x</em> &lt; 3 and multiply each part by 2. A
+    positive number (greater than 0) keeps the inequalities as they are: 4 ≤ 2<em>x</em> &lt; 6. So this piece reaches heights from 4
+    up to just below 6. In general, for <em>k</em> ≥ 1, the piece of the stretch <em>k</em> ≤ <em>x</em> &lt;
+    <em>k</em> + 1 reaches from <em>k</em>&nbsp;×&nbsp;<em>k</em>, written <em>k</em>², up to just below <em>k</em>² + <em>k</em>.</p>
+    <p lang="fr"><strong>Côté positif.</strong> Prenez l'intervalle 2 ≤ <em>x</em> &lt; 3 et multipliez chaque membre
+    par 2. Un nombre strictement positif conserve le sens des inégalités : 4 ≤ 2<em>x</em> &lt; 6. Ce morceau atteint donc les
+    hauteurs de 4 jusqu'à 6, 6 non compris. En général, pour <em>k</em> ≥ 1, le morceau de l'intervalle
+    <em>k</em> ≤ <em>x</em> &lt; <em>k</em> + 1 atteint les hauteurs de <em>k</em>&nbsp;×&nbsp;<em>k</em>, noté <em>k</em>²,
+    jusqu'à <em>k</em>² + <em>k</em>, non compris.</p>
+    <p lang="en"><strong>Negative side.</strong> Take the stretch −2 ≤ <em>x</em> &lt; −1 and multiply each part by −2.
+    A negative number (less than 0) turns the inequalities round: 4 ≥ −2<em>x</em> &gt; 2. So this piece reaches heights from just
+    above 2 up to 4. In general, if the floor is −<em>j</em> with <em>j</em> ≥ 1, the piece reaches from just above
+    <em>j</em>² − <em>j</em> up to <em>j</em>².</p>
+    <p lang="fr"><strong>Côté négatif.</strong> Prenez l'intervalle −2 ≤ <em>x</em> &lt; −1 et multipliez chaque
+    membre par −2. Un nombre strictement négatif renverse le sens des inégalités : 4 ≥ −2<em>x</em> &gt; 2. Ce morceau atteint donc
+    les hauteurs au-dessus de 2, 2 non compris, jusqu'à 4. En général, si la partie entière vaut −<em>j</em> avec
+    <em>j</em> ≥ 1, le morceau atteint les hauteurs au-dessus de <em>j</em>² − <em>j</em>, non compris, jusqu'à
+    <em>j</em>².</p>
+    <p lang="en">The piece reaches every height in between, not only some of them: to reach a height <em>t</em> with
+    the floor 2, take <em>x</em> = <em>t</em> / 2; with the floor −2, take <em>x</em> = −<em>t</em> / 2. For
+    <em>t</em> = 5 this gives 2.5, and for <em>t</em> = 3 it gives −1.5, the two examples of step 1.</p>
+    <p lang="fr">Le morceau atteint toutes les hauteurs intermédiaires, pas seulement certaines : pour atteindre
+    une hauteur <em>t</em> avec la partie entière 2, prenez <em>x</em> = <em>t</em> / 2 ; avec la partie entière −2,
+    prenez <em>x</em> = −<em>t</em> / 2. Pour <em>t</em> = 5, cela donne 2,5, et pour <em>t</em> = 3, cela donne −1,5 :
+    les deux exemples de l'étape 1.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">The heights reached, piece by piece, near <em>n</em></p>
+      <p class="stage-title" lang="fr">Les hauteurs atteintes, morceau par morceau, autour de <em>n</em></p>
+      <svg class="fig" id="line" viewBox="0 0 360 190" role="img" aria-label="A number line of heights. Above it, the ranges reached by the pieces with negative x; below them, the ranges reached by the pieces with positive x. The oblong numbers are marked as gaps." data-fr-aria-label="Une droite graduée des hauteurs. Au-dessus, les plages atteintes par les morceaux où x est négatif ; en dessous, les plages atteintes par les morceaux où x est positif. Les nombres oblongs sont marqués comme des trous."></svg>
+      <p class="caption" id="line-cap"></p>
+    </div>
+
+    <div class="keyfact" lang="en">The piece with floor <em>k</em> ≥ 1 reaches every height from <em>k</em>² up to just
+      below <em>k</em>² + <em>k</em>. The piece with floor −<em>j</em> reaches every height from just above
+      <em>j</em>² − <em>j</em> up to <em>j</em>².
+      <small>These are Lemmas 1 and 2 of the written proof. The stretch 0 ≤ <em>x</em> &lt; 1 has floor 0 and
+      gives only the height 0.</small></div>
+    <div class="keyfact" lang="fr">Le morceau de partie entière <em>k</em> ≥ 1 atteint toutes les hauteurs de
+      <em>k</em>² jusqu'à <em>k</em>² + <em>k</em>, non compris. Le morceau de partie entière −<em>j</em> atteint toutes
+      les hauteurs au-dessus de <em>j</em>² − <em>j</em>, non compris, jusqu'à <em>j</em>².
+      <small>Ce sont les lemmes 1 et 2 de la preuve rédigée. L'intervalle 0 ≤ <em>x</em> &lt; 1 a pour partie entière 0
+      et ne donne que la hauteur 0.</small></div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 5 -->
+  <section class="step" id="fit">
+    <span class="step-no" lang="en">Step 5</span>
+    <span class="step-no" lang="fr">Étape 5</span>
+    <h2 lang="en">The pieces fit end to end, except at m(m + 1)</h2>
+    <h2 lang="fr">Les morceaux se raccordent bout à bout, sauf en m(m + 1)</h2>
+    <p lang="en">Pair the piece with floor −<em>m</em> and the piece with floor <em>m</em>. The first reaches from just
+    above <em>m</em>² − <em>m</em> up to <em>m</em>²; the second from <em>m</em>² up to just below
+    <em>m</em>² + <em>m</em>. They meet at <em>m</em>², which both reach. Now look at the two ends:
+    <em>m</em>² − <em>m</em> = (<em>m</em> − 1)&nbsp;×&nbsp;<em>m</em> and <em>m</em>² + <em>m</em> = <em>m</em> ×
+    (<em>m</em> + 1). Both are oblong numbers, and this pair of pieces just misses both. (For <em>m</em> = 1 the
+    left end is 0&nbsp;×&nbsp;1 = 0, which the stretch 0 ≤ <em>x</em> &lt; 1 reaches; the statement sets 0 aside.)</p>
+    <p lang="fr">Associez le morceau de partie entière −<em>m</em> et celui de partie entière <em>m</em>. Le
+    premier atteint les hauteurs au-dessus de <em>m</em>² − <em>m</em>, non compris, jusqu'à <em>m</em>² ; le second,
+    de <em>m</em>² jusqu'à <em>m</em>² + <em>m</em>, non compris. Ils se rejoignent en <em>m</em>², que les deux
+    atteignent. Regardez maintenant les deux extrémités : <em>m</em>² − <em>m</em> = (<em>m</em> − 1)&nbsp;×&nbsp;<em>m</em>
+    et <em>m</em>² + <em>m</em> = <em>m</em> × (<em>m</em> + 1). Ce sont deux nombres oblongs, et cette paire de morceaux les
+    manque tous deux de justesse. (Pour <em>m</em> = 1, l'extrémité gauche est 0&nbsp;×&nbsp;1 = 0, que l'intervalle
+    0 ≤ <em>x</em> &lt; 1 atteint ; l'énoncé met 0 de côté.)</p>
+    <p lang="en">So the pair of pieces with <em>m</em> = 2 covers every height strictly between 1&nbsp;×&nbsp;2 = 2 and
+    2&nbsp;×&nbsp;3 = 6. The pair with <em>m</em> = 3 covers every height strictly between 2&nbsp;×&nbsp;3 = 6 and 3&nbsp;×&nbsp;4 = 12, and so on.
+    Each pair takes over where the one before stopped, except at the meeting point itself.</p>
+    <p lang="fr">Ainsi, la paire de morceaux avec <em>m</em> = 2 couvre toutes les hauteurs strictement comprises
+    entre 1&nbsp;×&nbsp;2 = 2 et 2&nbsp;×&nbsp;3 = 6. La paire avec <em>m</em> = 3 couvre toutes les hauteurs strictement
+    comprises entre 2&nbsp;×&nbsp;3 = 6 et 3&nbsp;×&nbsp;4 = 12, et ainsi de suite. Chaque paire reprend là où la précédente
+    s'est arrêtée, sauf au point de jonction lui-même.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Whole numbers, row by row</p>
+      <p class="stage-title" lang="fr">Les nombres entiers, ligne par ligne</p>
+      <div class="ladder" id="ladder"></div>
+      <div class="legend" id="ladder-legend"></div>
+      <p class="caption" lang="en">Each row is one pair of pieces. It starts and ends on an oblong number, which the
+      pieces of the row just miss, and the next row starts on the same oblong number. No piece reaches an oblong
+      number, except 0, at the start of the first row, which the stretch 0 ≤ <em>x</em> &lt; 1 gives. Your <em>n</em> is
+      outlined.</p>
+      <p class="caption" lang="fr">Chaque ligne correspond à une paire de morceaux. Elle commence et finit sur un
+      nombre oblong, que les morceaux de la ligne manquent de justesse, et la ligne suivante commence sur ce même
+      nombre oblong. Aucun morceau n'atteint un nombre oblong, sauf 0, au début de la première ligne, que donne
+      l'intervalle 0 ≤ <em>x</em> &lt; 1. Votre <em>n</em> est encadré.</p>
+    </div>
+
+    <p lang="en">Two more facts close the proof. First, every whole number <em>n</em> ≥ 1 sits in exactly one row: there
+    is exactly one <em>m</em> ≥ 1 with (<em>m</em> − 1)&nbsp;×&nbsp;<em>m</em> &lt; <em>n</em> ≤ <em>m</em>&nbsp;×&nbsp;(<em>m</em> + 1).
+    The card takes this as given; the written proof shows that such an <em>m</em> exists and that there is only one
+    (Lemma 3). So two different rows never share a number. Second, every piece stays inside its own row. The positive
+    piece with floor <em>k</em> reaches from <em>k</em>² up to just below <em>k</em>² + <em>k</em>; its start
+    <em>k</em>² is above (<em>k</em> − 1)&nbsp;×&nbsp;<em>k</em> = <em>k</em>² − <em>k</em>, and its end is
+    <em>k</em>&nbsp;×&nbsp;(<em>k</em> + 1), so it stays in the row of <em>k</em>. The negative piece with floor
+    −<em>j</em> reaches from just above <em>j</em>² − <em>j</em> = (<em>j</em> − 1)&nbsp;×&nbsp;<em>j</em> up to
+    <em>j</em>², which is below <em>j</em>&nbsp;×&nbsp;(<em>j</em> + 1) = <em>j</em>² + <em>j</em>, so it stays in the row
+    of <em>j</em>. A piece of another row therefore never reaches <em>n</em>: the solutions of <em>n</em> can only come
+    from the two pieces of its own row, and there are four cases.</p>
+    <p lang="fr">Deux faits de plus achèvent la preuve. D'abord, chaque nombre entier <em>n</em> ≥ 1 se trouve dans
+    exactement une ligne : il existe un unique <em>m</em> ≥ 1 tel que
+    (<em>m</em> − 1)&nbsp;×&nbsp;<em>m</em> &lt; <em>n</em> ≤ <em>m</em>&nbsp;×&nbsp;(<em>m</em> + 1). La carte l'admet ; la
+    preuve rédigée montre qu'un tel <em>m</em> existe et qu'il n'y en a qu'un (lemme 3). Deux lignes différentes n'ont
+    donc jamais de nombre en commun. Ensuite, chaque morceau reste dans sa propre ligne. Le morceau positif de partie
+    entière <em>k</em> atteint les hauteurs de <em>k</em>² jusqu'à <em>k</em>² + <em>k</em>, non compris ; son début
+    <em>k</em>² est au-dessus de (<em>k</em> − 1)&nbsp;×&nbsp;<em>k</em> = <em>k</em>² − <em>k</em>, et sa fin est
+    <em>k</em>&nbsp;×&nbsp;(<em>k</em> + 1) : il reste donc dans la ligne de <em>k</em>. Le morceau négatif de partie
+    entière −<em>j</em> atteint les hauteurs au-dessus de <em>j</em>² − <em>j</em> = (<em>j</em> − 1)&nbsp;×&nbsp;<em>j</em>,
+    non compris, jusqu'à <em>j</em>², qui est en dessous de <em>j</em>&nbsp;×&nbsp;(<em>j</em> + 1) = <em>j</em>² + <em>j</em> :
+    il reste donc dans la ligne de <em>j</em>. Un morceau d'une autre ligne n'atteint donc jamais <em>n</em> : les
+    solutions de <em>n</em> ne peuvent venir que des deux morceaux de sa propre ligne, et il y a quatre cas.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">The four cases, in the row of your <em>n</em></p>
+      <p class="stage-title" lang="fr">Les quatre cas, dans la ligne de votre <em>n</em></p>
+      <p class="small" id="cases-title" style="margin:-8px 0 0"></p>
+      <div class="cases" id="cases"></div>
+    </div>
+
+    <div class="keyfact" lang="en">Every whole number <em>n</em> ≥ 1 is reached, except the meeting points
+      1&nbsp;×&nbsp;2, 2&nbsp;×&nbsp;3, 3&nbsp;×&nbsp;4, …, where one piece stops just before and the next starts just after.
+      <small>This is Theorem 2 of the written proof. Theorem 1 gives all the solutions: the four cases above.</small></div>
+    <div class="keyfact" lang="fr">Tout nombre entier <em>n</em> ≥ 1 est atteint, sauf les points de jonction
+      1&nbsp;×&nbsp;2, 2&nbsp;×&nbsp;3, 3&nbsp;×&nbsp;4, …, où un morceau s'arrête juste avant et le suivant commence juste après.
+      <small>C'est le théorème 2 de la preuve rédigée. Le théorème 1 donne toutes les solutions : les quatre cas
+      ci-dessus.</small></div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 6 -->
+  <section class="step" id="machine-did">
+    <span class="step-no" lang="en">Step 6</span>
+    <span class="step-no" lang="fr">Étape 6</span>
+    <h2 lang="en">What the machine did</h2>
+    <h2 lang="fr">Ce qu'a fait la machine</h2>
+    <p lang="en">This is not a hard problem: once you cut the number line at the whole numbers, the rest is a page of
+    inequalities. The comment in the OEIS entry is worded as an observation, and the entry gives no proof of it. But
+    the entry links to an article by the author of the comment, published in 2017 in <em>The Mathematics Teacher</em>
+    under the title "Solutions to the Equation [x]x&nbsp;=&nbsp;n". It very likely contains this result. The run could not read
+    it (the publisher's page refused access), so the proof here was written without it, and no priority is
+    claimed.</p>
+    <p lang="fr">Ce n'est pas un problème difficile : une fois la droite graduée coupée aux nombres entiers, le
+    reste tient en une page d'inégalités. Le commentaire de la fiche OEIS est formulé comme une observation, et la fiche
+    n'en donne pas de preuve. Mais elle renvoie à un article de l'auteur du commentaire, paru en 2017 dans <em>The
+    Mathematics Teacher</em> sous le titre « Solutions to the Equation [x]x&nbsp;=&nbsp;n ». Il contient très probablement
+    ce résultat. L'exécution n'a pas pu le lire (la page de l'éditeur en a refusé l'accès) : la preuve présentée ici a
+    donc été écrite sans lui, et aucune priorité n'est revendiquée.</p>
+    <p lang="en">This card comes from an unattended daily run: nobody chose the problem and no person has checked the
+    proof. A scout model picked the problem from the OEIS. Claude Fable 5.2 wrote the proof. An independent referee on
+    Claude Opus 5.5 then attacked it, looking for errors, and a cross-check script, written by Claude Sonnet 5.5
+    without sight of the proof, tested the statement on every <em>n</em> up to 150,000. Both passed.</p>
+    <p lang="fr">Cette carte vient d'une exécution quotidienne automatique, sans surveillance : personne n'a choisi
+    le problème et aucune personne n'a vérifié la preuve. Un modèle éclaireur a choisi le problème dans l'OEIS. Claude
+    Fable 5.2 a écrit la preuve. Un arbitre indépendant, sur Claude Opus 5.5, l'a ensuite attaquée en y cherchant des
+    erreurs, et un script de contre-vérification, écrit par Claude Sonnet 5.5 sans voir la preuve, a testé l'énoncé
+    pour tout <em>n</em> jusqu'à 150 000. Toutes deux ont réussi.</p>
+
+    <div class="stats" id="stats"></div>
+    <p class="small" lang="en">The figures cover the whole run, from the choice of the problem to the reviews of this
+    card. The person who owns this repository set up the procedure of the run and took no part in this one.</p>
+    <p class="small" lang="fr">Les chiffres couvrent toute l'exécution, du choix du problème aux relectures de
+    cette carte. La personne à qui appartient ce dépôt a mis en place la procédure de l'exécution et n'a pris aucune
+    part à celle-ci.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 7 -->
+  <section class="step" id="check">
+    <span class="step-no" lang="en">Step 7</span>
+    <span class="step-no" lang="fr">Étape 7</span>
+    <h2 lang="en">Check that you followed</h2>
+    <h2 lang="fr">Vérifiez que vous avez suivi</h2>
+    <details class="q">
+      <summary><span lang="en">Is 30 reached? And 29?</span><span lang="fr">30 est-il atteint ? Et 29 ?</span></summary>
+      <p lang="en">30 = 5&nbsp;×&nbsp;6 is oblong, so no: the piece with floor 5 stops just below 25 + 5 = 30, and the piece
+      with floor −6 starts just above 36 − 6 = 30. But 29 is in the row of <em>m</em> = 5, between 25 and 30, so the
+      positive piece with floor 5 reaches it: <em>x</em> = 29 / 5 = 5.8, and 5.8&nbsp;×&nbsp;5 = 29.</p>
+      <p lang="fr">30 = 5&nbsp;×&nbsp;6 est oblong, donc non : le morceau de partie entière 5 s'arrête juste en dessous
+      de 25 + 5 = 30, et le morceau de partie entière −6 commence juste au-dessus de 36 − 6 = 30. Mais 29 est dans la
+      ligne de <em>m</em> = 5, entre 25 et 30, donc le morceau positif de partie entière 5 l'atteint :
+      <em>x</em> = 29 / 5 = 5,8, et 5,8&nbsp;×&nbsp;5 = 29.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Allow only positive <em>x</em>. Which whole numbers are missed now?</span><span lang="fr">N'autorisez que des <em>x</em> strictement positifs. Quels nombres entiers sont manqués, maintenant ?</span></summary>
+      <p lang="en">Only the positive pieces are left, and they reach 1, then 4 and 5, then 9, 10 and 11, then 16 to
+      19, and so on. What is lost is each oblong number together with the numbers after it, up to just below the
+      next square: 2, 3, 6, 7, 8, 12, 13, 14, 15, 20, … So negative <em>x</em> are needed, and 3 is the smallest number that only a
+      negative <em>x</em> reaches.</p>
+      <p lang="fr">Il ne reste que les morceaux positifs, qui atteignent 1, puis 4 et 5, puis 9, 10 et 11, puis de 16
+      à 19, et ainsi de suite. Ce qui est perdu, c'est chaque nombre oblong ainsi que les nombres qui le suivent,
+      jusqu'au carré suivant non compris : 2, 3, 6, 7, 8, 12, 13, 14, 15, 20, … Les <em>x</em> négatifs sont donc
+      nécessaires, et 3 est le plus petit nombre que seul un <em>x</em> négatif atteint.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Which <em>n</em> have two solutions?</span><span lang="fr">Quels <em>n</em> ont deux solutions ?</span></summary>
+      <p lang="en">The perfect squares. The two pieces of a row overlap only at <em>m</em>², which both reach:
+      by <em>x</em> = <em>m</em> and by <em>x</em> = −<em>m</em>. For example 4 = 2&nbsp;×&nbsp;2 = (−2)&nbsp;×&nbsp;(−2). Every other
+      whole number has one solution or none.</p>
+      <p lang="fr">Les carrés parfaits. Les deux morceaux d'une ligne ne se chevauchent qu'en <em>m</em>², que les
+      deux atteignent : avec <em>x</em> = <em>m</em> et avec <em>x</em> = −<em>m</em>. Par exemple
+      4 = 2&nbsp;×&nbsp;2 = (−2)&nbsp;×&nbsp;(−2). Tout autre nombre entier a une solution ou aucune.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Can <em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ be negative? Can it be 0?</span><span lang="fr"><em>x</em>&nbsp;×&nbsp;⌊<em>x</em>⌋ peut-il être strictement négatif ? Peut-il valoir 0 ?</span></summary>
+      <p lang="en">It is never negative: by step 4 every piece reaches only heights of 0 or more. (When <em>x</em> is
+      negative, so is its floor, and the product of two negative numbers is positive.) It is 0 for every <em>x</em>
+      with 0 ≤ <em>x</em> &lt; 1, which is why the statement sets the first oblong number, 0 = 0&nbsp;×&nbsp;1, aside.</p>
+      <p lang="fr">Il n'est jamais strictement négatif : d'après l'étape 4, chaque morceau n'atteint que des hauteurs supérieures
+      ou égales à 0. (Quand <em>x</em> est négatif, sa partie entière l'est aussi, et le produit de deux nombres
+      négatifs est positif.) Il vaut 0 pour tout <em>x</em> tel que 0 ≤ <em>x</em> &lt; 1 : c'est pourquoi l'énoncé met
+      de côté le premier nombre oblong, 0 = 0&nbsp;×&nbsp;1.</p>
+    </details>
+  </section>
+
+  <section class="step" id="go-further">
+    <span class="step-no" lang="en">Go further</span>
+    <span class="step-no" lang="fr">Pour aller plus loin</span>
+    <h2 lang="en">The proof itself</h2>
+    <h2 lang="fr">La preuve elle-même</h2>
+    <ul lang="en">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a002378/proof.md">The written proof</a>,
+      about two pages: three lemmas, then Theorem 1 (all the solutions) and Theorem 2 (the comment).</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a002378/scripts/verify.py">The verification script</a>:
+      Python, no dependency, exact arithmetic, a few seconds.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a002378/scripts/crosscheck.py">The cross-check script</a>,
+      written without sight of the proof.</li>
+      <li>The article by the author of the comment: L. M. Peralta, "Solutions to the Equation [x]x&nbsp;=&nbsp;n",
+      <em>The Mathematics Teacher</em> 111 (2), 2017,
+      <a href="https://doi.org/10.5951/mathteacher.111.2.0150">doi:10.5951/mathteacher.111.2.0150</a>.</li>
+    </ul>
+    <ul lang="fr">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a002378/proof.fr.md">La preuve rédigée</a>,
+      environ deux pages : trois lemmes, puis le théorème 1 (toutes les solutions) et le théorème 2 (le commentaire).</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a002378/scripts/verify.py">Le script de vérification</a> :
+      Python, sans dépendance, arithmétique exacte, quelques secondes.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/oeis-a002378/scripts/crosscheck.py">Le script de contre-vérification</a>,
+      écrit sans voir la preuve.</li>
+      <li>L'article de l'auteur du commentaire : L. M. Peralta, « Solutions to the Equation [x]x&nbsp;=&nbsp;n »,
+      <em>The Mathematics Teacher</em> 111 (2), 2017,
+      <a href="https://doi.org/10.5951/mathteacher.111.2.0150">doi:10.5951/mathteacher.111.2.0150</a>.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="page">
+  <span lang="en"><a href="../../">All problems</a> · Proofs here are written by language models and are not peer-reviewed unless
+  stated. Corrections are welcome through GitHub issues.</span>
+  <span lang="fr"><a href="../../">Tous les problèmes</a> · Les preuves présentées ici sont écrites par des modèles de
+  langage et ne sont pas relues par des pairs, sauf mention contraire. Les corrections sont bienvenues, dans les
+  issues GitHub.</span>
+</footer>
+
+<script>
+// Provenance figures of the run, filled at publication. tokens in millions, cost in US dollars, minutes of model
+// time. null means not measured yet.
+const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 59.0, cost: 18.54, minutes: 31 };
+
+(function () {
+  "use strict";
+  var C = window.Card, el = C.el, clear = C.clear, t = C.t;
+  var $ = function (id) { return document.getElementById(id); };
+  var NMAX = 120, XSTEP = 20;            // the slider moves x in steps of 1/20
+  var NS = "http://www.w3.org/2000/svg";
+
+  // ---------- exact arithmetic on fractions p/q, q > 0 ----------
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a || 1; }
+  function frac(p, q) { if (q < 0) { p = -p; q = -q; } var g = gcd(p, q); return { p: p / g, q: q / g }; }
+  function floorDiv(p, q) { return (p - (((p % q) + q) % q)) / q; }   // floor(p/q), q > 0
+  function minus(s) { return String(s).replace(/-/g, "−"); }
+  function showFrac(f) { return f.q === 1 ? minus(f.p) : minus(f.p) + "/" + f.q; }
+  function terminates(q) { while (q % 2 === 0) q /= 2; while (q % 5 === 0) q /= 5; return q === 1; }
+  function showDec(f) {
+    if (f.q === 1) return minus(f.p);
+    var v = f.p / f.q;
+    if (terminates(f.q)) {
+      var places = 0, q = f.q; while (q > 1) { q /= (q % 10 === 0 ? 10 : q % 5 === 0 ? 5 : 2); places++; }
+      var s = C.decimal(v, Math.min(places, 6)).replace(/0+$/, "").replace(/[.,]$/, "");
+      return minus(s);
+    }
+    return "≈ " + minus(C.decimal(v, 3));
+  }
+  // A fraction as "5/2 = 2.5", or "7/3 ≈ 2.333", or "4".
+  function showBoth(f) {
+    if (f.q === 1) return minus(f.p);
+    var d = showDec(f);
+    return showFrac(f) + (d.charAt(0) === "≈" ? " " : " = ") + d;
+  }
+
+  // ---------- the mathematics, computed in the page ----------
+  function isOblong(n) { var m = Math.floor(Math.sqrt(n)); return m * (m + 1) === n; }
+  // m >= 1 with m(m-1) < n <= m(m+1)
+  function rowOf(n) { var m = 1; while (m * (m + 1) < n) m++; return m; }
+  // All solutions of x * floor(x) = n, by trying every possible floor k (k != 0, |k| <= n): x = n/k works iff
+  // floor(n/k) = k. Independent of the proof.
+  function solutions(n) {
+    var out = [];
+    for (var k = -n; k <= n; k++) {
+      if (k === 0) continue;
+      var f = frac(n, k);
+      if (floorDiv(f.p, f.q) === k) out.push({ x: f, k: k });
+    }
+    return out;
+  }
+
+  var n = 5;
+  var xs = 40;                          // x = xs / 20
+  var xExact = null;                    // an exact fraction set by a button, else null
+
+  function currentX() { return xExact || frac(xs, XSTEP); }
+
+  // ---------- header ----------
+  function notMeasured() { return t({ en: "not measured yet", fr: "pas encore mesuré" }); }
+  function renderBadges() {
+    var b = clear($("badges"));
+    b.appendChild(C.levelBadge(2));
+    b.appendChild(C.statusBadge("proved"));
+    b.appendChild(el("span.badge", t({ en: "very likely a known result", fr: "très probablement un résultat connu" })));
+    var parts = [PROVENANCE.models];
+    parts.push(PROVENANCE.tokens === null ? t({ en: "tokens not measured yet", fr: "tokens pas encore mesurés" }) : C.tokens(PROVENANCE.tokens));
+    if (PROVENANCE.cost !== null) parts.push(C.usd(PROVENANCE.cost));
+    b.appendChild(el("span.badge", parts.join(" · ")));
+  }
+  function renderStats() {
+    var s = clear($("stats"));
+    function stat(k, v, note, cls) { s.appendChild(el("div.stat", el("div.k", k), el("div.v" + (cls || ""), v), el("div.n", note))); }
+    stat(t({ en: "Models", fr: "Modèles" }), PROVENANCE.models,
+      t({ en: "Scout, prover, referee, cross-checker, card writer and reviewers", fr: "Éclaireur, prouveur, arbitre, contre-vérificateur, rédacteur de la carte et relecteurs" }), ".models");
+    stat(t({ en: "Tokens", fr: "Tokens" }), PROVENANCE.tokens === null ? notMeasured() : C.tokens(PROVENANCE.tokens),
+      t({ en: "All phases of the run", fr: "Toutes les phases de l'exécution" }));
+    stat(t({ en: "Cost", fr: "Coût" }), PROVENANCE.cost === null ? notMeasured() : C.usd(PROVENANCE.cost),
+      t({ en: "Estimate at API list prices", fr: "Estimation au tarif public de l'API" }));
+    stat(t({ en: "Model time", fr: "Temps de modèle" }),
+      PROVENANCE.minutes === null ? notMeasured() : t({ en: PROVENANCE.minutes + " minutes", fr: PROVENANCE.minutes + " minutes" }),
+      t({ en: "Of model work, in one run", fr: "De travail du modèle, en une exécution" }));
+  }
+
+  // ---------- step 1: the game ----------
+  function renderGame() {
+    var x = currentX(), k = floorDiv(x.p, x.q), prod = frac(x.p * k, x.q);
+    var m = clear($("machine"));
+    m.appendChild(el("div.box.fade", el("div.lab", t({ en: "your x", fr: "votre x" })),
+      el("div.val", showDec(x)), el("div.sub", x.q === 1 ? "" : showFrac(x))));
+    m.appendChild(el("div.box.fade", el("div.lab", t({ en: "rounded down, ⌊x⌋", fr: "partie entière, ⌊x⌋" })),
+      el("div.val", minus(k)), el("div.sub", t({ en: "the largest whole number not above x", fr: "le plus grand entier qui ne dépasse pas x" }))));
+    m.appendChild(el("div.box.fade", el("div.lab", "x × ⌊x⌋"),
+      el("div.val", showDec(prod)), el("div.sub", showDec(x) + " × " + (k < 0 ? "(" + minus(k) + ")" : k))));
+    var hit = $("hit"), ok = prod.q === 1 && prod.p === n;
+    hit.className = "hit " + (ok ? "yes" : "no");
+    hit.textContent = ok
+      ? t({ en: "✓ Hit: x × ⌊x⌋ = " + n + ".", fr: "✓ Gagné : x × ⌊x⌋ = " + n + "." })
+      : t({ en: "Not yet: you need " + n + ".", fr: "Pas encore : il faut " + n + "." });
+
+    var jump = clear($("jump"));
+    var sols = solutions(n);
+    if (sols.length === 0) {
+      jump.appendChild(el("span.small", t({ en: "No button here: no x reaches " + n + ". Step 5 shows why.", fr: "Pas de bouton ici : aucun x n'atteint " + n + ". L'étape 5 montre pourquoi." })));
+    }
+    sols.forEach(function (s) {
+      var b = el("button.btn", { type: "button" }, t({ en: "Go to x = " + showFrac(s.x), fr: "Aller à x = " + showFrac(s.x) }));
+      b.addEventListener("click", function () {
+        xExact = s.x;
+        xs = Math.round(s.x.p * XSTEP / s.x.q);
+        $("x").value = String(xs);
+        renderGame(); renderGraph();
+      });
+      jump.appendChild(b);
+    });
+    $("x").setAttribute("aria-valuetext", "x = " + showDec(x));
+  }
+
+  // ---------- step 2: the table ----------
+  var shown = 30;
+  function renderTable() {
+    var body = clear(document.querySelector("#explorer tbody"));
+    for (var v = 1; v <= shown; v++) {
+      (function (v) {
+        var sols = solutions(v);
+        var cls = "tr" + (sols.length === 0 ? ".none" : "") + (v === n ? ".sel" : "");
+        var mm = rowOf(v);
+        var verdict = sols.length === 0
+          ? el("span.verdict.no", t({ en: "✗ never (" + mm + " × " + (mm + 1) + ")", fr: "✗ jamais (" + mm + " × " + (mm + 1) + ")" }))
+          : el("span.verdict.yes", "✓");
+        var tr = el(cls, { tabindex: "0" },
+          el("td.num", String(v)),
+          el("td.num", { style: "text-align:left" }, sols.length ? sols.map(function (s) { return showFrac(s.x); }).join(t({ en: " and ", fr: " et " })) : "—"),
+          el("td", verdict));
+        function load() { setN(v); $("game").scrollIntoView(); }
+        tr.addEventListener("click", load);
+        tr.addEventListener("keydown", function (e) { if (e.key === "Enter") load(); });
+        body.appendChild(tr);
+      })(v);
+    }
+    $("more").style.display = shown < NMAX ? "" : "none";
+    var none = [];
+    for (var w = 1; w <= shown; w++) if (solutions(w).length === 0) none.push(w);
+    $("count").textContent = t({
+      en: "From 1 to " + shown + ", no solution for: " + none.join(", ") + ".", fr: "De 1 à " + shown + ", pas de solution pour : " + none.join(", ") + "."
+    });
+  }
+  $("more").addEventListener("click", function () { shown = Math.min(NMAX, shown + 30); renderTable(); });
+
+  // ---------- svg helper ----------
+  function svg(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function pieceColour(k) { return k > 0 ? "var(--r0)" : k < 0 ? "var(--r1)" : "var(--text-2)"; }
+
+  // ---------- step 3: the graph ----------
+  function renderGraph() {
+    var m = rowOf(n), W = Math.max(3, m + 1), Y = W * W;
+    $("graph-title").textContent = t({ en: "Here x goes from −" + W + " to " + W + ", and n = " + n + ".", fr: "Ici x va de −" + W + " à " + W + ", et n = " + n + "." });
+    var g = clear($("graph"));
+    var L = 34, R = 350, T = 12, B = 270;
+    function X(x) { return L + (x + W) / (2 * W) * (R - L); }
+    function Yp(y) { return B - y / Y * (B - T); }
+    // axes
+    g.appendChild(svg("line", { "class": "axis", x1: L, y1: B, x2: R, y2: B }));
+    g.appendChild(svg("line", { "class": "axis", x1: X(0), y1: T, x2: X(0), y2: B }));
+    for (var i = -W; i <= W; i++) {
+      g.appendChild(svg("line", { "class": "axis", x1: X(i), y1: B, x2: X(i), y2: B + 4 }));
+      if (W <= 6 || i % 2 === 0) g.appendChild(svg("text", { x: X(i), y: B + 16, "text-anchor": "middle" }, minus(i)));
+    }
+    g.appendChild(svg("text", { x: R, y: B - 6, "text-anchor": "end" }, "x"));
+    // the height n
+    g.appendChild(svg("line", { "class": "target", x1: L, y1: Yp(n), x2: R, y2: Yp(n) }));
+    g.appendChild(svg("text", { "class": "strong", x: L - 4, y: Yp(n) + 4, "text-anchor": "end" }, String(n)));
+    // pieces
+    for (var k = -W; k < W; k++) {
+      var y0 = k * k, y1 = k * (k + 1);
+      g.appendChild(svg("line", { "class": "piece", x1: X(k), y1: Yp(y0), x2: X(k + 1), y2: Yp(y1), stroke: pieceColour(k) }));
+      g.appendChild(svg("circle", { cx: X(k), cy: Yp(y0), r: 3.6, fill: pieceColour(k), stroke: pieceColour(k), "stroke-width": 1.5 }));
+      g.appendChild(svg("circle", { cx: X(k + 1), cy: Yp(y1), r: 3.6, fill: "var(--surface-2)", stroke: pieceColour(k), "stroke-width": 1.5 }));
+    }
+    // solutions, or the gap
+    var sols = solutions(n);
+    sols.forEach(function (s) {
+      var xv = s.x.p / s.x.q;
+      g.appendChild(svg("circle", { cx: X(xv), cy: Yp(n), r: 7, fill: "none", stroke: "var(--text)", "stroke-width": 2.5 }));
+      var above = Yp(n) - 12 > T + 6;
+      g.appendChild(svg("text", { "class": "strong", x: X(xv), y: above ? Yp(n) - 12 : Yp(n) + 20, "text-anchor": "middle" },
+        "x = " + showFrac(s.x)));
+    });
+    if (sols.length === 0) {
+      g.appendChild(svg("text", { "class": "strong", x: X(0), y: Yp(n) - 8, "text-anchor": "middle" },
+        t({ en: "no piece crosses", fr: "aucun morceau ne la traverse" })));
+      [m + 1, -m].forEach(function (xv) {
+        g.appendChild(svg("circle", { cx: X(xv), cy: Yp(n), r: 9, fill: "none", stroke: "var(--bad)", "stroke-width": 1.5, "stroke-dasharray": "3 2" }));
+      });
+    }
+    // the reader's x from step 1, when it is in the window
+    var x = currentX(), xv2 = x.p / x.q;
+    if (xv2 >= -W && xv2 <= W) {
+      var kk = floorDiv(x.p, x.q), yv = xv2 * kk;
+      if (yv <= Y) {
+        var px = X(xv2), py = Yp(yv);
+        g.appendChild(svg("path", { d: "M" + px + " " + (py - 6) + " L" + (px + 6) + " " + py + " L" + px + " " + (py + 6) + " L" + (px - 6) + " " + py + " Z",
+          fill: "var(--text)", stroke: "var(--surface-2)", "stroke-width": 1 }));
+      }
+    }
+    var lg = clear($("graph-legend"));
+    lg.appendChild(el("span.res.r1", t({ en: "pieces with x < 0", fr: "morceaux où x < 0" })));
+    lg.appendChild(el("span.res.r0", t({ en: "pieces with x > 0", fr: "morceaux où x > 0" })));
+    lg.appendChild(el("span.res", { style: "--c: var(--text-2)" }, t({ en: "the piece 0 ≤ x < 1, at height 0", fr: "le morceau 0 ≤ x < 1, à la hauteur 0" })));
+    lg.appendChild(el("span.small", t({ en: "◆ your x from step 1", fr: "◆ votre x de l'étape 1" })));
+  }
+
+  // ---------- step 4: the number line of heights ----------
+  function renderLine() {
+    var m = rowOf(n), lo = Math.max(1, m - 1), hi = m + 1;
+    var A = (lo - 1) * lo, Bv = hi * (hi + 1);
+    var g = clear($("line"));
+    var L = 14, R = 346, yN = 13, yNeg = 52, yPos = 110, yAx = 152;
+    function X(v) { return L + (v - A) / (Bv - A) * (R - L); }
+    // oblong gaps (0 is not one: it is reached, by 0 <= x < 1)
+    for (var j = lo - 1; j <= hi; j++) {
+      var ob = j * (j + 1);
+      if (ob === 0 || ob < A || ob > Bv) continue;
+      g.appendChild(svg("line", { "class": "gap", x1: X(ob), y1: yNeg - 12, x2: X(ob), y2: yAx }));
+    }
+    // n
+    g.appendChild(svg("line", { "class": "target", x1: X(n), y1: yN + 5, x2: X(n), y2: yAx }));
+    // bars
+    for (var k = lo; k <= hi; k++) {
+      // negative piece, floor -k: from just above k^2 - k up to k^2
+      var a = k * k - k, b = k * k;
+      g.appendChild(svg("line", { "class": "piece", x1: X(a), y1: yNeg, x2: X(b), y2: yNeg, stroke: "var(--r1)" }));
+      g.appendChild(svg("circle", { cx: X(a), cy: yNeg, r: 4, fill: "var(--surface-2)", stroke: "var(--r1)", "stroke-width": 1.8 }));
+      g.appendChild(svg("circle", { cx: X(b), cy: yNeg, r: 4, fill: "var(--r1)" }));
+      // positive piece, floor k: from k^2 up to just below k^2 + k
+      var c = k * k, d = k * k + k;
+      g.appendChild(svg("line", { "class": "piece", x1: X(c), y1: yPos, x2: X(d), y2: yPos, stroke: "var(--r0)" }));
+      g.appendChild(svg("circle", { cx: X(c), cy: yPos, r: 4, fill: "var(--r0)" }));
+      g.appendChild(svg("circle", { cx: X(d), cy: yPos, r: 4, fill: "var(--surface-2)", stroke: "var(--r0)", "stroke-width": 1.8 }));
+    }
+    // axis, ticks at whole numbers when they fit, longer ticks at squares and oblong numbers
+    g.appendChild(svg("line", { "class": "axis", x1: L, y1: yAx, x2: R, y2: yAx }));
+    var every = (R - L) / (Bv - A) >= 4;
+    for (var v = A; v <= Bv; v++) {
+      var r = Math.round(Math.sqrt(v)), isSq = r * r === v && v > 0, isOb = isOblong(v) && v > 0;
+      if (every || isSq || isOb || v === 0) {
+        g.appendChild(svg("line", { "class": "axis", x1: X(v), y1: yAx, x2: X(v), y2: yAx + (isSq || isOb || v === 0 ? 6 : 3) }));
+      }
+    }
+    // text last, over the lines
+    g.appendChild(svg("text", { x: L, y: yNeg - 18 }, t({ en: "x < 0, floor −1, −2, −3, …", fr: "x < 0, partie entière −1, −2, −3, …" })));
+    g.appendChild(svg("text", { x: L, y: yPos - 18 }, t({ en: "x > 0, floor 1, 2, 3, …", fr: "x > 0, partie entière 1, 2, 3, …" })));
+    for (k = lo; k <= hi; k++) {
+      g.appendChild(svg("text", { x: (X(k * k - k) + X(k * k)) / 2, y: yNeg + 17, "text-anchor": "middle" }, minus(-k)));
+      g.appendChild(svg("text", { x: (X(k * k) + X(k * k + k)) / 2, y: yPos + 17, "text-anchor": "middle" }, String(k)));
+    }
+    for (v = A; v <= Bv; v++) {
+      var rr = Math.round(Math.sqrt(v)), sq = rr * rr === v, obl = isOblong(v) && v > 0;
+      if (!(sq || obl)) continue;
+      g.appendChild(svg("text", { x: X(v), y: yAx + 19, "text-anchor": "middle", fill: obl ? "var(--bad)" : "var(--text-2)" }, String(v)));
+      if (obl) g.appendChild(svg("text", { x: X(v), y: yAx + 33, "text-anchor": "middle", fill: "var(--bad)" }, "✗"));
+    }
+    var anchor = X(n) > R - 30 ? "end" : X(n) < L + 30 ? "start" : "middle";
+    g.appendChild(svg("text", { "class": "strong", x: X(n), y: yN, "text-anchor": anchor }, "n = " + n));
+    var sols = solutions(n);
+    $("line-cap").textContent = t({
+      en: "Each bar is the range of heights of one piece, labelled by its floor. A filled end is reached, an open end is not. "
+        + "Red dotted lines, with a ✗, mark the oblong numbers: there a bar of the positive side stops with an open end, and a bar of the negative side starts with an open end. "
+        + (sols.length === 0
+          ? "Your n = " + n + " is one of them: no bar contains it."
+          : sols.length === 2
+            ? "Your n = " + n + " is in two bars, with floors " + minus(sols[0].k) + " and " + sols[1].k + "."
+            : "Your n = " + n + " is in one bar, with floor " + minus(sols[0].k) + "."),
+      fr: "Chaque barre est la plage des hauteurs d'un morceau, étiquetée par sa partie entière. Une extrémité pleine est atteinte, une extrémité creuse ne l'est pas. "
+        + "Les lignes rouges en pointillés, avec un ✗, marquent les nombres oblongs : là, une barre du côté positif s'arrête sur une extrémité creuse, et une barre du côté négatif commence sur une extrémité creuse. "
+        + (sols.length === 0
+          ? "Votre n = " + n + " en fait partie : aucune barre ne le contient."
+          : sols.length === 2
+            ? "Votre n = " + n + " est dans deux barres, de parties entières " + minus(sols[0].k) + " et " + sols[1].k + "."
+            : "Votre n = " + n + " est dans une barre, de partie entière " + minus(sols[0].k) + ".")
+    });
+  }
+
+  // ---------- step 5: the ladder and the four cases ----------
+  function renderLadder() {
+    var m = rowOf(n), first = Math.max(1, m - 2), last = Math.max(4, m + 1);
+    var box = clear($("ladder"));
+    for (var r = first; r <= last; r++) {
+      var rung = el("div.rung" + (r === m ? ".now" : ""));
+      rung.appendChild(el("span.rlab", "m = " + r));
+      for (var v = r * (r - 1); v <= r * (r + 1); v++) {
+        var cls;
+        if (v === 0) cls = "span.cell.zero";
+        else if (v === r * (r - 1) || v === r * (r + 1)) cls = "span.cell.gapcell";
+        else if (v < r * r) cls = "span.cell.c1";
+        else if (v === r * r) cls = "span.cell.c2";
+        else cls = "span.cell.c0";
+        if (v === n) cls += ".me";
+        var title = v === 0 ? t({ en: "0: reached by every x from 0 to just below 1, and set aside", fr: "0 : atteint par tout x de 0 jusqu'à 1 non compris, et mis de côté" })
+          : v === r * (r - 1) || v === r * (r + 1) ? t({ en: v + ": never reached", fr: v + " : jamais atteint" })
+          : v < r * r ? t({ en: v + ": reached by a negative x, floor −" + r, fr: v + " : atteint par un x négatif, partie entière −" + r })
+          : v === r * r ? t({ en: v + ": reached twice, x = " + r + " and x = −" + r, fr: v + " : atteint deux fois, x = " + r + " et x = −" + r })
+          : t({ en: v + ": reached by a positive x, floor " + r, fr: v + " : atteint par un x positif, partie entière " + r });
+        rung.appendChild(el(cls, { title: title }, v > 0 && (v === r * (r - 1) || v === r * (r + 1)) ? "✗" + v : String(v)));
+      }
+      box.appendChild(rung);
+    }
+    var lg = clear($("ladder-legend"));
+    lg.appendChild(el("span.res.r1", t({ en: "negative x only", fr: "x négatif seulement" })));
+    lg.appendChild(el("span.res.r2", t({ en: "both: a square", fr: "les deux : un carré" })));
+    lg.appendChild(el("span.res.r0", t({ en: "positive x only", fr: "x positif seulement" })));
+    lg.appendChild(el("span.small", t({ en: "✗ oblong: never", fr: "✗ oblong : jamais" })));
+
+    // four cases, for the row of n
+    var sq = m * m, lo = m * (m - 1), hi = m * (m + 1);
+    $("cases-title").textContent = t({ en: "Your n = " + n + " is in the row m = " + m + ", which goes from " + lo + " to " + hi + ".", fr: "Votre n = " + n + " est dans la ligne m = " + m + ", qui va de " + lo + " à " + hi + "." });
+    var cases = clear($("cases"));
+    function kase(now, cond, text) { cases.appendChild(el("div.case" + (now ? ".now" : ""), el("div.cond", cond), el("div", text))); }
+    function sol(sign) {
+      var raw = (sign < 0 ? "−" : "") + n + "/" + m, red = showFrac(frac(sign * n, m));
+      return raw === red ? red : raw + " = " + red;
+    }
+    var xNeg = sol(-1), xPos = sol(1);
+    var noWhole = t({ en: "No whole number lies here.", fr: "Aucun nombre entier ici." });
+    kase(lo < n && n < sq, lo + " < n < " + sq,
+      sq - lo <= 1 ? noWhole : lo < n && n < sq
+        ? t({ en: "This is your case: only the negative piece with floor −" + m + " reaches " + n + ", at x = " + xNeg + ". One solution.", fr: "C'est votre cas : seul le morceau négatif de partie entière −" + m + " atteint " + n + ", en x = " + xNeg + ". Une solution." })
+        : t({ en: "One solution, negative: x = −n/" + m + ".", fr: "Une solution, négative : x = −n/" + m + "." }));
+    kase(n === sq, "n = " + sq,
+      n === sq
+        ? t({ en: "This is your case: both pieces reach " + n + ", at x = " + m + " and x = −" + m + ". Two solutions.", fr: "C'est votre cas : les deux morceaux atteignent " + n + ", en x = " + m + " et x = −" + m + ". Deux solutions." })
+        : t({ en: "Two solutions: x = " + m + " and x = −" + m + ".", fr: "Deux solutions : x = " + m + " et x = −" + m + "." }));
+    kase(sq < n && n < hi, sq + " < n < " + hi,
+      hi - sq <= 1 ? noWhole : sq < n && n < hi
+        ? t({ en: "This is your case: only the positive piece with floor " + m + " reaches " + n + ", at x = " + xPos + ". One solution.", fr: "C'est votre cas : seul le morceau positif de partie entière " + m + " atteint " + n + ", en x = " + xPos + ". Une solution." })
+        : t({ en: "One solution, positive: x = n/" + m + ".", fr: "Une solution, positive : x = n/" + m + "." }));
+    kase(n === hi, "n = " + hi + " = " + m + " × " + (m + 1),
+      n === hi
+        ? t({ en: "This is your case: the piece with floor " + m + " stops just below " + n + ", and the piece with floor −" + (m + 1) + " starts just above it. No solution.", fr: "C'est votre cas : le morceau de partie entière " + m + " s'arrête juste en dessous de " + n + ", et le morceau de partie entière −" + (m + 1) + " commence juste au-dessus. Pas de solution." })
+        : t({ en: "No solution: the oblong number at the end of the row.", fr: "Pas de solution : le nombre oblong au bout de la ligne." }));
+  }
+
+  // ---------- wiring ----------
+  function renderNote() {
+    $("note").textContent = isOblong(n)
+      ? t({ en: n + " = " + rowOf(n) + " × " + (rowOf(n) + 1) + " is an oblong number.", fr: n + " = " + rowOf(n) + " × " + (rowOf(n) + 1) + " est un nombre oblong." })
+      : "";
+  }
+  function setN(value) {
+    n = Math.max(1, Math.min(NMAX, value));
+    $("n").value = String(n);
+    renderNote(); renderGame(); renderTable(); renderGraph(); renderLine(); renderLadder();
+  }
+  $("prev").addEventListener("click", function () { setN(n - 1); });
+  $("next").addEventListener("click", function () { setN(n + 1); });
+  $("n").addEventListener("change", function () {
+    var v = parseInt(this.value.replace(/\D/g, ""), 10);
+    setN(isNaN(v) ? n : v);
+  });
+  $("n").addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+  $("x").addEventListener("input", function () {
+    xs = parseInt(this.value, 10); xExact = null;
+    renderGame(); renderGraph();
+  });
+  [3, 4, 5, 6, 7, 12, 29, 30, 100].forEach(function (q) {
+    var chip = el("button.chip", { type: "button" }, String(q));
+    chip.addEventListener("click", function () { setN(q); });
+    $("quick").appendChild(chip);
+  });
+
+  function renderAll() { renderBadges(); renderStats(); setN(n); }
+  renderAll();
+  C.onLang(renderAll);
+})();
+</script>
+</body>
+</html>

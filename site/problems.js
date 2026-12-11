@@ -51,5 +51,26 @@ window.PROBLEMS = [
     "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
     "tokens": 9.9,
     "cost": 9.56
+  },
+  {
+    "slug": "oeis-a002378",
+    "title": {
+      "en": "Round down, then multiply: the numbers you can never reach",
+      "fr": "Arrondir à l'entier inférieur, puis multiplier : les nombres qu'on n'atteint jamais"
+    },
+    "hook": {
+      "en": "Multiply a number by its value rounded down: 2.5 gives 2.5 × 2 = 5, and −1.5 gives (−1.5) × (−2) = 3. Every whole number from 1 on can be reached this way except 2, 6, 12, 20, 30, …, the products of two consecutive numbers, and a few straight lines show why.",
+      "fr": "Multipliez un nombre par son arrondi à l'entier inférieur : 2,5 donne 2,5 × 2 = 5, et −1,5 donne (−1,5) × (−2) = 3. Tout nombre entier à partir de 1 peut être atteint ainsi, sauf 2, 6, 12, 20, 30, …, les produits de deux entiers consécutifs, et quelques droites montrent pourquoi."
+    },
+    "source": "OEIS A002378",
+    "sourceUrl": "https://oeis.org/A002378",
+    "domains": ["analysis", "algebra"],
+    "status": "proved",
+    "known": true,
+    "level": 2,
+    "card": true,
+    "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
+    "tokens": 59.0,
+    "cost": 18.54
   }
 ];

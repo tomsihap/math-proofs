@@ -32,6 +32,7 @@ Chacun le dit en tête et cite ses sources. Rien ici n'est une revendication de 
 |---|---|---|---|---|
 | `oeis-a088884` : un nombre premier collé à son miroir, et pourquoi $c - 2$ et $c + 2$ ne sont jamais premiers tous les deux ([OEIS A088884](https://oeis.org/A088884), résultat connu) | [Niveau 2 : Lycée](https://tomsihap.github.io/math-proofs/problems/oeis-a088884/?lang=fr) | `formally verified` (vérifié formellement) | Claude Fable 5.2, 4,7 M de tokens, 3,38 $ | [problems/oeis-a088884](problems/oeis-a088884/README.fr.md) |
 | `oeis-a307804` : récurrence par colonne et matrice de production du triangle qui compte les digraphes 2-réguliers ([OEIS A307804](https://oeis.org/A307804), résultat connu) | [Niveau 4 : Avancé](https://tomsihap.github.io/math-proofs/problems/oeis-a307804/?lang=fr) | `proved` (démontré) | Claude Fable 5.2, Opus 5.5 et Sonnet 5.5, 9,9 M de tokens, 9,56 $ | [problems/oeis-a307804](problems/oeis-a307804/README.fr.md) |
+| `oeis-a002378` : les entiers strictement positifs $n$ pour lesquels $x \lfloor x \rfloor = n$ n'a pas de solution réelle sont exactement les nombres oblongs $m(m+1)$ avec $m \ge 1$ ([OEIS A002378](https://oeis.org/A002378), résultat connu) | [Niveau 2 : Lycée](https://tomsihap.github.io/math-proofs/problems/oeis-a002378/?lang=fr) | `proved` (démontré) | Claude Fable 5.2, Opus 5.5 et Sonnet 5.5, 59,0 M de tokens, 18,54 $ | [problems/oeis-a002378](problems/oeis-a002378/README.fr.md) |
 
 ## Lire les cartes
 
