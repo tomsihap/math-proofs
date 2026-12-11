@@ -22,9 +22,9 @@ explain it.
 
 Keep this order. Rename the steps to fit the problem.
 
-1. **Header.** Title in plain words (no sequence number, no jargon), two sentences that state the problem through
-   the example, then badges: level, status (with "known result" when it is), model with tokens and cost. Then two
-   boxes: "What you need" and "What you will learn".
+1. **Header.** The field tags, then the title in plain words (no sequence number, no jargon), two sentences that
+   state the problem through the example, then badges: level, status (with "known result" when it is), model with
+   tokens and cost. Then two boxes: "What you need" and "What you will learn".
 2. **The game.** The objects of the problem, built on the example, in a figure the reader can change.
 3. **What was observed.** The statement, as a pattern the reader can see in a table or a picture before any proof.
    Say who observed it and what evidence there was. Say why evidence is not proof.
@@ -37,6 +37,16 @@ Keep this order. Rename the steps to fit the problem.
 7. **Check that you followed.** Three or four questions with hidden answers. At least one changes the statement
    slightly, so that the reader finds out which hypothesis matters.
 8. **Go further.** Links to `proof.md`, the Lean file and the script.
+
+Each part after the header is a `<section class="step" id="...">` holding a `.step-no` and an `<h2>` in each
+language. `site/card.js` builds the side menu from them: it appears in the left margin on wide screens once the
+reader reaches the first step, and marks the section being read. Nothing to write in the card for it; a short id
+and a short `<h2>` make a readable menu.
+
+The field tags need two lines in the card: `<script src="../../site/problems.js"></script>` after `card.js` in
+`<head>`, and `<div class="field-tags card-fields" id="fields" data-slug="<slug>"></div>` just before the `<h1>`.
+`site/card.js` draws the tags from the `domains` of the problem's entry in `site/problems.js`, each one a link to
+the home page filtered on that field.
 
 ## 3. Writing
 
@@ -51,9 +61,9 @@ Keep this order. Rename the steps to fit the problem.
 
 ## 4. Figures
 
-- One self-contained page: link `../../site/card.css`, `../../site/card.js` and the tab icon
-  `../../site/favicon.svg`, put the styles and the script of the card's own figures inside the page. Nothing from
-  the network: no CDN, no web font, no analytics.
+- One self-contained page: link `../../site/card.css`, `../../site/card.js`, `../../site/problems.js` and the
+  tab icon `../../site/favicon.svg`, put the styles and the script of the card's own figures inside the page.
+  Nothing from the network: no CDN, no web font, no analytics.
 - Reuse what `site/card.css` gives: `.stage` (a figure panel), `.tile` (a digit), `.res` (a labelled colour mark),
   `.keyfact` (a framed statement), `.stats` (stat tiles), `details.q` (a question), `.btn`, `.chip`, `table.data`.
   `site/card.js` gives `Card.el`, `Card.clear`, `Card.isPrime`, `Card.smallestFactor`, `Card.digits`,
@@ -115,7 +125,7 @@ leave out (for instance the search for a problem).
 3. Give the two languages of the card, and `proof.fr.md` with `proof.md`, to another independent reader. Ask for
    mistranslations, for a sentence present in one language only, and for French that claims more than the English.
    Fix what it finds.
-4. Add or update the entry in `site/problems.js` (title and hook in both languages, fields in `domains`), the rows in the root
-   `README.md` and `README.fr.md`, and the level, card link and provenance in the problem's `README.md` and
+4. Add or update the entry in `site/problems.js` (title and hook in both languages, fields in `domains`), the rows
+   in the root `README.md` and `README.fr.md`, and the level, card link and provenance in the problem's `README.md` and
    `README.fr.md`.
 5. Run `python3 tools/check_repo.py`.

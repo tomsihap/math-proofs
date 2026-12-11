@@ -116,13 +116,13 @@
       url.searchParams.set("lang", lang);
       window.history.replaceState(null, "", url);
     } catch (e) { /* address left as it is */ }
-    applyTitle(); applyAttributes(); labelButtons();
+    applyTitle(); applyAttributes(); labelButtons(); drawFields(); buildToc();
     listeners.forEach(function (redraw) { redraw(lang); });
   }
 
   applyTitle();
   document.addEventListener("DOMContentLoaded", function () {
-    applyTitle(); applyAttributes(); fixStaticSpaces(); labelButtons();
+    applyTitle(); applyAttributes(); fixStaticSpaces(); labelButtons(); drawFields(); buildToc();
     var themeButton = document.querySelector(".theme-toggle");
     if (themeButton) {
       themeButton.addEventListener("click", function () {
@@ -223,10 +223,82 @@
   };
   var DOMAIN_KEYS = Object.keys(DOMAINS);
   function domainName(key) { return DOMAINS[key] ? t(DOMAINS[key]) : key; }
-  function domainTag(key) {
+  // A tag is a span; with href it is a link (the cards link each field to the home page filtered on it).
+  function domainTag(key, href) {
     var d = DOMAINS[key];
-    return el("span.field-tag", { style: "--c: var(--d-" + key + ", var(--text-2))", title: d ? t(d.hint) : key },
-      domainName(key));
+    var attrs = { style: "--c: var(--d-" + key + ", var(--text-2))", title: d ? t(d.hint) : key };
+    if (href) attrs.href = href;
+    return el((href ? "a" : "span") + ".field-tag", attrs, domainName(key));
+  }
+
+  // ---- the fields of a card ----
+  // A card holds <div class="field-tags card-fields" id="fields" data-slug="<slug>"></div> and loads
+  // site/problems.js: the fields come from its entry there, so they are written in one place only.
+  function drawFields() {
+    var box = document.getElementById("fields");
+    if (!box || !window.PROBLEMS) return;
+    var slug = box.getAttribute("data-slug");
+    var entry = window.PROBLEMS.filter(function (p) { return p.slug === slug; })[0];
+    clear(box);
+    if (!entry) return;
+    box.setAttribute("aria-label", t({ en: "Fields of mathematics", fr: "Domaines des mathématiques" }));
+    (entry.domains || []).forEach(function (key) {
+      box.appendChild(domainTag(key, "../../?field=" + key + "&lang=" + lang));
+    });
+  }
+
+  // ---- the side menu of a card ----
+  // Built from the sections of the page: every <section class="step" id="..."> with its .step-no and <h2> in the
+  // current language. It stays hidden while the reader is in the header, fades in once the first step reaches the
+  // middle of the screen, and marks the section being read. site/card.css shows it only on wide screens.
+  var toc = null, tocLinks = [], tocSections = [], tocTicking = false;
+  function textIn(section, selector) {
+    var node = section.querySelector(selector + "[lang='" + lang + "']") || section.querySelector(selector);
+    return node ? node.textContent.replace(/\s+/g, " ").trim() : "";
+  }
+  function buildToc() {
+    tocSections = Array.prototype.slice.call(document.querySelectorAll("main section.step[id]"));
+    if (tocSections.length < 2) return;
+    if (!toc) {
+      toc = el("nav.toc");
+      document.body.appendChild(toc);
+      window.addEventListener("scroll", scheduleToc, { passive: true });
+      window.addEventListener("resize", scheduleToc);
+    }
+    clear(toc);
+    toc.setAttribute("aria-label", t({ en: "On this page", fr: "Sur cette page" }));
+    toc.appendChild(el("a.toc-title", { href: "#" }, t({ en: "On this page", fr: "Sur cette page" })));
+    var list = el("ol");
+    tocLinks = tocSections.map(function (section) {
+      var number = /\d+/.exec(textIn(section, ".step-no"));
+      var link = el("a", { href: "#" + section.id },
+        el("span.toc-no", number ? number[0] : "·"), el("span.toc-text", textIn(section, "h2")));
+      list.appendChild(el("li", link));
+      return link;
+    });
+    toc.appendChild(list);
+    toc.querySelector(".toc-title").addEventListener("click", function (event) {
+      event.preventDefault();
+      window.scrollTo({ top: 0 });
+    });
+    updateToc();
+  }
+  function scheduleToc() {
+    if (tocTicking) return;
+    tocTicking = true;
+    window.requestAnimationFrame(function () { tocTicking = false; updateToc(); });
+  }
+  function updateToc() {
+    if (!toc) return;
+    var line = window.innerHeight * 0.4, current = -1;
+    tocSections.forEach(function (section, i) { if (section.getBoundingClientRect().top <= line) current = i; });
+    // Past the end of the page, the last section is the one being read even if it is too short to reach the line.
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = tocSections.length - 1;
+    toc.classList.toggle("shown", current >= 0);
+    tocLinks.forEach(function (link, i) {
+      if (i === current) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current");
+      link.classList.toggle("done", i < current);
+    });
   }
 
   // ---- numbers, written the way the language writes them ----

@@ -134,7 +134,7 @@ p { margin: 0 0 16px; }
 .level-dots i.on { background: var(--text); border-color: var(--text); }
 
 /* ---------- card sections ---------- */
-section.step { margin-top: 72px; }
+section.step { margin-top: 72px; scroll-margin-top: 24px; }
 .step-no {
   display: inline-block; font: 600 13px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--text-2); margin-bottom: 10px;
@@ -241,6 +241,52 @@ details.q > *:last-child { margin-bottom: 16px; }
   border: 1px solid color-mix(in srgb, var(--c) 32%, transparent);
 }
 .field-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; }
+a.field-tag { text-decoration: none; transition: border-color 0.15s ease, background-color 0.15s ease; }
+a.field-tag:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 20%, var(--surface)); }
+.card-fields { margin-top: 14px; }
+.card-fields:empty { display: none; }
+.card-fields + h1 { margin-top: 14px; }
+
+/* ---------- side menu of a card (site/card.js, buildToc) ----------
+   Fixed in the left margin, so only on screens where the margin can hold it beside the 760 px column. Hidden while
+   the reader is in the header: it fades in once the first step is reached. */
+.toc { display: none; }
+@media (min-width: 1240px) {
+  .toc {
+    display: block; position: fixed; top: 50%; z-index: 5;
+    left: max(16px, calc((100vw - 760px) / 2 - 236px)); width: 212px;
+    max-height: calc(100vh - 64px); overflow-y: auto; scrollbar-width: none;
+    font-size: 13px; line-height: 1.35;
+    opacity: 0; visibility: hidden; transform: translate(-8px, -50%);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+  .toc.shown {
+    opacity: 1; visibility: visible; transform: translate(0, -50%);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s;
+  }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc-title {
+    display: block; margin: 0 0 10px 12px; color: var(--text-2); text-decoration: none;
+    font: 600 11px/1.3 var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .toc-title:hover { color: var(--text); }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
+  .toc li { margin: 0; }
+  .toc ol a {
+    position: relative; display: flex; gap: 8px; padding: 5px 8px 5px 12px; margin-left: -1px;
+    border-left: 2px solid transparent; color: var(--text-2); text-decoration: none;
+    opacity: 0.72; transition: color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+  }
+  .toc ol a:hover { opacity: 1; color: var(--text); }
+  .toc ol a.done { opacity: 0.9; }
+  .toc ol a[aria-current="true"] { opacity: 1; color: var(--text); border-left-color: var(--accent); }
+  .toc-no { flex: none; min-width: 1.4em; font: 500 11.5px/1.6 var(--mono); color: var(--text-2); }
+  .toc ol a[aria-current="true"] .toc-no { color: var(--accent); }
+  .toc-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+}
+@media (min-width: 1240px) and (prefers-reduced-motion: reduce) {
+  .toc, .toc.shown { transform: translate(0, -50%); }
+}
 
 /* ---------- home page ---------- */
 .hero {

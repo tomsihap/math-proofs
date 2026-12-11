@@ -9,7 +9,7 @@ What it checks, for every folder of problems/ and every entry of site/problems.j
   3. The problem's README.md states the same status and the same level, and has a Provenance section.
   4. The entry says there is a card exactly when problems/<slug>/index.html exists.
   5. A card loads nothing from the network: every script and stylesheet it links is a relative path. It links
-     the tab icon site/favicon.svg.
+     the tab icon site/favicon.svg, loads site/problems.js and has the slot where site/card.js draws its fields.
   6. The root README.md has a row for the problem, with the same status.
 
 And for the French version of everything a person reads:
@@ -223,6 +223,10 @@ def main():
             for url in loaded:
                 check(not re.match(r"(?:[a-z]+:)?//", url), "%s: the card loads %s from the network" % (slug, url))
             check("../../site/favicon.svg" in loaded, "%s: the card does not link ../../site/favicon.svg" % slug)
+            check("../../site/problems.js" in loaded,
+                  "%s: the card does not load ../../site/problems.js (its fields come from there)" % slug)
+            check(re.search(r'<div[^>]*\sid="fields"[^>]*\sdata-slug="%s"' % re.escape(slug), html) is not None,
+                  "%s: the card has no <div id=\"fields\" data-slug=\"%s\"> for its field tags" % (slug, slug))
             check_page("%s: the card" % slug, card)
 
         rows = [line for line in root_readme.splitlines() if line.startswith("|") and "`%s`" % slug in line]
