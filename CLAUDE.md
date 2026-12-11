@@ -31,6 +31,9 @@ Shared by all problems:
   tags. `site/problems.js`: one entry per problem, with its title and hook in both languages and its fields.
   `site/favicon.svg`: the tab icon, linked by every page.
 - `docs/explanation-card.md`: how to write a card. Read it before writing or changing one.
+- `docs/daily-run.md`: the procedure of the unattended daily run (find, prove, explain, attack, publish), with the
+  model of each phase and the gates a problem must pass before it reaches `main`. `docs/daily-log.md`: one line
+  per run.
 - `tools/session_usage.py`: tokens and cost of a session, for the provenance block.
 - `tools/check_repo.py`: checks that folders, `site/problems.js` and the README files agree, and that the French
   version of every file and page is there and matches the English one.
