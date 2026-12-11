@@ -47,8 +47,10 @@ next review is done by a new agent with a fresh context.
 ### 0. Set up (orchestrator)
 
 Fetch `origin`, create the branch and its checkout, read `CLAUDE.md`, `docs/explanation-card.md`,
-`site/problems.js` and `docs/daily-log.md`, and run `python3 tools/check_repo.py`. If the check fails before
-anything was changed, write it in the log and stop: the run does not build on a broken repo.
+`site/problems.js` and the logs, and run `python3 tools/check_repo.py`. The logs are `docs/daily-log.md` on
+`origin/main`, for the runs that published, and the same file on every local branch `daily/*`, for the runs that
+did not (`git show <branch>:docs/daily-log.md`). If the check fails before anything was changed, write it in the
+log and stop: the run does not build on a broken repo.
 
 ### 1. Find (scout)
 
@@ -61,7 +63,7 @@ small concrete example the card would follow.
   a figure can show. A known result is welcome: the repo explains proofs.
 - **What to keep.** A precise statement; a proof the prover can write in full with the tools of level 1 to 4; a
   finite computation that can check it; an example that shows the whole phenomenon.
-- **What to drop.** Anything already in `site/problems.js` or in `docs/daily-log.md`; famous open problems; a
+- **What to drop.** Anything already in `site/problems.js` or in a log read at phase 0; famous open problems; a
   statement whose only "proof" would be a computation; a result that rests on literature nobody here can check.
 - **Variety.** Prefer the fields with the fewest problems in `site/problems.js`, and levels 1 to 3.
 - **Prior art.** The check of "Before any proof work" in `CLAUDE.md`, for every candidate.
@@ -144,14 +146,16 @@ A problem reaches `main` only if all of these hold:
    not given by a daily run.
 6. The problem's README says, at the top, when the result was already known, and credits its sources.
 
-When a gate fails, nothing of the problem is pushed. The branch stays where it is, and only the line of
-`docs/daily-log.md` is committed and pushed to `main`, so that the next run does not try the same candidate.
+When a gate fails, or when there is no candidate, nothing is pushed, not even the log. The line of the run is
+added to `docs/daily-log.md` on the branch, the work is committed there, and the branch stays local: the next run
+reads it at phase 0 and does not try the same candidate.
 
 ## 5. The log
 
 `docs/daily-log.md` has one line per run, newest first: the date, the candidate with its source link, the outcome
 (`published` with the slug, `failed at phase <n>` with the reason in a few words, or `no candidate`), and the
-models, tokens and cost of the run.
+models, tokens and cost of the run. On `main` it lists the runs that published. A run that did not publish keeps
+its line on its own local branch `daily/<YYYY-MM-DD>`.
 
 The run ends with a message that gives the outcome, the commit if there is one, each reviewer's verdict, and what
 was not checked.
