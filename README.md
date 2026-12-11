@@ -35,7 +35,7 @@ says so at the top and credits its sources. Nothing here is a claim of priority.
 ## Reading the cards
 
 The cards are online at **<https://tomsihap.github.io/math-proofs/>**. The home page lists every problem with its
-level.
+level and its fields of mathematics, and filters them by field, by level or by a search.
 
 They are plain web pages with no dependency, served as they are in this repo. To read them offline, clone the repo
 and run:
@@ -69,7 +69,7 @@ problem was to solve.
 ## Layout
 
 ```
-index.html           home page of the site: every problem with its level
+index.html           home page of the site: every problem with its level and fields
 site/                styles and scripts shared by the cards, and the list of problems
 problems/<slug>/
   README.md          statement, source, status, level, result summary, provenance

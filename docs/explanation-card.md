@@ -115,7 +115,7 @@ leave out (for instance the search for a problem).
 3. Give the two languages of the card, and `proof.fr.md` with `proof.md`, to another independent reader. Ask for
    mistranslations, for a sentence present in one language only, and for French that claims more than the English.
    Fix what it finds.
-4. Add or update the entry in `site/problems.js` (title and hook in both languages), the rows in the root
+4. Add or update the entry in `site/problems.js` (title and hook in both languages, fields in `domains`), the rows in the root
    `README.md` and `README.fr.md`, and the level, card link and provenance in the problem's `README.md` and
    `README.fr.md`.
 5. Run `python3 tools/check_repo.py`.

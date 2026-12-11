@@ -25,10 +25,11 @@ One folder per problem, `problems/<slug>/`:
 
 Shared by all problems:
 
-- `index.html` (root): home page of the site, in both languages. It draws the list in `site/problems.js`.
-- `site/card.css`, `site/card.js`: styles and helpers every card uses, including the language switch.
-  `site/problems.js`: one entry per problem, with its title and hook in both languages. `site/favicon.svg`: the tab
-  icon, linked by every page.
+- `index.html` (root): home page of the site, in both languages. It draws the list in `site/problems.js`, with a
+  search and filters by field and by level; the filters are kept in the address (`?field=…&upto=…&q=…&sort=…`).
+- `site/card.css`, `site/card.js`: styles and helpers every card uses, including the language switch and the field
+  tags. `site/problems.js`: one entry per problem, with its title and hook in both languages and its fields.
+  `site/favicon.svg`: the tab icon, linked by every page.
 - `docs/explanation-card.md`: how to write a card. Read it before writing or changing one.
 - `tools/session_usage.py`: tokens and cost of a session, for the provenance block.
 - `tools/check_repo.py`: checks that folders, `site/problems.js` and the README files agree, and that the French
@@ -62,6 +63,21 @@ The level rates the explanation card: what a reader must know to follow it. It d
 
 Aim for the lowest level at which the real idea of the proof survives. A card may leave a technical step to
 `proof.md`, and then says so.
+
+## Fields of mathematics (use the key)
+
+Each entry of `site/problems.js` lists in `domains` the fields of its problem, main one first. A field is a key of
+this vocabulary; its English and French names are in `DOMAINS` of `site/card.js`, its colour is `--d-<key>` in
+`site/card.css`, and `tools/check_repo.py` checks all three agree:
+
+`number-theory` (Number theory, Arithmétique), `algebra` (Algebra, Algèbre), `combinatorics` (Combinatorics,
+Combinatoire), `graph-theory` (Graph theory, Théorie des graphes), `analysis` (Analysis, Analyse), `geometry`
+(Geometry, Géométrie), `topology` (Topology, Topologie), `probability` (Probability, Probabilités), `logic` (Logic,
+Logique), `computer-science` (Computer science, Informatique théorique).
+
+Tag a field when a reader of the card meets its ideas, not for a tool used once in `proof.md`. One to three fields.
+A new field is added in the four places at once (here, `card.js`, `card.css`, `check_repo.py`), with a colour that
+stays apart from the others in light and dark.
 
 ## Languages
 
@@ -133,7 +149,7 @@ cache read, output), cost, model time, what the person contributed, and what the
 
 ## Living documentation
 
-- Adding a problem, or changing its status, level, card or provenance, updates in the same change: the problem's
+- Adding a problem, or changing its status, level, fields, card or provenance, updates in the same change: the problem's
   `README.md` and `README.fr.md`, its entry in `site/problems.js`, and the index tables of the root `README.md` and
   `README.fr.md`. Then run `python3 tools/check_repo.py`.
 - A change to an English text changes its French twin in the same commit: the other block of the page, or the

@@ -3,7 +3,8 @@
 // Keep the part between the brackets valid JSON: the check parses it.
 //
 // "title" and "hook" are written in English and in French. "status" stays in the English vocabulary of CLAUDE.md
-// (the site adds the French word). "tokens" is in millions and "cost" in US dollars, as numbers: the site writes
+// (the site adds the French word). "domains" lists the fields of mathematics of the problem, main one first, by
+// their keys in the field vocabulary of CLAUDE.md (names in site/card.js, colours in site/card.css). "tokens" is in millions and "cost" in US dollars, as numbers: the site writes
 // them the way each language does. Use null for a figure that was not measured.
 
 window.REPO = "https://github.com/tomsihap/math-proofs";
@@ -21,6 +22,7 @@ window.PROBLEMS = [
     },
     "source": "OEIS A088884",
     "sourceUrl": "https://oeis.org/A088884",
+    "domains": ["number-theory"],
     "status": "formally verified",
     "known": true,
     "level": 2,
@@ -41,6 +43,7 @@ window.PROBLEMS = [
     },
     "source": "OEIS A307804",
     "sourceUrl": "https://oeis.org/A307804",
+    "domains": ["combinatorics", "graph-theory"],
     "status": "proved",
     "known": true,
     "level": 4,

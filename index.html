@@ -31,33 +31,75 @@
     <p class="lede" lang="fr">Un modèle de langage sait aujourd'hui écrire une preuve qu'un vérificateur de preuves
     accepte. La personne qui l'a demandée peut ne pas en comprendre une ligne. Ici, chaque problème est accompagné
     de la preuve, d'une carte qui l'explique avec des figures à manipuler, et de ce que le modèle a coûté.</p>
+    <div class="hero-stats" id="stats"></div>
+    <div class="hero-actions">
+      <a class="cta primary" href="#browse"><span lang="en">Explore the proofs ↓</span><span lang="fr">Explorer les preuves ↓</span></a>
+      <a class="cta secondary" href="#levels-title"><span lang="en">How levels work</span><span lang="fr">Comment lire les niveaux</span></a>
+    </div>
   </div>
 
-  <div class="grid" id="grid"></div>
+  <section class="browse" id="browse">
+    <div class="browse-head">
+      <h2 lang="en">Explore the proofs</h2>
+      <h2 lang="fr">Explorer les preuves</h2>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="search" type="search" autocomplete="off"
+        placeholder="Search by word or OEIS number" data-fr-placeholder="Chercher un mot, un numéro OEIS"
+        aria-label="Search the problems" data-fr-aria-label="Chercher parmi les problèmes">
+      <select class="sort" id="sort" aria-label="Sort order" data-fr-aria-label="Ordre de tri"></select>
+    </div>
+    <div class="browse-filters">
+      <span class="filter-label" lang="en">Field</span>
+      <span class="filter-label" lang="fr">Domaine</span>
+      <div class="chips" id="domain-filter" role="group" aria-label="Field" data-fr-aria-label="Domaine"></div>
+      <span class="filter-label" lang="en">I can follow up to</span>
+      <span class="filter-label" lang="fr">Je suis à l'aise jusqu'au</span>
+      <div class="chips" id="level-filter" role="group" aria-label="Reading level" data-fr-aria-label="Niveau de lecture"></div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <p lang="en">No problem matches these filters yet.</p>
+      <p lang="fr">Aucun problème ne correspond encore à ces filtres.</p>
+      <button class="pill" type="button" id="reset"><span lang="en">Show every problem</span><span lang="fr">Voir tous les problèmes</span></button>
+    </div>
+  </section>
 
   <div class="manifest">
     <h2 lang="en">What every problem comes with</h2>
     <h2 lang="fr">Ce qui accompagne chaque problème</h2>
-    <ul lang="en">
-      <li><strong>An explanation card.</strong> The problem and the idea of the proof, with interactive pictures.
-      Each card states its reading level, so you can pick one you can follow.</li>
-      <li><strong>The proof.</strong> A complete written proof, a script that checks it by computation, and a
-      Lean proof when there is one. Each problem states plainly how far it has been checked.</li>
-      <li><strong>What the machine did.</strong> The model, the number of tokens, the cost at list price, and
-      what the person contributed.</li>
-    </ul>
-    <ul lang="fr">
-      <li><strong>Une carte d'explication.</strong> Le problème et l'idée de la preuve, avec des figures
-      interactives. Chaque carte indique son niveau de lecture : vous pouvez en choisir une que vous saurez
-      suivre.</li>
-      <li><strong>La preuve.</strong> Une preuve rédigée complète, un script qui la vérifie par le calcul, et une
-      preuve Lean quand il y en a une. Chaque problème dit clairement jusqu'où elle a été vérifiée.</li>
-      <li><strong>Ce qu'a fait la machine.</strong> Le modèle, le nombre de tokens, le coût au tarif public, et ce
-      que la personne a apporté.</li>
-    </ul>
+    <div class="features" lang="en">
+      <div class="feature" style="--c: var(--d-number-theory)"><span class="ico" aria-hidden="true">✦</span>
+        <h3>An explanation card</h3>
+        <p>The problem and the idea of the proof, with interactive pictures. Each card states its reading level, so
+        you can pick one you can follow.</p></div>
+      <div class="feature" style="--c: var(--d-analysis)"><span class="ico" aria-hidden="true">∎</span>
+        <h3>The proof</h3>
+        <p>A complete written proof, a script that checks it by computation, and a Lean proof when there is one.
+        Each problem states plainly how far it has been checked.</p></div>
+      <div class="feature" style="--c: var(--d-combinatorics)"><span class="ico" aria-hidden="true">Σ</span>
+        <h3>What the machine did</h3>
+        <p>The model, the number of tokens, the cost at list price, and what the person contributed.</p></div>
+    </div>
+    <div class="features" lang="fr">
+      <div class="feature" style="--c: var(--d-number-theory)"><span class="ico" aria-hidden="true">✦</span>
+        <h3>Une carte d'explication</h3>
+        <p>Le problème et l'idée de la preuve, avec des figures interactives. Chaque carte indique son niveau de
+        lecture : vous pouvez en choisir une que vous saurez suivre.</p></div>
+      <div class="feature" style="--c: var(--d-analysis)"><span class="ico" aria-hidden="true">∎</span>
+        <h3>La preuve</h3>
+        <p>Une preuve rédigée complète, un script qui la vérifie par le calcul, et une preuve Lean quand il y en a
+        une. Chaque problème dit clairement jusqu'où elle a été vérifiée.</p></div>
+      <div class="feature" style="--c: var(--d-combinatorics)"><span class="ico" aria-hidden="true">Σ</span>
+        <h3>Ce qu'a fait la machine</h3>
+        <p>Le modèle, le nombre de tokens, le coût au tarif public, et ce que la personne a apporté.</p></div>
+    </div>
 
-    <h2 style="margin-top:44px" lang="en">Reading levels</h2>
-    <h2 style="margin-top:44px" lang="fr">Niveaux de lecture</h2>
+    <div id="levels-title"></div>
+    <h2 style="margin-top:56px" lang="en">Reading levels</h2>
+    <h2 style="margin-top:56px" lang="fr">Niveaux de lecture</h2>
     <p lang="en">The level rates the card: what you need to know to follow the explanation. It says nothing about
     how hard the problem was to solve.</p>
     <p lang="fr">Le niveau note la carte : ce qu'il faut savoir pour suivre l'explication. Il ne dit rien de la
@@ -82,6 +124,7 @@
 <script>
 (function () {
   var C = window.Card, el = C.el, t = C.t;
+  var ALL = window.PROBLEMS;
   document.getElementById("repo-link").href = window.REPO;
 
   var NOTES = {
@@ -96,41 +139,179 @@
     5: { en: "Specialist background in the field of the problem.",
          fr: "Des connaissances de spécialiste dans le domaine du problème." }
   };
+  var SORTS = {
+    recent: { en: "Recently added", fr: "Ajouts récents" },
+    easy: { en: "Easiest to read first", fr: "Les plus accessibles d'abord" },
+    title: { en: "Title, A to Z", fr: "Titre, de A à Z" }
+  };
 
-  // Everything below is text built in JavaScript: it is drawn again when the language changes.
-  function render() {
-    var grid = C.clear(document.getElementById("grid"));
-    window.PROBLEMS.forEach(function (p) {
-      var folder = window.REPO + "/tree/main/problems/" + p.slug;
-      var readme = window.REPO + "/blob/main/problems/" + p.slug + "/README.fr.md";
-      var href = p.card ? "problems/" + p.slug + "/" : t({ en: folder, fr: readme });
-      var measured = typeof p.tokens === "number" && typeof p.cost === "number";
-      grid.appendChild(
-        el("a.pcard", { href: href },
-          el("span.small", p.source),
-          el("h3", t(p.title)),
-          el("p", t(p.hook)),
-          el("div.meta",
-            C.levelBadge(p.level),
-            p.card ? null : el("span.badge", t({ en: "card not written yet", fr: "carte pas encore écrite" })),
-            C.statusBadge(p.status),
-            p.known ? el("span.badge", t({ en: "known result", fr: "résultat connu" })) : null,
-            el("span.badge", p.models),
-            el("span.badge", measured ? C.tokens(p.tokens) + " · " + C.usd(p.cost)
-              : t({ en: "tokens and cost not measured", fr: "tokens et coût non mesurés" }))
-          ),
-          el("span.go", p.card ? t({ en: "Open the explanation →", fr: "Ouvrir l'explication →" })
-            : t({ en: "Open the proof on GitHub →", fr: "Ouvrir la preuve sur GitHub →" }))
-        )
-      );
+  // ---- filter state, kept in the address so that a filtered list can be shared ----
+  // ?field=algebra,analysis  ?upto=2  ?q=prime  ?sort=easy  (the language parameter is left to site/card.js)
+  var state = { fields: [], upto: 0, q: "", sort: "recent" };
+  (function readAddress() {
+    var params = new URLSearchParams(window.location.search);
+    state.fields = (params.get("field") || "").split(",").filter(function (k) { return C.DOMAINS[k]; });
+    var upto = parseInt(params.get("upto"), 10);
+    state.upto = upto >= 1 && upto <= 5 ? upto : 0;
+    state.q = params.get("q") || "";
+    state.sort = SORTS[params.get("sort")] ? params.get("sort") : "recent";
+  })();
+  function writeAddress() {
+    try {
+      var url = new URL(window.location.href);
+      var set = function (key, value) { if (value) url.searchParams.set(key, value); else url.searchParams.delete(key); };
+      set("field", state.fields.join(","));
+      set("upto", state.upto ? String(state.upto) : "");
+      set("q", state.q.trim());
+      set("sort", state.sort === "recent" ? "" : state.sort);
+      window.history.replaceState(null, "", url);
+    } catch (e) { /* address left as it is */ }
+  }
+
+  // Search ignores case and accents, and looks at both languages: "premier" and "prime" both find A088884.
+  function fold(text) {
+    return String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+  var HAYSTACK = {};
+  ALL.forEach(function (p) {
+    var parts = [p.slug, p.source, p.title.en, p.title.fr, p.hook.en, p.hook.fr, p.models];
+    (p.domains || []).forEach(function (k) { if (C.DOMAINS[k]) parts.push(C.DOMAINS[k].en, C.DOMAINS[k].fr); });
+    HAYSTACK[p.slug] = fold(parts.join(" "));
+  });
+
+  function matches(p, ignore) {
+    if (ignore !== "fields" && state.fields.length &&
+        !(p.domains || []).some(function (k) { return state.fields.indexOf(k) >= 0; })) return false;
+    if (ignore !== "upto" && state.upto && p.level > state.upto) return false;
+    var words = fold(state.q).split(/\s+/).filter(Boolean);
+    return words.every(function (w) { return HAYSTACK[p.slug].indexOf(w) >= 0; });
+  }
+
+  function sorted(list) {
+    var copy = list.slice();
+    if (state.sort === "recent") copy.reverse();
+    else if (state.sort === "easy") copy.sort(function (a, b) { return a.level - b.level; });
+    else copy.sort(function (a, b) { return t(a.title).localeCompare(t(b.title), C.lang); });
+    return copy;
+  }
+
+  function pill(cls, pressed, onClick, children) {
+    var b = el("button" + cls, { type: "button", "aria-pressed": pressed ? "true" : "false" });
+    children.forEach(function (c) { if (c !== null) b.appendChild(c instanceof Node ? c : document.createTextNode(c)); });
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function problemCard(p) {
+    var folder = window.REPO + "/tree/main/problems/" + p.slug;
+    var readme = window.REPO + "/blob/main/problems/" + p.slug + "/README.fr.md";
+    var href = p.card ? "problems/" + p.slug + "/" : t({ en: folder, fr: readme });
+    var measured = typeof p.tokens === "number" && typeof p.cost === "number";
+    var domains = p.domains || [];
+    var colour = function (k) { return "var(--d-" + k + ", var(--text-2))"; };
+    return el("a.pcard", { href: href,
+        style: "--c: " + colour(domains[0]) + "; --c2: " + colour(domains[1] || domains[0]) },
+      domains.reduce(function (box, k) { box.appendChild(C.domainTag(k)); return box; }, el("div.field-tags")),
+      el("h3", t(p.title)),
+      el("p", t(p.hook)),
+      el("div.meta",
+        C.levelBadge(p.level),
+        C.statusBadge(p.status),
+        p.known ? el("span.badge", t({ en: "known result", fr: "résultat connu" })) : null,
+        p.card ? null : el("span.badge", t({ en: "card not written yet", fr: "carte pas encore écrite" }))
+      ),
+      el("div.prov", p.models + " · " + (measured ? C.tokens(p.tokens) + " · " + C.usd(p.cost)
+        : t({ en: "tokens and cost not measured", fr: "tokens et coût non mesurés" }))),
+      el("div.foot",
+        el("span.source", p.source),
+        el("span.go", p.card ? t({ en: "Read the explanation →", fr: "Lire l'explication →" })
+          : t({ en: "Open the proof on GitHub →", fr: "Ouvrir la preuve sur GitHub →" })))
+    );
+  }
+
+  function count(n) {
+    return n === 1 ? t({ en: "1 problem", fr: "1 problème" })
+      : t({ en: n + " problems", fr: n + " problèmes" });
+  }
+
+  function drawStats() {
+    var fields = {};
+    ALL.forEach(function (p) { (p.domains || []).forEach(function (k) { fields[k] = true; }); });
+    var checked = ALL.filter(function (p) { return p.status === "formally verified" || p.status === "proved"; }).length;
+    var stat = function (value, label) { return el("div", el("b", String(value)), el("span", t(label))); };
+    var box = C.clear(document.getElementById("stats"));
+    box.appendChild(stat(ALL.length, ALL.length === 1 ? { en: "problem explained", fr: "problème expliqué" }
+      : { en: "problems explained", fr: "problèmes expliqués" }));
+    box.appendChild(stat(Object.keys(fields).length, Object.keys(fields).length === 1
+      ? { en: "field of mathematics", fr: "domaine des mathématiques" }
+      : { en: "fields of mathematics", fr: "domaines des mathématiques" }));
+    box.appendChild(stat(checked, { en: "with a complete proof", fr: "avec une preuve complète" }));
+  }
+
+  function drawFilters() {
+    // Field pills: only fields that have a problem, in the order of the vocabulary. The count ignores the field
+    // filter itself, so it says how many problems a click would add.
+    var box = C.clear(document.getElementById("domain-filter"));
+    box.appendChild(pill(".pill", state.fields.length === 0, function () { state.fields = []; update(); },
+      [t({ en: "All", fr: "Tous" })]));
+    C.DOMAIN_KEYS.forEach(function (k) {
+      var n = ALL.filter(function (p) { return (p.domains || []).indexOf(k) >= 0 && matches(p, "fields"); }).length;
+      var total = ALL.filter(function (p) { return (p.domains || []).indexOf(k) >= 0; }).length;
+      if (!total) return;
+      var on = state.fields.indexOf(k) >= 0;
+      var b = pill(".pill.dom", on, function () {
+        state.fields = on ? state.fields.filter(function (x) { return x !== k; }) : state.fields.concat([k]);
+        update();
+      }, [C.domainName(k), el("span.n", String(n))]);
+      b.style.setProperty("--c", "var(--d-" + k + ")");
+      b.title = t(C.DOMAINS[k].hint);
+      box.appendChild(b);
     });
 
+    var levels = C.clear(document.getElementById("level-filter"));
+    levels.appendChild(pill(".pill", state.upto === 0, function () { state.upto = 0; update(); },
+      [t({ en: "Any level", fr: "Tous niveaux" })]));
+    [1, 2, 3, 4, 5].forEach(function (n) {
+      levels.appendChild(pill(".pill", state.upto === n, function () { state.upto = state.upto === n ? 0 : n; update(); },
+        [C.levelDots(n), n + " · " + C.LEVELS[n]]));
+    });
+
+    var sort = C.clear(document.getElementById("sort"));
+    Object.keys(SORTS).forEach(function (key) {
+      var option = el("option", { value: key }, t(SORTS[key]));
+      if (key === state.sort) option.selected = true;
+      sort.appendChild(option);
+    });
+  }
+
+  function drawGrid() {
+    var shown = sorted(ALL.filter(function (p) { return matches(p); }));
+    var grid = C.clear(document.getElementById("grid"));
+    shown.forEach(function (p) { grid.appendChild(problemCard(p)); });
+    document.getElementById("empty").hidden = shown.length > 0;
+    document.getElementById("count").textContent = shown.length === ALL.length ? count(ALL.length)
+      : t({ en: shown.length + " of " + count(ALL.length), fr: shown.length + " sur " + count(ALL.length) });
+  }
+
+  function drawLevels() {
     var levels = C.clear(document.getElementById("levels"));
     [1, 2, 3, 4, 5].forEach(function (n) {
       levels.appendChild(el("span.badge", C.levelDots(n), el("strong", n + " · " + C.LEVELS[n])));
       levels.appendChild(el("span", t(NOTES[n])));
     });
   }
+
+  function update() { writeAddress(); drawFilters(); drawGrid(); }
+  // Everything built in JavaScript is drawn again when the language changes.
+  function render() { drawStats(); drawFilters(); drawGrid(); drawLevels(); }
+
+  var search = document.getElementById("search");
+  search.value = state.q;
+  search.addEventListener("input", function () { state.q = search.value; update(); });
+  document.getElementById("sort").addEventListener("change", function (e) { state.sort = e.target.value; update(); });
+  document.getElementById("reset").addEventListener("click", function () {
+    state.fields = []; state.upto = 0; state.q = ""; search.value = ""; update(); search.focus();
+  });
 
   render();
   C.onLang(render);

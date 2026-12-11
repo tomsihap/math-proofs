@@ -191,8 +191,42 @@
   }
   function statusBadge(status) {
     var french = STATUS_FR[status];
-    if (lang !== "fr" || !french) return el("span.badge", el("strong", status));
-    return el("span.badge", el("strong", french), french === status ? null : " (" + status + ")");
+    var cls = "span.badge.st-" + String(status).replace(/ /g, "-");
+    if (lang !== "fr" || !french) return el(cls, el("strong", status));
+    return el(cls, el("strong", french), french === status ? null : " (" + status + ")");
+  }
+
+  // ---- fields of mathematics ----
+  // The vocabulary of CLAUDE.md, in display order. tools/check_repo.py checks that every key used in
+  // site/problems.js is here. Each field has one colour (--d-<key> in site/card.css), always shown with its name.
+  var DOMAINS = {
+    "number-theory": { en: "Number theory", fr: "Arithmétique",
+      hint: { en: "Whole numbers, primes, divisibility", fr: "Nombres entiers, nombres premiers, divisibilité" } },
+    "algebra": { en: "Algebra", fr: "Algèbre",
+      hint: { en: "Equations, structures, symmetries", fr: "Équations, structures, symétries" } },
+    "combinatorics": { en: "Combinatorics", fr: "Combinatoire",
+      hint: { en: "Counting and arranging", fr: "Compter et dénombrer" } },
+    "graph-theory": { en: "Graph theory", fr: "Théorie des graphes",
+      hint: { en: "Points joined by lines or arrows", fr: "Des points reliés par des traits ou des flèches" } },
+    "analysis": { en: "Analysis", fr: "Analyse",
+      hint: { en: "Limits, series, functions", fr: "Limites, séries, fonctions" } },
+    "geometry": { en: "Geometry", fr: "Géométrie",
+      hint: { en: "Shapes, distances, angles", fr: "Figures, distances, angles" } },
+    "topology": { en: "Topology", fr: "Topologie",
+      hint: { en: "Shapes up to stretching", fr: "Les formes, à déformation près" } },
+    "probability": { en: "Probability", fr: "Probabilités",
+      hint: { en: "Chance and randomness", fr: "Le hasard et ses lois" } },
+    "logic": { en: "Logic", fr: "Logique",
+      hint: { en: "Proofs, sets, foundations", fr: "Preuves, ensembles, fondements" } },
+    "computer-science": { en: "Computer science", fr: "Informatique théorique",
+      hint: { en: "Algorithms and computation", fr: "Algorithmes et calcul" } }
+  };
+  var DOMAIN_KEYS = Object.keys(DOMAINS);
+  function domainName(key) { return DOMAINS[key] ? t(DOMAINS[key]) : key; }
+  function domainTag(key) {
+    var d = DOMAINS[key];
+    return el("span.field-tag", { style: "--c: var(--d-" + key + ", var(--text-2))", title: d ? t(d.hint) : key },
+      domainName(key));
   }
 
   // ---- numbers, written the way the language writes them ----
@@ -226,6 +260,7 @@
     t: t, setLang: setLang, onLang: function (redraw) { listeners.push(redraw); },
     el: el, clear: clear,
     levelDots: levelDots, levelText: levelText, levelBadge: levelBadge, statusBadge: statusBadge,
+    DOMAINS: DOMAINS, DOMAIN_KEYS: DOMAIN_KEYS, domainName: domainName, domainTag: domainTag,
     decimal: decimal, usd: usd, tokens: tokens,
     smallestFactor: smallestFactor, isPrime: isPrime, digits: digits, digitSum: digitSum, group: group
   };

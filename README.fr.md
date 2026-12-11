@@ -36,7 +36,8 @@ Chacun le dit en tête et cite ses sources. Rien ici n'est une revendication de 
 ## Lire les cartes
 
 Les cartes sont en ligne sur **<https://tomsihap.github.io/math-proofs/?lang=fr>**. La page d'accueil donne la liste
-des problèmes avec leur niveau.
+des problèmes avec leur niveau et leurs domaines des mathématiques, et permet de les filtrer par domaine, par niveau
+ou par une recherche.
 
 Ce sont de simples pages web, sans dépendance, servies telles qu'elles sont dans ce dépôt. Pour les lire hors
 ligne, clonez le dépôt et lancez :
@@ -71,7 +72,7 @@ eu à résoudre le problème.
 ## Organisation
 
 ```
-index.html           page d'accueil du site : tous les problèmes avec leur niveau
+index.html           page d'accueil du site : tous les problèmes avec leur niveau et leurs domaines
 site/                styles et scripts communs aux cartes, et la liste des problèmes
 problems/<slug>/
   README.md          énoncé, source, statut, niveau, résumé du résultat, provenance

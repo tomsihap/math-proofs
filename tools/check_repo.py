@@ -4,7 +4,8 @@
 What it checks, for every folder of problems/ and every entry of site/problems.js:
 
   1. Each folder has an entry, and each entry has a folder.
-  2. The entry's status is in the status vocabulary and its level is between 1 and 5.
+  2. The entry's status is in the status vocabulary, its level is between 1 and 5, and its domains are a non-empty
+     list of distinct keys of the field vocabulary, each with a name in site/card.js and a colour in site/card.css.
   3. The problem's README.md states the same status and the same level, and has a Provenance section.
   4. The entry says there is a card exactly when problems/<slug>/index.html exists.
   5. A card loads nothing from the network: every script and stylesheet it links is a relative path. It links
@@ -40,6 +41,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STATUSES = ("in progress", "conjecture", "proof sketch", "proved", "formally verified", "refuted", "abandoned")
+DOMAINS = ("number-theory", "algebra", "combinatorics", "graph-theory", "analysis", "geometry", "topology",
+           "probability", "logic", "computer-science")
 
 
 def load_entries():
@@ -145,6 +148,13 @@ def main():
         english, french = len(re.findall(r"[{,]\s*en:", scripts)), len(re.findall(r"[{,]\s*fr:", scripts))
         check(english == french, "%s: %d en: strings but %d fr: strings in the scripts" % (label, english, french))
 
+    card_js = read(ROOT / "site" / "card.js")
+    card_css = read(ROOT / "site" / "card.css")
+    for key in DOMAINS:
+        check(re.search(r'^\s*"%s": \{ en: "[^"]+", fr: "[^"]+",' % re.escape(key), card_js, flags=re.M) is not None,
+              "site/card.js: the field %s has no English and French name in DOMAINS" % key)
+        check("--d-%s:" % key in card_css, "site/card.css: the field %s has no colour --d-%s" % (key, key))
+
     entries = {entry["slug"]: entry for entry in load_entries()}
     folders = sorted(p.name for p in (ROOT / "problems").iterdir() if p.is_dir())
     root_readme = read(ROOT / "README.md")
@@ -166,6 +176,11 @@ def main():
         status, level = entry.get("status"), entry.get("level")
         check(status in STATUSES, "%s: status %r is not in the vocabulary" % (slug, status))
         check(level in (1, 2, 3, 4, 5), "%s: level %r is not between 1 and 5" % (slug, level))
+        domains = entry.get("domains")
+        check(isinstance(domains, list) and domains and len(set(domains)) == len(domains)
+              and all(domain in DOMAINS for domain in domains),
+              "%s: \"domains\" %r must be a non-empty list of distinct keys among %s" % (
+                  slug, domains, ", ".join(DOMAINS)))
 
         for field in ("title", "hook"):
             value = entry.get(field)
