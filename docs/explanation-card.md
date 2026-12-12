@@ -73,6 +73,11 @@ the home page filtered on that field.
   `Card.levelBadge`, `Card.statusBadge`, and the language helpers of section 5.
 - Each figure answers one question and is driven by the reader's example. One control changes the example for the
   whole card.
+- A figure keeps its size while the reader moves a control: the controls stay where they are and the text under
+  the figure does not jump. Put the controls at the top of their column, and reserve the height of the tallest
+  result (the `steady` helper of `problems/fermat-0-the-margin/index.html` draws every position once and sets a
+  `min-height`). A value among a handful of ordered numbers (an exponent from 2 to 7) is a slider, not a row of
+  buttons.
 - Colour is a role, taken from the variables of `site/card.css`. At most three categories (`--r0`, `--r1`,
   `--r2`: they were checked for colour-blind separation on both backgrounds). Colour never carries a meaning
   alone: put a word next to it.

@@ -20,7 +20,7 @@
   .need p { margin: 0; font-size: 15.5px; }
   .kicker { font: 600 13px/1.4 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); margin: 22px 0 0; }
   .scroll-x { overflow-x: auto; }
-  .out { margin: 14px 0 0; font-size: 15.5px; }
+  .out { margin: 14px 0 0; font-size: 15.5px; display: flow-root; }   /* flow-root: the margin of the last line stays inside */
   .out p { margin: 0 0 8px; }
   .out .big { font: 600 clamp(17px, 3.4vw, 21px)/1.4 var(--mono); overflow-wrap: anywhere; }
   .ok { color: var(--good); font-weight: 600; }
@@ -28,7 +28,8 @@
   .controls input[type="range"] { flex: 1 1 140px; min-width: 120px; max-width: 320px; accent-color: var(--accent); }
   .controls .val { font: 600 15px/1 var(--mono); min-width: 2.2em; }
   .controls + .controls { margin-top: 10px; }
-  .two { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 20px; align-items: center; }
+  /* controls at the top of their column: they must not move when the text under them changes length */
+  .two { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 20px; align-items: start; }
   svg.plot { display: block; width: 100%; height: auto; }
   svg.plot .ax { stroke: var(--line); stroke-width: 1.5; }
   svg.plot .curve { fill: none; stroke: var(--text); stroke-width: 2.2; }
@@ -38,6 +39,8 @@
   svg.plot .pt.bad { fill: none; stroke: var(--bad); stroke-width: 2.2; }
   svg.plot text { font: 500 12.5px var(--sans); fill: var(--text-2); }
   svg.plot text.em { fill: var(--text); font-weight: 600; }
+  /* a label stays readable where the circle or the line passes behind it */
+  svg.plot text.em { paint-order: stroke; stroke: var(--surface-2); stroke-width: 5px; stroke-linejoin: round; }
   ol.recipe { margin: 0; padding-left: 22px; }
   ol.recipe li { margin: 0 0 8px; }
   ol.recipe .num { font-weight: 600; }
@@ -124,7 +127,11 @@
           data-fr-aria-label="Scène en 3D : la grille des points à coordonnées entières, et la surface des solutions de l'équation affichée en dessous. Faites glisser de côté ou utilisez les flèches du clavier pour la faire tourner."></canvas>
         <div class="theater-labels" id="labels" aria-hidden="true"></div>
         <div class="theater-hud">
-          <span class="group" id="expButtons" role="group" aria-label="Exponent" data-fr-aria-label="Exposant"></span>
+          <span class="group">
+            <label for="expSlider"><span lang="en">Exponent</span><span lang="fr">Exposant</span></label>
+            <input type="range" id="expSlider" min="2" max="7" step="1" value="2">
+            <span class="val" id="expVal" aria-hidden="true">2</span>
+          </span>
           <span class="readout" id="readout" aria-live="polite"></span>
           <button class="theater-btn" id="motion" type="button"></button>
         </div>
@@ -213,12 +220,12 @@
             <h3 lang="fr">Jusqu'au bout</h3>
             <p lang="en">Fermat's claim covers every exponent from 3 on and the whole grid, without end. No
             computer can visit all of it. It was proved in 1995 by Andrew Wiles.</p>
-            <p lang="en" class="dim">Try other exponents with the buttons below. The lights come back only for
+            <p lang="en" class="dim">Try other exponents with the slider below. The lights come back only for
             the exponent 2.</p>
             <p lang="fr">L'affirmation de Fermat porte sur tous les exposants à partir de 3 et sur la grille
             entière, sans fin. Aucun ordinateur ne peut la parcourir toute. Elle a été démontrée en 1995 par Andrew
             Wiles.</p>
-            <p lang="fr" class="dim">Essayez d'autres exposants avec les boutons du bas. Les lumières ne reviennent
+            <p lang="fr" class="dim">Essayez d'autres exposants avec le curseur du bas. Les lumières ne reviennent
             que pour l'exposant 2.</p>
           </div>
         </div>
@@ -1109,7 +1116,8 @@ const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 2
 
   function renderHud() {
     var n = Math.round(target.exp);
-    chipRowTheater(n);
+    $("expSlider").value = String(n);
+    $("expVal").textContent = String(n);
     var s = stage ? solutionsFor(n) : null;
     var eq = "x" + sup(n) + " + y" + sup(n) + " = z" + sup(n);
     var count = s ? s.hits.length : 0;
@@ -1123,16 +1131,6 @@ const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 2
     var h = stage ? solutionsFor(2).hits.length : search(2, L).filter(function (r) { return r.gap === 0; }).reduce(function (a, r) { return a + (r.x === r.y ? 1 : 2); }, 0);
     $("hits2").textContent = String(h); $("hits2fr").textContent = String(h);
   }
-  function chipRowTheater(current) {
-    var box = clear($("expButtons"));
-    box.appendChild(el("span", t({ en: "Exponent", fr: "Exposant" })));
-    [2, 3, 4, 5, 6, 7].forEach(function (v) {
-      var b = el("button.theater-btn", { type: "button", "aria-pressed": String(v === current) }, String(v));
-      b.addEventListener("click", function () { target.exp = v; setLabels(); renderHud(); kick(); });
-      box.appendChild(b);
-    });
-  }
-
   function applyScene(i) {
     if (i === scene) return;
     scene = i;
@@ -1219,6 +1217,7 @@ const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 2
       kick();
     });
     $("motion").addEventListener("click", function () { motion = !motion; renderHud(); kick(); });
+    $("expSlider").addEventListener("input", function () { target.exp = Number(this.value); setLabels(); renderHud(); kick(); });
     window.addEventListener("resize", kick);
 
     if ("IntersectionObserver" in window) {
@@ -1515,9 +1514,35 @@ const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 2
     renderBadges(); renderStats(); renderFinder(); renderSlice(); renderChord(); renderBack(); renderCubic(); renderEra();
     if (stage) { setLabels(); renderHud(); kick(); } else renderHud();
   }
+  // A figure must not change height while the reader moves a slider: the text under it would jump. For each figure
+  // with sliders, draw every position once, and reserve the height of the tallest result.
+  function steady(out, states, draw) {
+    out.style.minHeight = "";
+    var tallest = 0;
+    states.forEach(function (state) { draw(state); tallest = Math.max(tallest, out.offsetHeight); });
+    out.style.minHeight = tallest + "px";
+  }
+  function settle() {
+    var keep = [sExp, sZ, cM, cN, qK], states = [], i, j;
+    for (i = Number($("cM").min); i <= Number($("cM").max); i++) for (j = 1; j < i; j++) states.push([i, j]);
+    steady($("cOut"), states, function (st) { cM = st[0]; cN = st[1]; renderChord(); });
+    states = [];
+    for (i = Number($("qT").min); i <= Number($("qT").max); i++) states.push(i);
+    steady($("qOut"), states, function (st) { qK = st; renderCubic(); });
+    states = [];
+    [2, 3, 4].forEach(function (e) {
+      for (i = Number($("sZ").min); i <= Number($("sZ").max); i += Number($("sZ").step) || 1) states.push([e, i]);
+    });
+    steady($("sOut"), states, function (st) { sExp = st[0]; sZ = st[1]; renderSlice(); });
+    sExp = keep[0]; sZ = keep[1]; cM = keep[2]; cN = keep[3]; qK = keep[4];
+    renderSlice(); renderChord(); renderCubic();
+  }
   renderAll();
   initTheater();
-  C.onLang(renderAll);
+  settle();
+  C.onLang(function () { renderAll(); settle(); });
+  var settleTimer = 0;
+  window.addEventListener("resize", function () { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 200); });
 })();
 </script>
 </body>
