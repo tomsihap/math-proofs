@@ -1,0 +1,101 @@
+/* The "theater" of a card: a 3D scene as wide as the window that stays in place while short texts scroll over it
+   (site/stage.js draws the scene). The theater is dark in both themes, like a cinema: its colours are fixed and do
+   not follow the variables of site/card.css. Also here: the full-width page frame such a card needs, and the
+   history timeline. */
+
+/* ---------- page frame: <main class="full"> holds full-width blocks and .col blocks of normal width ---------- */
+main.full { max-width: none; padding: 0 0 96px; }
+.col { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+main.full section.step > .col > :last-child { margin-bottom: 0; }
+
+/* ---------- theater ---------- */
+.theater {
+  position: relative; margin: 28px 0 0; background: #05070d; color: #eef0f6;
+  --th-text: #eef0f6; --th-text-2: #aab1c5; --th-line: rgba(255, 255, 255, 0.18);
+  --th-gold: #ffd166; --th-miss: #ff7a59; --th-glass: #7aa2ff;
+}
+.theater-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.theater-sticky canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; outline-offset: -4px; }
+.theater-sticky canvas:active { cursor: grabbing; }
+.theater-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.theater-label {
+  position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity;
+  font: 600 13px/1 var(--mono); color: var(--th-text); text-shadow: 0 1px 4px #000, 0 0 2px #000;
+  transition: opacity 0.4s ease;
+}
+.theater-label.gold { color: var(--th-gold); }
+.theater-label.miss { color: var(--th-miss); }
+.theater-label.axis { color: var(--th-text-2); font-weight: 500; }
+.theater-hud {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px;
+  padding: 28px 16px 14px; font-size: 13.5px; color: var(--th-text-2);
+  background: linear-gradient(rgba(5, 7, 13, 0), rgba(5, 7, 13, 0.9) 55%);
+}
+.theater-hud .group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.theater-hud .readout { font: 500 13.5px/1.3 var(--mono); color: var(--th-text); min-width: 0; }
+.theater-btn {
+  border: 1px solid var(--th-line); background: rgba(255, 255, 255, 0.06); color: var(--th-text);
+  border-radius: 999px; padding: 5px 12px; font: 500 13.5px/1.2 var(--sans); cursor: pointer;
+}
+.theater-btn:hover { border-color: var(--th-text-2); }
+.theater-btn[aria-pressed="true"] { background: var(--th-text); color: #05070d; border-color: var(--th-text); }
+.theater :focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; }
+
+.theater-steps { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+.theater-step { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 24px clamp(16px, 5vw, 72px) 110px; }
+.theater-step.right { justify-content: flex-end; }
+.theater-card {
+  pointer-events: auto; max-width: 400px; padding: 18px 20px; border-radius: 16px;
+  background: rgba(9, 12, 22, 0.8); border: 1px solid var(--th-line);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  font-size: 16px; line-height: 1.55;
+}
+.theater-card h3 { font: 600 21px/1.25 var(--serif); margin: 0 0 8px; color: var(--th-text); }
+.theater-card p { margin: 0 0 10px; color: var(--th-text); }
+.theater-card p:last-child { margin-bottom: 0; }
+.theater-card .dim { color: var(--th-text-2); font-size: 14px; }
+.theater-card .gold { color: var(--th-gold); font-weight: 600; }
+.theater-card .miss { color: var(--th-miss); font-weight: 600; }
+.theater-card a { color: #9cc2ff; }
+@media (max-width: 720px) {
+  .theater-step, .theater-step.right { align-items: flex-end; justify-content: stretch; padding: 16px 12px 120px; }
+  .theater-card { max-width: none; width: 100%; font-size: 15px; padding: 14px 16px; }
+  .theater-card h3 { font-size: 19px; }
+}
+/* No WebGL: the texts become an ordinary column, and the card's other figures tell the story. */
+.theater.no-gl .theater-sticky { display: none; }
+.theater.no-gl .theater-steps { margin-top: 0; padding: 24px 0; }
+.theater.no-gl .theater-step { min-height: 0; padding: 8px 24px; justify-content: center; }
+.theater .no-gl-note { display: none; max-width: 712px; margin: 0 auto; padding: 24px 24px 0; color: var(--th-text-2); font-size: 14.5px; }
+.theater.no-gl .no-gl-note { display: block; }
+/* The side menu of the card would sit on top of the scene. */
+body.in-theater .toc, body.in-theater .toc.shown { opacity: 0; visibility: hidden; }
+
+/* ---------- history timeline ---------- */
+.era { margin: 22px 0 6px; }
+.era svg { display: block; width: 100%; height: auto; }
+.era .axis { stroke: var(--line); stroke-width: 2; }
+.era .mark { fill: var(--text); }
+.era .gap { stroke: var(--r1); stroke-width: 5; stroke-linecap: round; }
+.era text { font: 500 11.5px var(--sans); fill: var(--text-2); }
+.timeline { list-style: none; margin: 18px 0 0; padding: 0; border-left: 2px solid var(--line); }
+.timeline li { position: relative; margin: 0; padding: 0 0 22px 22px; }
+.timeline li::before {
+  content: ""; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--text-2);
+}
+.timeline li.key::before { background: var(--text); border-color: var(--text); }
+.timeline .when { display: block; font: 600 13px/1.4 var(--mono); color: var(--text-2); letter-spacing: 0.02em; }
+.timeline .what { display: block; font: 600 18px/1.3 var(--serif); margin: 2px 0 4px; }
+.timeline p { margin: 0; font-size: 15.5px; }
+.timeline .src { font-size: 13px; color: var(--text-2); }
+.timeline figure { margin: 10px 0 0; max-width: 220px; }
+.timeline figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.timeline figcaption { font-size: 12px; color: var(--text-2); margin-top: 4px; }
+blockquote.margin-note {
+  margin: 22px 0; padding: 18px 22px; border-left: 4px solid var(--text); background: var(--surface-2);
+  border-radius: 0 12px 12px 0; font: 19px/1.5 var(--serif);
+}
+blockquote.margin-note .latin { display: block; font-style: italic; color: var(--text-2); font-size: 16px; margin-top: 10px; }
+blockquote.margin-note footer { font: 14px/1.5 var(--sans); color: var(--text-2); margin-top: 10px; }

@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="La marge : des carrés qui s'additionnent, des cubes jamais · math-proofs">The margin: squares that add up, cubes that never do · math-proofs</title>
+<meta name="description" lang="en" content="Fermat's Last Theorem, episode 0, high-school level: fly through the grid of whole numbers, see why 3² + 4² = 5² has infinitely many cousins, all given by one formula, and where the same idea stops for cubes.">
+<meta name="description" lang="fr" content="Le dernier théorème de Fermat, épisode 0, niveau lycée : parcourez la grille des nombres entiers, voyez pourquoi 3² + 4² = 5² a une infinité de cousins, tous donnés par une seule formule, et où la même idée s'arrête pour les cubes.">
+<link rel="icon" type="image/svg+xml" href="../../site/favicon.svg">
+<link rel="stylesheet" href="../../site/card.css">
+<link rel="stylesheet" href="../../site/stage.css">
+<script src="../../site/card.js"></script>
+<script src="../../site/problems.js"></script>
+<script src="../../site/stage.js"></script>
+<style>
+  /* Figures specific to this card. Shared pieces live in site/card.css and site/stage.css. */
+  .need { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0; }
+  .need > div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .need h3 { margin: 0 0 6px; font: 600 13px/1.3 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2); }
+  .need p { margin: 0; font-size: 15.5px; }
+  .kicker { font: 600 13px/1.4 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); margin: 22px 0 0; }
+  .scroll-x { overflow-x: auto; }
+  .out { margin: 14px 0 0; font-size: 15.5px; }
+  .out p { margin: 0 0 8px; }
+  .out .big { font: 600 clamp(17px, 3.4vw, 21px)/1.4 var(--mono); overflow-wrap: anywhere; }
+  .ok { color: var(--good); font-weight: 600; }
+  .no { color: var(--bad); font-weight: 600; }
+  .controls input[type="range"] { flex: 1 1 140px; min-width: 120px; max-width: 320px; accent-color: var(--accent); }
+  .controls .val { font: 600 15px/1 var(--mono); min-width: 2.2em; }
+  .controls + .controls { margin-top: 10px; }
+  .two { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 20px; align-items: center; }
+  svg.plot { display: block; width: 100%; height: auto; }
+  svg.plot .ax { stroke: var(--line); stroke-width: 1.5; }
+  svg.plot .curve { fill: none; stroke: var(--text); stroke-width: 2.2; }
+  svg.plot .ray { stroke: var(--r0); stroke-width: 2.2; }
+  svg.plot .pt { fill: var(--r1); stroke: var(--surface-2); stroke-width: 1; }
+  svg.plot .pt.base { fill: var(--text); }
+  svg.plot .pt.bad { fill: none; stroke: var(--bad); stroke-width: 2.2; }
+  svg.plot text { font: 500 12.5px var(--sans); fill: var(--text-2); }
+  svg.plot text.em { fill: var(--text); font-weight: 600; }
+  ol.recipe { margin: 0; padding-left: 22px; }
+  ol.recipe li { margin: 0 0 8px; }
+  ol.recipe .num { font-weight: 600; }
+  .field.n { width: 5.2em; }
+  #fTable td, #fTable th { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .need, .two { grid-template-columns: 1fr; }
+    #fTable td, #fTable th { padding-left: 5px; padding-right: 5px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../">math-proofs</a>
+  <span class="topbar-actions">
+    <a lang="en" href="https://github.com/tomsihap/math-proofs/tree/main/problems/fermat-0-the-margin">Proof on GitHub</a>
+    <a lang="fr" href="https://github.com/tomsihap/math-proofs/blob/main/problems/fermat-0-the-margin/README.fr.md">Preuve sur GitHub</a>
+    <button class="lang-toggle" type="button"></button>
+    <button class="theme-toggle" type="button"></button>
+  </span>
+</header>
+
+<main class="full">
+<div class="col">
+  <p class="kicker" lang="en">Fermat's Last Theorem · Episode 0</p>
+  <p class="kicker" lang="fr">Le dernier théorème de Fermat · Épisode 0</p>
+  <p class="small" style="margin:6px 0 0"><span lang="en">Explanation card</span><span lang="fr">Carte d'explication</span> · <a href="https://mathcs.clarku.edu/~djoyce/elements/bookX/propX29.html"><span lang="en">Euclid, <em>Elements</em>, Book X</span><span lang="fr">Euclide, <em>Éléments</em>, livre X</span></a></p>
+  <div class="field-tags card-fields" id="fields" data-slug="fermat-0-the-margin"></div>
+  <h1 lang="en">The margin: squares that add up, cubes that never do</h1>
+  <h1 lang="fr">La marge : des carrés qui s'additionnent, des cubes jamais</h1>
+  <p class="lede" lang="en">3² + 4² = 5²: two squares can add up to a square. This card proves that there are
+  infinitely many ways to do it, all given by one formula. Replace the squares by cubes, or by any higher power, and
+  there is no way at all. Pierre de Fermat wrote that in a margin in the 1630s. The proof came in 1995. This episode
+  sets the stage.</p>
+  <p class="lede" lang="fr">3² + 4² = 5² : deux carrés peuvent s'additionner en un carré. Cette carte démontre qu'il
+  existe une infinité de façons de le faire, toutes données par une seule formule. Remplacez les carrés par des cubes,
+  ou par n'importe quelle puissance plus élevée, et il n'en existe plus aucune. Pierre de Fermat l'a écrit dans une
+  marge dans les années 1630. La preuve est arrivée en 1995. Cet épisode plante le décor.</p>
+
+  <div class="badges" id="badges"></div>
+
+  <div class="need">
+    <div>
+      <h3 lang="en">What you need</h3>
+      <h3 lang="fr">Ce qu'il faut savoir</h3>
+      <p lang="en">Squares and cubes of whole numbers, fractions in lowest terms, even and odd numbers, the equation
+      of a line, and (for step 6 only) how to solve an equation of the second degree.</p>
+      <p lang="fr">Les carrés et les cubes des nombres entiers, les fractions irréductibles, les nombres pairs et
+      impairs, l'équation d'une droite et, pour l'étape 6 seulement, la résolution d'une équation du second degré.</p>
+    </div>
+    <div>
+      <h3 lang="en">What you will learn</h3>
+      <h3 lang="fr">Ce que vous allez apprendre</h3>
+      <p lang="en">Why a solution in whole numbers is a point with fraction coordinates on a curve, how one line
+      through a circle finds every solution for squares, and where that method stops for cubes.</p>
+      <p lang="fr">Pourquoi une solution en nombres entiers est un point à coordonnées fractionnaires sur une
+      courbe, comment une droite qui traverse un cercle trouve toutes les solutions pour les carrés, et où cette
+      méthode s'arrête pour les cubes.</p>
+    </div>
+  </div>
+</div>
+
+  <!-- ------------------------------------------------------------ 1 -->
+  <section class="step" id="grid">
+    <div class="col">
+      <span class="step-no" lang="en">Step 1</span>
+      <span class="step-no" lang="fr">Étape 1</span>
+      <h2 lang="en">The stage: a grid of whole numbers</h2>
+      <h2 lang="fr">Le décor : une grille de nombres entiers</h2>
+      <p lang="en">Scroll slowly. The scene stays in place and changes as the texts go by. You can turn it by
+      dragging sideways, and stop its slow movement with the button at the bottom.</p>
+      <p lang="fr">Faites défiler lentement. La scène reste en place et change au passage des textes. Vous pouvez la
+      faire tourner en la faisant glisser de côté, et arrêter son mouvement lent avec le bouton du bas.</p>
+    </div>
+
+    <div class="theater" id="theater">
+      <p class="no-gl-note" lang="en">Your browser cannot draw the 3D scene. The texts below describe it, and the
+      figures of the next steps tell the same story.</p>
+      <p class="no-gl-note" lang="fr">Votre navigateur ne peut pas dessiner la scène en 3D. Les textes ci-dessous
+      la décrivent, et les figures des étapes suivantes racontent la même histoire.</p>
+      <div class="theater-sticky">
+        <canvas id="scene" tabindex="0"
+          aria-label="3D scene: the grid of points with whole-number coordinates, and the surface of the solutions of the equation shown below. Drag sideways or use the arrow keys to turn it."
+          data-fr-aria-label="Scène en 3D : la grille des points à coordonnées entières, et la surface des solutions de l'équation affichée en dessous. Faites glisser de côté ou utilisez les flèches du clavier pour la faire tourner."></canvas>
+        <div class="theater-labels" id="labels" aria-hidden="true"></div>
+        <div class="theater-hud">
+          <span class="group" id="expButtons" role="group" aria-label="Exponent" data-fr-aria-label="Exposant"></span>
+          <span class="readout" id="readout" aria-live="polite"></span>
+          <button class="theater-btn" id="motion" type="button"></button>
+        </div>
+      </div>
+
+      <div class="theater-steps">
+        <div class="theater-step">
+          <div class="theater-card">
+            <h3 lang="en">A grid without end</h3>
+            <h3 lang="fr">Une grille sans fin</h3>
+            <p lang="en">Each dot is a place whose three coordinates are whole numbers: so many steps east, so many
+            north, so many up. You see one corner of the grid. It goes on forever in the three directions.</p>
+            <p lang="fr">Chaque point est un endroit dont les trois coordonnées sont des nombres entiers : tant de
+            pas vers l'est, tant vers le nord, tant vers le haut. Vous voyez un coin de la grille. Elle continue sans
+            fin dans les trois directions.</p>
+          </div>
+        </div>
+        <div class="theater-step right">
+          <div class="theater-card">
+            <h3 lang="en">One dot: (3, 4, 5)</h3>
+            <h3 lang="fr">Un point : (3, 4, 5)</h3>
+            <p lang="en">Go 3 east, 4 north, 5 up. This dot is special:
+            3² + 4² = 9 + 16 = 25 = 5². Three whole numbers like these are called a <span class="gold">Pythagorean
+            triple</span>, because they are the sides of a right triangle.</p>
+            <p lang="fr">Avancez de 3 vers l'est, de 4 vers le nord, puis montez de 5. Ce point est particulier :
+            3² + 4² = 9 + 16 = 25 = 5². Trois nombres entiers de ce genre forment un <span class="gold">triplet
+            pythagoricien</span>, parce que ce sont les côtés d'un triangle rectangle.</p>
+          </div>
+        </div>
+        <div class="theater-step">
+          <div class="theater-card">
+            <h3 lang="en">A surface through the grid</h3>
+            <h3 lang="fr">Une surface à travers la grille</h3>
+            <p lang="en">All the places where x² + y² = z², whole numbers or not, form this surface: a part of a cone. The
+            <span class="gold">gold dots</span> are the dots of the grid that lie exactly on it. In this corner there
+            are <strong id="hits2"></strong>.</p>
+            <p lang="fr">Tous les endroits où x² + y² = z², entiers ou non, forment cette surface : un morceau de cône. Les
+            <span class="gold">points dorés</span> sont les points de la grille situés exactement dessus. Dans ce
+            coin, il y en a <strong id="hits2fr"></strong>.</p>
+          </div>
+        </div>
+        <div class="theater-step right">
+          <div class="theater-card">
+            <h3 lang="en">They line up</h3>
+            <h3 lang="fr">Ils s'alignent</h3>
+            <p lang="en">Double (3, 4, 5) and you get (6, 8, 10), which is on the cone too. So the gold dots come in
+            lines that start at the corner of the grid. Each line is one triple and all its multiples.</p>
+            <p lang="en" class="dim">Are there infinitely many lines? The steps after this scene prove it, and
+            list them all.</p>
+            <p lang="fr">Doublez (3, 4, 5) : vous obtenez (6, 8, 10), qui est aussi sur le cône. Les points dorés
+            viennent donc en lignes qui partent du coin de la grille. Chaque ligne est un triplet et tous ses
+            multiples.</p>
+            <p lang="fr" class="dim">Y a-t-il une infinité de lignes ? Les étapes qui suivent cette scène le
+            démontrent, et les donnent toutes.</p>
+          </div>
+        </div>
+        <div class="theater-step">
+          <div class="theater-card">
+            <h3 lang="en">Now change the 2 into a 3</h3>
+            <h3 lang="fr">Changez maintenant le 2 en 3</h3>
+            <p lang="en">x³ + y³ = z³. The surface bends a little, and every light goes out: in this corner, no dot
+            of the grid lies on it.</p>
+            <p lang="en">Fermat claimed that none does anywhere, however far you go.</p>
+            <p lang="fr">x³ + y³ = z³. La surface se courbe un peu, et toutes les lumières s'éteignent : dans ce
+            coin, aucun point de la grille n'est dessus.</p>
+            <p lang="fr">Fermat a affirmé qu'il n'y en a nulle part, aussi loin qu'on aille.</p>
+          </div>
+        </div>
+        <div class="theater-step right">
+          <div class="theater-card">
+            <h3 lang="en">Almost</h3>
+            <h3 lang="fr">Presque</h3>
+            <p lang="en">Some dots come very close. 9³ + 10³ = 1729 and 12³ = 1728: the dot (9, 10, 12) misses the
+            surface by 1. The <span class="miss">red dots</span> are the nearest misses of this corner.</p>
+            <p lang="en" class="dim">Close is not on. A near miss proves nothing either way.</p>
+            <p lang="fr">Certains points passent tout près. 9³ + 10³ = 1729 et 12³ = 1728 : le point (9, 10, 12)
+            manque la surface de 1. Les <span class="miss">points rouges</span> sont les points de ce coin qui
+            passent le plus près de la surface sans être dessus.</p>
+            <p lang="fr" class="dim">Presque dessus n'est pas dessus. Un écart minuscule ne prouve rien, ni dans un
+            sens ni dans l'autre.</p>
+          </div>
+        </div>
+        <div class="theater-step">
+          <div class="theater-card">
+            <h3 lang="en">All the way out</h3>
+            <h3 lang="fr">Jusqu'au bout</h3>
+            <p lang="en">Fermat's claim covers every exponent from 3 on and the whole grid, without end. No
+            computer can visit all of it. It was proved in 1995 by Andrew Wiles.</p>
+            <p lang="en" class="dim">Try other exponents with the buttons below. The lights come back only for
+            the exponent 2.</p>
+            <p lang="fr">L'affirmation de Fermat porte sur tous les exposants à partir de 3 et sur la grille
+            entière, sans fin. Aucun ordinateur ne peut la parcourir toute. Elle a été démontrée en 1995 par Andrew
+            Wiles.</p>
+            <p lang="fr" class="dim">Essayez d'autres exposants avec les boutons du bas. Les lumières ne reviennent
+            que pour l'exposant 2.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 2 -->
+  <section class="step" id="claim"><div class="col">
+    <span class="step-no" lang="en">Step 2</span>
+    <span class="step-no" lang="fr">Étape 2</span>
+    <h2 lang="en">What Fermat wrote</h2>
+    <h2 lang="fr">Ce que Fermat a écrit</h2>
+    <p lang="en">In the 1630s, Pierre de Fermat was reading the <em>Arithmetica</em> of Diophantus, at the problem
+    that asks to split a square into two squares. In the margin he wrote, in Latin:</p>
+    <p lang="fr">Dans les années 1630, Pierre de Fermat lisait les <em>Arithmétiques</em> de Diophante, au problème
+    qui demande de partager un carré en deux carrés. Dans la marge, il a écrit en latin :</p>
+
+    <blockquote class="margin-note" lang="en">
+      It is impossible to split a cube into two cubes, or a fourth power into two fourth powers, or in general any
+      power beyond the square into two powers of the same kind. I have found a truly marvellous proof of this, which
+      this margin is too narrow to hold.
+      <span class="latin">[…] cuius rei demonstrationem mirabilem sane detexi. Hanc marginis exiguitas non caperet.</span>
+      <footer>The last two sentences in Latin, and our translation of the whole note. The copy Fermat wrote in has
+      not survived: the note is known from the edition his son published in 1670
+      (<a href="https://trinitycollegelibrarycambridge.wordpress.com/2018/10/03/fermats-last-theorem/">Trinity College Library</a>).</footer>
+    </blockquote>
+    <blockquote class="margin-note" lang="fr">
+      Il est impossible de partager un cube en deux cubes, ou une puissance quatrième en deux puissances quatrièmes,
+      ou en général une puissance quelconque au-delà du carré en deux puissances de même nom. J'en ai trouvé une
+      preuve vraiment merveilleuse, que cette marge est trop étroite pour contenir.
+      <span class="latin">[…] cuius rei demonstrationem mirabilem sane detexi. Hanc marginis exiguitas non caperet.</span>
+      <footer>Les deux dernières phrases en latin, et notre traduction de la note entière. L'exemplaire annoté par
+      Fermat n'a pas été conservé : la note est connue par l'édition que son fils a publiée en 1670
+      (<a href="https://trinitycollegelibrarycambridge.wordpress.com/2018/10/03/fermats-last-theorem/">bibliothèque de Trinity College</a>).</footer>
+    </blockquote>
+
+    <p lang="en">In today's words: for every whole number <em>n</em> from 3 on, there are no whole numbers
+    <em>x</em>, <em>y</em>, <em>z</em>, all at least 1, with <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = <em>z</em><sup><em>n</em></sup>.
+    This is Fermat's Last Theorem. It is true: Andrew Wiles proved it in 1995, with a step written with Richard
+    Taylor. That proof is far beyond this card, <strong>and this card does not prove it</strong>.</p>
+    <p lang="fr">En termes d'aujourd'hui : pour tout nombre entier <em>n</em> à partir de 3, il n'existe pas de
+    nombres entiers <em>x</em>, <em>y</em>, <em>z</em>, tous au moins égaux à 1, tels que
+    <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = <em>z</em><sup><em>n</em></sup>. C'est le dernier théorème de
+    Fermat. Il est vrai : Andrew Wiles l'a démontré en 1995, avec une étape écrite avec Richard Taylor. Cette preuve
+    dépasse de très loin cette carte, <strong>et cette carte ne la démontre pas</strong>.</p>
+    <p lang="en">What this card proves is the case that Fermat's sentence leaves out, the squares, completely: it
+    finds every Pythagorean triple. Then it shows exactly what changes for cubes.</p>
+    <p lang="fr">Ce que cette carte démontre, c'est le cas que la phrase de Fermat laisse de côté, celui des carrés, en
+    entier : elle trouve tous les triplets pythagoriciens. Elle montre ensuite ce qui change exactement pour les
+    cubes.</p>
+
+    <h3 lang="en">Trying numbers is not a proof</h3>
+    <h3 lang="fr">Essayer des nombres n'est pas une preuve</h3>
+    <p lang="en">A computer can try numbers. Choose an exponent and how far to search: the page tries every pair
+    <em>x</em> ≤ <em>y</em> and looks for the <em>z</em> that comes closest.</p>
+    <p lang="fr">Un ordinateur peut essayer des nombres. Choisissez un exposant et jusqu'où chercher : la page essaie
+    toutes les paires <em>x</em> ≤ <em>y</em> et cherche le <em>z</em> qui s'approche le plus.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">The search</p>
+      <p class="stage-title" lang="fr">La recherche</p>
+      <div class="controls">
+        <label><span lang="en">Exponent</span><span lang="fr">Exposant</span></label>
+        <span class="chips" id="fExp"></span>
+      </div>
+      <div class="controls">
+        <label for="fN"><span lang="en">Numbers up to</span><span lang="fr">Nombres jusqu'à</span></label>
+        <input type="range" id="fN" min="10" max="120" step="10" value="30">
+        <span class="val" id="fNval"></span>
+      </div>
+      <div class="out" id="fOut"></div>
+      <div class="scroll-x"><table class="data" id="fTable"></table></div>
+      <p class="caption" lang="en">The numbers are computed by this page, exactly. For the exponent 3 and numbers up
+      to 30, the closest misses are off by 1: the number 1729 = 9³ + 10³ = 12³ + 1 is the number of the taxi in
+      <a href="https://en.wikipedia.org/wiki/1729_(number)">a story G. H. Hardy told about Srinivasa Ramanujan</a>.</p>
+      <p class="caption" lang="fr">Les nombres sont calculés par cette page, exactement. Pour l'exposant 3 et les
+      nombres jusqu'à 30, les écarts les plus petits valent 1 : le nombre 1729 = 9³ + 10³ = 12³ + 1 est celui du taxi
+      d'<a href="https://fr.wikipedia.org/wiki/1729_(nombre)">une anecdote que G. H. Hardy racontait sur Srinivasa Ramanujan</a>.</p>
+    </div>
+    <p lang="en">For cubes the search finds no solution. It can never settle the question: it visits a finite part
+    of the grid, and a solution could sit just outside it. Only a proof reaches all the numbers at once.</p>
+    <p lang="fr">Pour les cubes, la recherche ne trouve aucune solution. Elle ne peut jamais trancher la question :
+    elle parcourt une partie finie de la grille, et une solution pourrait se trouver juste au-delà. Seule une preuve
+    atteint tous les nombres à la fois.</p>
+  </div></section>
+
+  <!-- ------------------------------------------------------------ 3 -->
+  <section class="step" id="idea"><div class="col">
+    <span class="step-no" lang="en">Step 3</span>
+    <span class="step-no" lang="fr">Étape 3</span>
+    <h2 lang="en">The idea: cut the surface at height 1</h2>
+    <h2 lang="fr">L'idée : couper la surface à la hauteur 1</h2>
+    <p lang="en">In the scene, the gold dots came in lines from the corner of the grid. Such a line is known as
+    soon as you know where it crosses the level at height 1. For the dot (3, 4, 5), divide the three numbers by 5:
+    the line crosses that level at the point (3/5, 4/5). And (3/5)² + (4/5)² = 9/25 + 16/25 = 1: this point is on
+    the circle of radius 1.</p>
+    <p lang="fr">Dans la scène, les points dorés venaient en lignes parties du coin de la grille. Une telle ligne
+    est connue dès qu'on sait où elle traverse le niveau de hauteur 1. Pour le point (3, 4, 5), divisez les trois
+    nombres par 5 : la ligne traverse ce niveau au point (3/5, 4/5). Et (3/5)² + (4/5)² = 9/25 + 16/25 = 1 : ce
+    point est sur le cercle de rayon 1.</p>
+    <p lang="en">Call a point <strong>rational</strong> when its two coordinates are fractions of whole numbers.
+    Every solution in whole numbers gives a rational point of the circle. And a rational point of the circle, with
+    positive coordinates, gives back a solution: write its two coordinates with the same denominator, <em>a</em>/<em>c</em>
+    and <em>b</em>/<em>c</em>, and multiply by <em>c</em>². Nothing here is special to squares: for the exponent
+    <em>n</em>, the circle is replaced by the curve <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = 1.</p>
+    <p lang="fr">Appelons <strong>rationnel</strong> un point dont les deux coordonnées sont des fractions de
+    nombres entiers. Toute solution en nombres entiers donne un point rationnel du cercle. Et un point rationnel du
+    cercle, à coordonnées strictement positives, redonne une solution : écrivez ses deux coordonnées avec le même
+    dénominateur, <em>a</em>/<em>c</em> et <em>b</em>/<em>c</em>, et multipliez par <em>c</em>². Rien ici n'est propre
+    aux carrés : pour l'exposant <em>n</em>, le cercle est remplacé par la courbe
+    <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = 1.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">The surface, cut at height 1</p>
+      <p class="stage-title" lang="fr">La surface, coupée à la hauteur 1</p>
+      <div class="two">
+        <svg class="plot" id="slice" viewBox="0 0 320 320" role="img"
+          aria-label="The curve x to the n plus y to the n equals 1, for x and y between 0 and 1, with its rational points that come from whole-number solutions."
+          data-fr-aria-label="La courbe x puissance n plus y puissance n égale 1, pour x et y entre 0 et 1, avec ses points rationnels qui viennent des solutions en nombres entiers."></svg>
+        <div>
+          <div class="controls">
+            <label><span lang="en">Exponent</span><span lang="fr">Exposant</span></label>
+            <span class="chips" id="sExp"></span>
+          </div>
+          <div class="controls">
+            <label for="sZ"><span lang="en">Solutions with <em>z</em> up to</span><span lang="fr">Solutions avec <em>z</em> jusqu'à</span></label>
+            <input type="range" id="sZ" min="5" max="150" step="5" value="30">
+            <span class="val" id="sZval"></span>
+          </div>
+          <div class="out" id="sOut"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="keyfact" lang="en">Every solution of <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = <em>z</em><sup><em>n</em></sup>
+    in whole numbers gives a rational point of the curve <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = 1, and every rational point of the curve with two positive coordinates gives
+    back a solution.
+    <small>The solutions are in positive whole numbers. A solution and its multiples give the same point. Propositions 3
+    and 4 of the written proof.</small></div>
+    <div class="keyfact" lang="fr">Toute solution de <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = <em>z</em><sup><em>n</em></sup>
+    en nombres entiers donne un point rationnel de la courbe <em>x</em><sup><em>n</em></sup> + <em>y</em><sup><em>n</em></sup> = 1, et tout point rationnel de la courbe à coordonnées strictement positives
+    redonne une solution.
+    <small>Les solutions sont en nombres entiers strictement positifs. Une solution et ses multiples donnent le même
+    point. Propositions 3 et 4 de la preuve rédigée.</small></div>
+    <p lang="en">Fermat's claim becomes a statement about curves: the circle is full of rational points, and for
+    every exponent from 3 on the curve has none with two positive coordinates.</p>
+    <p lang="fr">L'affirmation de Fermat devient un énoncé sur des courbes : le cercle est plein de points
+    rationnels, et pour tout exposant à partir de 3 la courbe n'en a aucun dont les deux coordonnées soient
+    strictement positives.</p>
+  </div></section>
+
+  <!-- ------------------------------------------------------------ 4 -->
+  <section class="step" id="chord"><div class="col">
+    <span class="step-no" lang="en">Step 4</span>
+    <span class="step-no" lang="fr">Étape 4</span>
+    <h2 lang="en">One line finds a rational point</h2>
+    <h2 lang="fr">Une droite trouve un point rationnel</h2>
+    <p lang="en">The circle has one rational point that needs no search: (−1, 0). Draw a line through it, and call
+    <em>t</em> its slope. The points of the line are those with <em>y</em> = <em>t</em>(<em>x</em> + 1). Put this in
+    <em>x</em>² + <em>y</em>² = 1, written as (<em>x</em> − 1)(<em>x</em> + 1) + <em>y</em>² = 0:</p>
+    <p lang="fr">Le cercle a un point rationnel qu'on n'a pas besoin de chercher : (−1, 0). Tracez une droite qui
+    passe par lui, et appelez <em>t</em> sa pente. Les points de la droite sont ceux pour lesquels
+    <em>y</em> = <em>t</em>(<em>x</em> + 1). Reportez cela dans <em>x</em>² + <em>y</em>² = 1, écrit sous la forme
+    (<em>x</em> − 1)(<em>x</em> + 1) + <em>y</em>² = 0 :</p>
+    <p class="num" style="text-align:center">(<em>x</em> − 1)(<em>x</em> + 1) + <em>t</em>²(<em>x</em> + 1)² = 0</p>
+    <p lang="en">Both parts contain the factor (<em>x</em> + 1), so the equation is
+    (<em>x</em> + 1) × [(<em>x</em> − 1) + <em>t</em>²(<em>x</em> + 1)] = 0. A product is zero when one of its factors
+    is. The factor <em>x</em> + 1 is zero at the point we started from. At any other point where the line meets the
+    circle, the bracket is zero: (<em>x</em> − 1) + <em>t</em>²(<em>x</em> + 1) = 0, an equation of the first degree,
+    and its solution is not −1 (there the bracket equals −2). So the line crosses the circle at exactly one other point, and no square root is needed to find it:</p>
+    <p lang="fr">Les deux termes contiennent le facteur (<em>x</em> + 1) : l'équation s'écrit
+    (<em>x</em> + 1) × [(<em>x</em> − 1) + <em>t</em>²(<em>x</em> + 1)] = 0. Un produit est nul quand l'un de ses
+    facteurs l'est. Le facteur <em>x</em> + 1 est nul au point de départ. En tout autre point où la droite rencontre
+    le cercle, c'est le crochet qui est nul : (<em>x</em> − 1) + <em>t</em>²(<em>x</em> + 1) = 0, une équation du
+    premier degré, dont la solution n'est pas −1 (en ce point le crochet vaut −2). La droite recoupe donc le cercle en un seul autre point, et on le trouve sans aucune racine
+    carrée :</p>
+    <p class="num" style="text-align:center"><em>x</em> = (1 − <em>t</em>²) / (1 + <em>t</em>²),&nbsp;&nbsp; <em>y</em> = 2<em>t</em> / (1 + <em>t</em>²)</p>
+    <p lang="en">If the slope is a fraction <em>t</em> = <em>n</em>/<em>m</em> between 0 and 1, with whole numbers
+    <em>m</em> &gt; <em>n</em> ≥ 1, the point is rational and its two coordinates are positive. Multiply
+    above and below by <em>m</em>²: the point is ((<em>m</em>² − <em>n</em>²)/(<em>m</em>² + <em>n</em>²),
+    2<em>mn</em>/(<em>m</em>² + <em>n</em>²)), and step 3 turns it into the triple
+    (<em>m</em>² − <em>n</em>², 2<em>mn</em>, <em>m</em>² + <em>n</em>²).</p>
+    <p lang="fr">Si la pente est une fraction <em>t</em> = <em>n</em>/<em>m</em> comprise entre 0 et 1, avec des
+    entiers <em>m</em> &gt; <em>n</em> ≥ 1, le point est rationnel et ses deux coordonnées sont strictement positives.
+    Multipliez
+    en haut et en bas par <em>m</em>² : le point est ((<em>m</em>² − <em>n</em>²)/(<em>m</em>² + <em>n</em>²),
+    2<em>mn</em>/(<em>m</em>² + <em>n</em>²)), et l'étape 3 en fait le triplet
+    (<em>m</em>² − <em>n</em>², 2<em>mn</em>, <em>m</em>² + <em>n</em>²).</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Choose a slope, get a triple</p>
+      <p class="stage-title" lang="fr">Choisissez une pente, obtenez un triplet</p>
+      <div class="two">
+        <svg class="plot" id="chordFig" viewBox="0 0 320 320" role="img"
+          aria-label="The circle of radius 1, the point (−1, 0), and the line through it with the chosen slope, which crosses the circle at one other point."
+          data-fr-aria-label="Le cercle de rayon 1, le point (−1, 0) et la droite de pente choisie qui passe par lui et recoupe le cercle en un autre point."></svg>
+        <div>
+          <div class="controls">
+            <label for="cM"><em>m</em></label>
+            <input type="range" id="cM" min="2" max="12" step="1" value="2">
+            <span class="val" id="cMval"></span>
+          </div>
+          <div class="controls">
+            <label for="cN"><em>n</em></label>
+            <input type="range" id="cN" min="1" max="11" step="1" value="1">
+            <span class="val" id="cNval"></span>
+          </div>
+          <div class="out" id="cOut"></div>
+        </div>
+      </div>
+      <p class="caption" lang="en">Lemma 2 of the written proof. Try <em>m</em> = 3 and <em>n</em> = 1, two odd
+      numbers: the three numbers come out even.</p>
+      <p class="caption" lang="fr">Lemme 2 de la preuve rédigée. Essayez <em>m</em> = 3 et <em>n</em> = 1, deux
+      nombres impairs : les trois nombres obtenus sont pairs.</p>
+    </div>
+  </div></section>
+
+  <!-- ------------------------------------------------------------ 5 -->
+  <section class="step" id="all"><div class="col">
+    <span class="step-no" lang="en">Step 5</span>
+    <span class="step-no" lang="fr">Étape 5</span>
+    <h2 lang="en">No triple is missed</h2>
+    <h2 lang="fr">Aucun triplet n'est oublié</h2>
+    <p lang="en">Step 4 makes triples. Does it make all of them? Run it backwards. Take any triple
+    (<em>a</em>, <em>b</em>, <em>c</em>) whose three numbers have no common factor. If a triple has one, divide its three numbers by it
+    first: what is left is still a triple.</p>
+    <p lang="fr">L'étape 4 fabrique des triplets. Les fabrique-t-elle tous ? Parcourez-la à l'envers. Prenez un
+    triplet quelconque (<em>a</em>, <em>b</em>, <em>c</em>) dont les trois nombres n'ont pas de facteur commun. Si un triplet en a un,
+    divisez d'abord ses trois nombres par ce facteur : ce qui reste est encore un triplet.</p>
+
+    <p lang="en"><strong>One of <em>a</em> and <em>b</em> is even, the other is odd.</strong> They are not both even: <em>c</em>² would
+    be even, so <em>c</em> too, and 2 would be a common factor. They are not both odd either. An odd number is 2<em>j</em> + 1,
+    and its square 4<em>j</em>² + 4<em>j</em> + 1 leaves the remainder 1 when divided by 4. So the sum of two odd squares leaves
+    the remainder 2, and no square does that: the square of an even number leaves 0, the square of an odd number
+    leaves 1. Exchange <em>a</em> and <em>b</em> if needed, so that <em>b</em> is the even one.</p>
+    <p lang="fr"><strong>L'un des nombres <em>a</em> et <em>b</em> est pair, l'autre est impair.</strong> Ils ne sont pas tous
+    deux pairs : <em>c</em>² serait pair, donc <em>c</em> aussi, et 2 serait un facteur commun. Ils ne sont pas non plus tous deux
+    impairs. Un nombre impair s'écrit 2<em>j</em> + 1, et son carré 4<em>j</em>² + 4<em>j</em> + 1 a pour reste 1 dans la division par 4.
+    La somme de deux carrés impairs a donc pour reste 2, ce qui n'arrive à aucun carré : le carré d'un nombre pair a
+    pour reste 0, celui d'un nombre impair a pour reste 1. Échangez <em>a</em> et <em>b</em> s'il le faut, pour que <em>b</em> soit le
+    nombre pair.</p>
+
+    <p lang="en"><strong>The slope.</strong> The point (<em>a</em>/<em>c</em>, <em>b</em>/<em>c</em>) is on the circle, and the line from
+    (−1, 0) to it has the slope</p>
+    <p lang="fr"><strong>La pente.</strong> Le point (<em>a</em>/<em>c</em>, <em>b</em>/<em>c</em>) est sur le cercle, et la droite qui le joint
+    à (−1, 0) a pour pente</p>
+    <p class="num" style="text-align:center"><em>t</em> = (<em>b</em>/<em>c</em>) / (<em>a</em>/<em>c</em> + 1) = <em>b</em> / (<em>a</em> + <em>c</em>)</p>
+    <p lang="en">which is a fraction between 0 and 1, because <em>b</em> is smaller than <em>c</em> (<em>b</em>² is smaller than <em>c</em>²), so
+    smaller than <em>a</em> + <em>c</em>. Write it in lowest terms, <em>t</em> = <em>n</em>/<em>m</em>. Step 4 tells which point this slope finds, and
+    since the line meets the circle at only one point other than (−1, 0), it is the point of our triple:</p>
+    <p lang="fr">qui est une fraction comprise entre 0 et 1, parce que <em>b</em> est plus petit que <em>c</em> (<em>b</em>² est plus petit que
+    <em>c</em>²), donc plus petit que <em>a</em> + <em>c</em>. Écrivez-la sous forme irréductible, <em>t</em> = <em>n</em>/<em>m</em>. L'étape 4 dit quel
+    point cette pente trouve, et comme la droite ne rencontre le cercle qu'en un seul point autre que (−1, 0),
+    c'est le point de notre triplet :</p>
+    <p class="num" style="text-align:center"><em>a</em>/<em>c</em> = (<em>m</em>² − <em>n</em>²)/(<em>m</em>² + <em>n</em>²),&nbsp;&nbsp; <em>b</em>/<em>c</em> = 2<em>m</em><em>n</em>/(<em>m</em>² + <em>n</em>²)</p>
+
+    <p lang="en"><strong>From equal fractions to equal numbers.</strong> Two equal fractions that are both in lowest
+    terms have the same numerator and the same denominator. The fractions <em>a</em>/<em>c</em> and <em>b</em>/<em>c</em> are in lowest terms: a
+    prime number that divided <em>a</em> and <em>c</em> would divide <em>b</em>² = <em>c</em>² − <em>a</em>², so <em>b</em> as well, and the three numbers
+    would have a common factor (the same goes for <em>b</em> and <em>c</em>). The numbers <em>m</em> and <em>n</em> are not both even, since
+    <em>n</em>/<em>m</em> is in lowest terms. Two cases are left.</p>
+    <p lang="fr"><strong>De fractions égales à des nombres égaux.</strong> Deux fractions égales et toutes deux
+    irréductibles ont le même numérateur et le même dénominateur. Les fractions <em>a</em>/<em>c</em> et <em>b</em>/<em>c</em> sont
+    irréductibles : un nombre premier qui diviserait <em>a</em> et <em>c</em> diviserait <em>b</em>² = <em>c</em>² − <em>a</em>², donc aussi <em>b</em>, et
+    les trois nombres auraient un facteur commun (de même pour <em>b</em> et <em>c</em>). Les nombres <em>m</em> et <em>n</em> ne sont pas tous
+    deux pairs, puisque <em>n</em>/<em>m</em> est irréductible. Il reste deux cas.</p>
+    <ul lang="en">
+      <li><strong><em>m</em> and <em>n</em> are both odd.</strong> Then <em>m</em>² + <em>n</em>² is even, and
+      <em>b</em>/<em>c</em> = 2<em>m</em><em>n</em>/(<em>m</em>² + <em>n</em>²) = <em>m</em><em>n</em>/((<em>m</em>² + <em>n</em>²)/2). The number <em>m</em><em>n</em> is odd, so this fraction, written in lowest terms,
+      has an odd numerator. But <em>b</em>/<em>c</em> is in lowest terms and <em>b</em> is even. This case does not happen.</li>
+      <li><strong>One of <em>m</em>, <em>n</em> is even, the other odd.</strong> Then (<em>m</em>² − <em>n</em>²)/(<em>m</em>² + <em>n</em>²) is in lowest terms. A prime number that
+      divided <em>m</em>² − <em>n</em>² and <em>m</em>² + <em>n</em>² would divide their sum 2<em>m</em>² and their difference 2<em>n</em>². It is not 2,
+      because <em>m</em>² + <em>n</em>² is odd. So it would divide <em>m</em> and <em>n</em>, which have no common factor. Hence
+      <em>a</em> = <em>m</em>² − <em>n</em>² and <em>c</em> = <em>m</em>² + <em>n</em>², and then <em>b</em> = 2<em>m</em><em>n</em>.</li>
+    </ul>
+    <ul lang="fr">
+      <li><strong><em>m</em> et <em>n</em> sont tous deux impairs.</strong> Alors <em>m</em>² + <em>n</em>² est pair, et
+      <em>b</em>/<em>c</em> = 2<em>m</em><em>n</em>/(<em>m</em>² + <em>n</em>²) = <em>m</em><em>n</em>/((<em>m</em>² + <em>n</em>²)/2). Le nombre <em>m</em><em>n</em> est impair : cette fraction, une fois rendue
+      irréductible, a donc un numérateur impair. Or <em>b</em>/<em>c</em> est irréductible et <em>b</em> est pair. Ce cas ne se produit
+      pas.</li>
+      <li><strong>L'un des nombres <em>m</em>, <em>n</em> est pair, l'autre impair.</strong> Alors (<em>m</em>² − <em>n</em>²)/(<em>m</em>² + <em>n</em>²) est irréductible. Un nombre
+      premier qui diviserait <em>m</em>² − <em>n</em>² et <em>m</em>² + <em>n</em>² diviserait leur somme 2<em>m</em>² et leur différence 2<em>n</em>². Ce
+      n'est pas 2, parce que <em>m</em>² + <em>n</em>² est impair. Il diviserait donc <em>m</em> et <em>n</em>, qui n'ont pas de facteur commun.
+      Par conséquent <em>a</em> = <em>m</em>² − <em>n</em>² et <em>c</em> = <em>m</em>² + <em>n</em>², puis <em>b</em> = 2<em>m</em><em>n</em>.</li>
+    </ul>
+    <p lang="en">So the recipe of step 4 gives back the triple we started from. Try it on a triple of your
+    choice.</p>
+    <p lang="fr">La recette de l'étape 4 redonne donc le triplet de départ. Essayez sur un triplet de votre
+    choix.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">From a triple back to its slope</p>
+      <p class="stage-title" lang="fr">D'un triplet à sa pente</p>
+      <div class="controls">
+        <span class="chips" id="bChips"></span>
+      </div>
+      <div class="controls">
+        <label for="bA"><em>a</em></label>
+        <input class="field n" id="bA" inputmode="numeric" autocomplete="off" value="20" aria-label="The number a" data-fr-aria-label="Le nombre a">
+        <label for="bB"><em>b</em></label>
+        <input class="field n" id="bB" inputmode="numeric" autocomplete="off" value="21" aria-label="The number b" data-fr-aria-label="Le nombre b">
+      </div>
+      <div class="out" id="bOut"></div>
+    </div>
+
+    <div class="keyfact" lang="en">Every triple with no common factor is
+    (<em>m</em>² − <em>n</em>², 2<em>mn</em>, <em>m</em>² + <em>n</em>²), up to exchanging its first two numbers,
+    for exactly one pair <em>m</em> &gt; <em>n</em> with no common factor, one even and one odd.
+    <small>Theorem 1 of the written proof. The written proof also shows that the pair is unique and that a triple
+    with a common factor is written in one way only; this card skips those two verifications.</small></div>
+    <div class="keyfact" lang="fr">Tout triplet sans facteur commun s'écrit
+    (<em>m</em>² − <em>n</em>², 2<em>mn</em>, <em>m</em>² + <em>n</em>²), à l'échange près de ses deux premiers
+    nombres, pour exactement une paire <em>m</em> &gt; <em>n</em> sans facteur commun, l'un pair et l'autre impair.
+    <small>Théorème 1 de la preuve rédigée. La preuve rédigée montre aussi que la paire est unique et qu'un triplet
+    avec un facteur commun ne s'écrit que d'une façon ; cette carte saute ces deux vérifications.</small></div>
+    <p lang="en">In particular there are infinitely many: <em>n</em> = 1 with <em>m</em> = 2, 4, 6, … gives
+    (3, 4, 5), (15, 8, 17), (35, 12, 37), … and they never repeat.</p>
+    <p lang="fr">En particulier, il y en a une infinité : <em>n</em> = 1 avec <em>m</em> = 2, 4, 6, … donne
+    (3, 4, 5), (15, 8, 17), (35, 12, 37), … sans jamais de répétition.</p>
+  </div></section>
+
+  <!-- ------------------------------------------------------------ 6 -->
+  <section class="step" id="cubes"><div class="col">
+    <span class="step-no" lang="en">Step 6</span>
+    <span class="step-no" lang="fr">Étape 6</span>
+    <h2 lang="en">Why the line stops at cubes</h2>
+    <h2 lang="fr">Pourquoi la droite s'arrête aux cubes</h2>
+    <p lang="en">The curve <em>x</em>³ + <em>y</em>³ = 1 also has a rational point that needs no search: (1, 0).
+    Draw a line through it with slope <em>t</em>, so <em>y</em> = <em>t</em>(<em>x</em> − 1), and put this in <em>x</em>³ + <em>y</em>³ = 1, written as
+    (<em>x</em>³ − 1) + <em>y</em>³ = 0. Since <em>x</em>³ − 1 = (<em>x</em> − 1)(<em>x</em>² + <em>x</em> + 1), the factor (<em>x</em> − 1) comes out as before:
+    (<em>x</em> − 1) × [(<em>x</em>² + <em>x</em> + 1) + <em>t</em>³(<em>x</em> − 1)²] = 0. But this time the bracket is an equation of the second
+    degree (except for <em>t</em> = −1, where its <em>x</em>² disappears):</p>
+    <p lang="fr">La courbe <em>x</em>³ + <em>y</em>³ = 1 a elle aussi un point rationnel qu'on n'a pas besoin de chercher :
+    (1, 0). Tracez une droite de pente <em>t</em> qui passe par lui, donc <em>y</em> = <em>t</em>(<em>x</em> − 1), et reportez cela dans
+    <em>x</em>³ + <em>y</em>³ = 1, écrit sous la forme (<em>x</em>³ − 1) + <em>y</em>³ = 0. Comme <em>x</em>³ − 1 = (<em>x</em> − 1)(<em>x</em>² + <em>x</em> + 1), le
+    facteur (<em>x</em> − 1) sort comme avant : (<em>x</em> − 1) × [(<em>x</em>² + <em>x</em> + 1) + <em>t</em>³(<em>x</em> − 1)²] = 0. Mais cette fois le
+    crochet est une équation du second degré (sauf pour <em>t</em> = −1, où son <em>x</em>² disparaît) :</p>
+    <p class="num" style="text-align:center">(1 + <em>t</em>³)<em>x</em>² + (1 − 2<em>t</em>³)<em>x</em> + (1 + <em>t</em>³) = 0</p>
+    <p lang="en">The line crosses the curve at up to two other points, and the formula for them contains the square
+    root of the discriminant, which is −3(1 + 4<em>t</em>³). The new points are rational only when that number is the
+    square of a fraction.</p>
+    <p lang="fr">La droite recoupe la courbe en deux autres points au plus, et leur formule contient la racine
+    carrée du discriminant, qui vaut −3(1 + 4<em>t</em>³). Les nouveaux points ne sont rationnels que si ce nombre
+    est le carré d'une fraction.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">A line through (1, 0) on the curve of cubes</p>
+      <p class="stage-title" lang="fr">Une droite passant par (1, 0) sur la courbe des cubes</p>
+      <div class="two">
+        <svg class="plot" id="cubicFig" viewBox="0 0 320 320" role="img"
+          aria-label="The curve x cubed plus y cubed equals 1 and the line through (1, 0) with the chosen slope, with their other crossing points."
+          data-fr-aria-label="La courbe x au cube plus y au cube égale 1 et la droite de pente choisie passant par (1, 0), avec leurs autres points de rencontre."></svg>
+        <div>
+          <div class="controls">
+            <label for="qT"><span lang="en">Slope <em>t</em></span><span lang="fr">Pente <em>t</em></span></label>
+            <input type="range" id="qT" min="1" max="16" step="1" value="8">
+            <span class="val" id="qTval"></span>
+          </div>
+          <div class="out" id="qOut"></div>
+        </div>
+      </div>
+      <p class="caption" lang="en">Proposition 5 of the written proof. Among the slopes of this slider, only
+      <em>t</em> = −1 gives another rational point, and it is (0, 1): the solution 0³ + 1³ = 1³, which has a zero in
+      it.</p>
+      <p class="caption" lang="fr">Proposition 5 de la preuve rédigée. Parmi les pentes de ce curseur, seule
+      <em>t</em> = −1 donne un autre point rationnel, et c'est (0, 1) : la solution 0³ + 1³ = 1³, qui contient un
+      zéro.</p>
+    </div>
+    <p lang="en">This is not a proof that cubes have no solution. It shows where the method of the circle stops:
+    on the circle every fraction slope lands on a rational point, and on the curve of cubes it does not. That no
+    fraction slope at all lands on a rational point with two positive coordinates is Fermat's theorem for cubes. It
+    needs another idea, and it is the subject of later episodes.</p>
+    <p lang="fr">Ce n'est pas une preuve que les cubes n'ont pas de solution. Cela montre où s'arrête la méthode du
+    cercle : sur le cercle, toute pente fractionnaire tombe sur un point rationnel, et sur la courbe des cubes ce
+    n'est pas le cas. Qu'aucune pente fractionnaire ne tombe sur un point rationnel à deux coordonnées strictement
+    positives, c'est le théorème de Fermat pour les cubes. Il demande une autre idée, et ce sera le sujet d'épisodes
+    à venir.</p>
+  </div></section>
+
+  <!-- ------------------------------------------------------------ 7 -->
+  <section class="step" id="story"><div class="col">
+    <span class="step-no" lang="en">Step 7</span>
+    <span class="step-no" lang="fr">Étape 7</span>
+    <h2 lang="en">The story, in thirteen dates</h2>
+    <h2 lang="fr">L'histoire, en treize dates</h2>
+    <p lang="en">Each line below names its source. Where historians are not sure, the line says so.</p>
+    <p lang="fr">Chaque ligne ci-dessous cite sa source. Là où les historiens ne sont pas sûrs, la ligne le dit.</p>
+    <div class="era" id="era"></div>
+    <p class="small" lang="en">Thirty-eight centuries on one line. Each mark is one of the dates below; the coloured
+    part is the wait between Fermat's note and the proof.</p>
+    <p class="small" lang="fr">Trente-huit siècles sur une ligne. Chaque repère est une des dates ci-dessous ; la
+    partie colorée est l'attente entre la note de Fermat et la preuve.</p>
+
+    <ol class="timeline" lang="en">
+      <li><span class="when">between 1800 and 1650 BC</span><span class="what">A clay tablet of whole-number triangles</span>
+        <p>The Babylonian tablet called Plimpton 322, kept at Columbia University, has fifteen rows of numbers. Two
+        of its columns are usually read as a side and the diagonal of right triangles with whole-number sides. Not all
+        historians agree, and what the tablet was for is still debated.
+        <span class="src">Source: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_Pythagoras/">MacTutor</a>.</span></p></li>
+      <li><span class="when">around 300 BC</span><span class="what">Euclid gives a rule</span>
+        <p>In the <em>Elements</em> (Book X, Lemma 1 before Proposition 29), Euclid shows how to find two square
+        numbers whose sum is a square. Very little is known about Euclid himself.
+        <span class="src">Sources: <a href="https://mathcs.clarku.edu/~djoyce/elements/bookX/propX29.html">the <em>Elements</em>, edition of D. E. Joyce</a>, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Euclid/">MacTutor</a>.</span></p></li>
+      <li><span class="when">probably the 3rd century AD</span><span class="what">Diophantus asks the question</span>
+        <p>In his <em>Arithmetica</em> (Book II, Problem 8), Diophantus splits a given square into two squares.
+        When he lived is uncertain by centuries.
+        <span class="src">Sources: <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/">MacTutor</a>, <a href="https://en.wikipedia.org/wiki/Fermat%27s_Last_Theorem">Wikipedia</a> (for the number of the problem).</span></p></li>
+      <li><span class="when">1621</span><span class="what">The book reaches Fermat</span>
+        <p>Claude-Gaspard Bachet publishes the <em>Arithmetica</em> in Greek with a Latin translation. This is the
+        edition Fermat studies.
+        <span class="src">Sources: <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/">MacTutor</a>, <a href="https://trinitycollegelibrarycambridge.wordpress.com/2018/10/03/fermats-last-theorem/">Trinity College Library</a>.</span></p></li>
+      <li class="key"><span class="when">the 1630s</span><span class="what">The note in the margin</span>
+        <p>Fermat writes his claim next to Problem 8. The year often given, 1637, is an estimate, and other accounts say about 1630. No general proof
+        by Fermat is known. One proof of his survives: the area of a right triangle with whole-number sides is never
+        a square, from which the case of fourth powers follows.
+        <span class="src">Sources: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>, <a href="https://trinitycollegelibrarycambridge.wordpress.com/2018/10/03/fermats-last-theorem/">Trinity College Library</a>, <a href="https://en.wikipedia.org/wiki/Fermat%27s_Last_Theorem">Wikipedia</a> (for 1637 and the number of the problem).</span></p></li>
+      <li><span class="when">1670</span><span class="what">The note is printed</span>
+        <p>Five years after Fermat's death, his son Samuel publishes in Toulouse an edition of the
+        <em>Arithmetica</em> with his father's notes. The claim becomes public.
+        <span class="src">Sources: <a href="https://trinitycollegelibrarycambridge.wordpress.com/2018/10/03/fermats-last-theorem/">Trinity College Library</a>, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/">MacTutor</a>.</span></p></li>
+      <li><span class="when">1753 to 1770</span><span class="what">Euler: cubes</span>
+        <p>Leonhard Euler writes to Goldbach in 1753 that he has a proof for cubes. The proof he publishes in 1770
+        contains a flaw, which arguments from his other works can mend.
+        <span class="src">Source: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>.</span></p></li>
+      <li><span class="when">early 19th century</span><span class="what">Sophie Germain: many exponents at once</span>
+        <p>Sophie Germain proves that when <em>n</em> and 2<em>n</em> + 1 are both prime, a solution for the
+        exponent <em>n</em> must have one of its three numbers divisible by <em>n</em>. It is the first result
+        on this list that handles many exponents at once.
+        <span class="src">Sources: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>, <a href="https://en.wikipedia.org/wiki/Fermat%27s_Last_Theorem">Wikipedia</a> (for the period).</span></p></li>
+      <li><span class="when">1825 and 1839</span><span class="what">Fifth and seventh powers</span>
+        <p>Dirichlet and Legendre settle the exponent 5 in 1825, and Gabriel Lamé the exponent 7 in 1839. One
+        exponent at a time cannot prove a claim about all of them.
+        <span class="src">Source: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>.</span></p></li>
+      <li><span class="when">1847</span><span class="what">Kummer: a new kind of number</span>
+        <p>In Paris, Lamé announces a general proof. It needs certain new numbers to factor into primes in only one
+        way, and Ernst Kummer had shown in 1844 that they do not. Kummer repairs this with his "ideal numbers" and
+        proves the claim for a whole family of prime exponents, the regular primes.
+        <span class="src">Source: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>.</span></p></li>
+      <li><span class="when">1955</span><span class="what">A question from another field</span>
+        <p>At a symposium in Tokyo and Nikko, Yutaka Taniyama asks questions about elliptic curves. With the work of
+        Goro Shimura and André Weil they become a conjecture, which links these curves to objects of a different
+        kind, the modular forms.
+        <span class="src">Sources: <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Taniyama/">MacTutor</a>, <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>.</span></p></li>
+      <li><span class="when">the 1980s</span><span class="what">The bridge to Fermat</span>
+        <p>Gerhard Frey connects the conjecture with Fermat's claim (the sources date this between 1982 and 1986), and
+        in 1986 Ken Ribet proves the connection: if the conjecture is true, so is Fermat's claim.
+        <span class="src">Sources: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>, <a href="https://en.wikipedia.org/wiki/Ribet%27s_theorem">Wikipedia</a>.</span></p></li>
+      <li class="key"><span class="when">1993 to 1995</span><span class="what">Wiles</span>
+        <p>On 23 June 1993 in Cambridge, Andrew Wiles announces a proof of the part of the conjecture that Fermat's
+        claim needs. In December he states that one step is missing. On 19 September 1994, after a year of work
+        helped by Richard Taylor, he finds the repair. The two articles appear in May 1995, about 358 years after 1637.
+        <span class="src">Sources: <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Wiles/">MacTutor</a>, <a href="https://annals.math.princeton.edu/1995/141-3"><em>Annals of Mathematics</em></a>.</span></p></li>
+    </ol>
+    <ol class="timeline" lang="fr">
+      <li><span class="when">entre 1800 et 1650 av. J.-C.</span><span class="what">Une tablette d'argile de triangles à côtés entiers</span>
+        <p>La tablette babylonienne appelée Plimpton 322, conservée à l'université Columbia, porte quinze lignes de
+        nombres. Deux de ses colonnes sont lues d'habitude comme un côté et la diagonale de triangles rectangles à
+        côtés entiers. Tous les historiens ne sont pas d'accord, et l'on débat encore de ce à quoi servait la tablette.
+        <span class="src">Source : <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Babylonian_Pythagoras/">MacTutor</a>.</span></p></li>
+      <li><span class="when">vers 300 av. J.-C.</span><span class="what">Euclide donne une règle</span>
+        <p>Dans les <em>Éléments</em> (livre X, lemme 1 avant la proposition 29), Euclide montre comment trouver
+        deux nombres carrés dont la somme est un carré. On sait très peu de choses sur Euclide lui-même.
+        <span class="src">Sources : <a href="https://mathcs.clarku.edu/~djoyce/elements/bookX/propX29.html">les <em>Éléments</em>, édition de D. E. Joyce</a>, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Euclid/">MacTutor</a>.</span></p></li>
+      <li><span class="when">probablement le III<sup>e</sup> siècle apr. J.-C.</span><span class="what">Diophante pose la question</span>
+        <p>Dans ses <em>Arithmétiques</em> (livre II, problème 8), Diophante partage un carré donné en deux carrés.
+        L'époque où il a vécu est incertaine à plusieurs siècles près.
+        <span class="src">Sources : <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/">MacTutor</a>, <a href="https://en.wikipedia.org/wiki/Fermat%27s_Last_Theorem">Wikipédia (en anglais)</a> (pour le numéro du problème).</span></p></li>
+      <li><span class="when">1621</span><span class="what">Le livre arrive jusqu'à Fermat</span>
+        <p>Claude-Gaspard Bachet publie les <em>Arithmétiques</em> en grec avec une traduction latine. C'est
+        l'édition que Fermat étudie.
+        <span class="src">Sources : <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/">MacTutor</a>, <a href="https://trinitycollegelibrarycambridge.wordpress.com/2018/10/03/fermats-last-theorem/">bibliothèque de Trinity College</a>.</span></p></li>
+      <li class="key"><span class="when">les années 1630</span><span class="what">La note dans la marge</span>
+        <p>Fermat écrit son affirmation à côté du problème 8. L'année qu'on donne souvent, 1637, est une
+        estimation, et d'autres récits disent vers 1630. On ne connaît aucune preuve générale de Fermat. Une preuve de lui nous est parvenue : l'aire
+        d'un triangle rectangle à côtés entiers n'est jamais un carré, d'où découle le cas des puissances
+        quatrièmes.
+        <span class="src">Sources : <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>, <a href="https://trinitycollegelibrarycambridge.wordpress.com/2018/10/03/fermats-last-theorem/">bibliothèque de Trinity College</a>, <a href="https://en.wikipedia.org/wiki/Fermat%27s_Last_Theorem">Wikipédia (en anglais)</a> (pour 1637 et le numéro du problème).</span></p></li>
+      <li><span class="when">1670</span><span class="what">La note est imprimée</span>
+        <p>Cinq ans après la mort de Fermat, son fils Samuel publie à Toulouse une édition des
+        <em>Arithmétiques</em> avec les notes de son père. L'affirmation devient publique.
+        <span class="src">Sources : <a href="https://trinitycollegelibrarycambridge.wordpress.com/2018/10/03/fermats-last-theorem/">bibliothèque de Trinity College</a>, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Fermat/">MacTutor</a>.</span></p></li>
+      <li><span class="when">de 1753 à 1770</span><span class="what">Euler : les cubes</span>
+        <p>Leonhard Euler écrit à Goldbach en 1753 qu'il a une preuve pour les cubes. La preuve qu'il publie en 1770
+        contient une faille, que des arguments de ses autres travaux permettent de réparer.
+        <span class="src">Source : <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>.</span></p></li>
+      <li><span class="when">début du XIX<sup>e</sup> siècle</span><span class="what">Sophie Germain : beaucoup d'exposants à la fois</span>
+        <p>Sophie Germain démontre que, lorsque <em>n</em> et 2<em>n</em> + 1 sont tous deux premiers, une solution
+        pour l'exposant <em>n</em> a forcément un de ses trois nombres divisible par <em>n</em>. C'est le premier
+        résultat de cette liste qui traite beaucoup d'exposants à la fois.
+        <span class="src">Sources : <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>, <a href="https://en.wikipedia.org/wiki/Fermat%27s_Last_Theorem">Wikipédia (en anglais)</a> (pour la période).</span></p></li>
+      <li><span class="when">1825 et 1839</span><span class="what">Puissances cinquièmes et septièmes</span>
+        <p>Dirichlet et Legendre règlent l'exposant 5 en 1825, et Gabriel Lamé l'exposant 7 en 1839. Un exposant
+        à la fois, on ne démontre pas une affirmation qui les concerne tous.
+        <span class="src">Source : <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>.</span></p></li>
+      <li><span class="when">1847</span><span class="what">Kummer : une nouvelle sorte de nombres</span>
+        <p>À Paris, Lamé annonce une preuve générale. Elle a besoin que certains nouveaux nombres se décomposent en
+        facteurs premiers d'une seule façon, et Ernst Kummer avait montré en 1844 que ce n'est pas le cas. Kummer
+        répare cela avec ses « nombres idéaux » et démontre l'affirmation pour toute une famille d'exposants
+        premiers, les nombres premiers réguliers.
+        <span class="src">Source : <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>.</span></p></li>
+      <li><span class="when">1955</span><span class="what">Une question venue d'un autre domaine</span>
+        <p>Lors d'un colloque à Tokyo et Nikko, Yutaka Taniyama pose des questions sur les courbes elliptiques.
+        Avec les travaux de Goro Shimura et d'André Weil, elles deviennent une conjecture, qui relie ces courbes à
+        des objets d'une autre nature, les formes modulaires.
+        <span class="src">Sources : <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Taniyama/">MacTutor</a>, <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>.</span></p></li>
+      <li><span class="when">les années 1980</span><span class="what">Le pont vers Fermat</span>
+        <p>Gerhard Frey relie la conjecture à l'affirmation de Fermat (les sources datent ce lien entre 1982 et 1986),
+        et Ken Ribet le démontre en 1986 : si la conjecture est vraie, l'affirmation de Fermat l'est aussi.
+        <span class="src">Sources : <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>, <a href="https://en.wikipedia.org/wiki/Ribet%27s_theorem">Wikipédia (en anglais)</a>.</span></p></li>
+      <li class="key"><span class="when">de 1993 à 1995</span><span class="what">Wiles</span>
+        <p>Le 23 juin 1993 à Cambridge, Andrew Wiles annonce une preuve de la partie de la conjecture dont
+        l'affirmation de Fermat a besoin. En décembre, il déclare qu'une étape manque. Le 19 septembre 1994, après un an de
+        travail avec l'aide de Richard Taylor, il trouve la réparation. Les deux articles paraissent en mai 1995, environ
+        358 ans après 1637.
+        <span class="src">Sources : <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Fermat's_last_theorem/">MacTutor</a>, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Wiles/">MacTutor</a>, <a href="https://annals.math.princeton.edu/1995/141-3"><em>Annals of Mathematics</em></a>.</span></p></li>
+    </ol>
+  </div></section>
+
+  <!-- ------------------------------------------------------------ 8 -->
+  <section class="step" id="machine-did"><div class="col">
+    <span class="step-no" lang="en">Step 8</span>
+    <span class="step-no" lang="fr">Étape 8</span>
+    <h2 lang="en">What the machine did</h2>
+    <h2 lang="fr">Ce qu'a fait la machine</h2>
+    <p lang="en">Nothing here is new mathematics. The formula for the triples is in Euclid, the line through the
+    circle is a classical argument, and Fermat's theorem is the work of Wiles and of the many people before him. The
+    status "proved" of this card describes only our own write-up of the case of squares.</p>
+    <p lang="fr">Rien de tout cela n'est nouveau en mathématiques. La formule des triplets est chez Euclide, la droite qui
+    traverse le cercle est un argument classique, et le théorème de Fermat est l'œuvre de Wiles et de tous ceux qui
+    l'ont précédé. Le statut « démontré » de cette carte ne décrit que notre propre rédaction du cas des carrés.</p>
+    <p lang="en">The owner of this repository chose the subject and the form: a series on Fermat's theorem, a 3D
+    scene, a history section. In one working session with him, Claude Fable 5.2 wrote the proof, its verification
+    script, the 3D scene and this card. Claude Sonnet 5.5 searched the sources of the history section and translated
+    the written proof. Independent reviewers on Claude Opus 5.5 and Claude Sonnet 5.5, with no sight of the
+    author's reasoning, then checked the proof, the card against the proof, and the French against the English. No
+    mathematician has reviewed any of it.</p>
+    <p lang="fr">Le propriétaire de ce dépôt a choisi le sujet et la forme : une série sur le théorème de Fermat,
+    une scène en 3D, une partie historique. Au cours d'une session de travail avec lui, Claude Fable 5.2 a écrit la
+    preuve, son script de vérification, la scène en 3D et cette carte. Claude Sonnet 5.5 a cherché les sources de la
+    partie historique et traduit la preuve rédigée. Des relecteurs indépendants, sur Claude Opus 5.5 et Claude
+    Sonnet 5.5, sans voir le raisonnement de l'auteur, ont ensuite contrôlé la preuve, la carte par rapport à la
+    preuve, et le français par rapport à l'anglais. Aucun mathématicien n'a relu quoi que ce soit.</p>
+
+    <div class="stats" id="stats"></div>
+    <p class="small" lang="en">The figures cover the work on this episode: proof, scene, card, history research,
+    translation and reviews. They leave out the earlier conversation that set the direction of the series.</p>
+    <p class="small" lang="fr">Les chiffres couvrent le travail sur cet épisode : preuve, scène, carte, recherche
+    historique, traduction et relectures. Ils laissent de côté la conversation qui a fixé auparavant l'orientation
+    de la série.</p>
+  </div></section>
+
+  <!-- ------------------------------------------------------------ 9 -->
+  <section class="step" id="check"><div class="col">
+    <span class="step-no" lang="en">Step 9</span>
+    <span class="step-no" lang="fr">Étape 9</span>
+    <h2 lang="en">Check that you followed</h2>
+    <h2 lang="fr">Vérifiez que vous avez suivi</h2>
+
+    <details class="q">
+      <summary><span lang="en">Which triple do <em>m</em> = 4 and <em>n</em> = 1 give?</span><span lang="fr">Quel triplet donnent <em>m</em> = 4 et <em>n</em> = 1 ?</span></summary>
+      <p lang="en">(4² − 1², 2 × 4 × 1, 4² + 1²) = (15, 8, 17). Check: 225 + 64 = 289 = 17².</p>
+      <p lang="fr">(4² − 1², 2 × 4 × 1, 4² + 1²) = (15, 8, 17). Vérification : 225 + 64 = 289 = 17².</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Why can the first two numbers of a triple with no common factor not both be odd?</span><span lang="fr">Pourquoi les deux premiers nombres d'un triplet sans facteur commun ne peuvent-ils pas être tous deux impairs ?</span></summary>
+      <p lang="en">The square of an odd number leaves the remainder 1 when divided by 4. Two of them add up to a
+      number that leaves the remainder 2. A square leaves 0 (even number) or 1 (odd number), never 2.</p>
+      <p lang="fr">Le carré d'un nombre impair a pour reste 1 dans la division par 4. La somme de deux tels carrés
+      a pour reste 2. Un carré a pour reste 0 (nombre pair) ou 1 (nombre impair), jamais 2.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Drop a hypothesis: what do <em>m</em> = 5 and <em>n</em> = 3, both odd, give?</span><span lang="fr">Retirez une hypothèse : que donnent <em>m</em> = 5 et <em>n</em> = 3, tous deux impairs ?</span></summary>
+      <p lang="en">(16, 30, 34). The equation still holds, but the three numbers are even: it is twice (8, 15, 17),
+      whose even number comes first. The hypothesis "one even, one odd" is what makes the formula give each triple
+      with no common factor once, and nothing else.</p>
+      <p lang="fr">(16, 30, 34). L'égalité tient toujours, mais les trois nombres sont pairs : c'est le double de
+      (8, 15, 17), dont le nombre pair vient en premier. L'hypothèse « l'un pair, l'autre impair » est ce qui fait
+      que la formule donne chaque triplet sans facteur commun une seule fois, et rien d'autre.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">6³ + 8³ = 728 and 9³ = 729. Is (6, 8, 9) a counterexample to Fermat? Would finding no solution up to a billion prove him right?</span><span lang="fr">6³ + 8³ = 728 et 9³ = 729. Le triplet (6, 8, 9) est-il un contre-exemple à Fermat ? Ne trouver aucune solution jusqu'à un milliard lui donnerait-il raison ?</span></summary>
+      <p lang="en">No, twice. A counterexample needs an exact equality, and 728 is not 729. And a search, however
+      long, covers a finite part of the grid: it says nothing about the numbers beyond. Fermat's claim is about all
+      of them, so it needs a proof.</p>
+      <p lang="fr">Non, deux fois. Un contre-exemple demande une égalité exacte, et 728 n'est pas 729. Et une
+      recherche, aussi longue soit-elle, couvre une partie finie de la grille : elle ne dit rien des nombres situés
+      au-delà. L'affirmation de Fermat les concerne tous : il lui faut une preuve.</p>
+    </details>
+  </div></section>
+
+  <section class="step" id="go-further"><div class="col">
+    <span class="step-no" lang="en">Go further</span>
+    <span class="step-no" lang="fr">Pour aller plus loin</span>
+    <h2 lang="en">The proof itself, and what comes next</h2>
+    <h2 lang="fr">La preuve elle-même, et la suite</h2>
+    <ul lang="en">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/fermat-0-the-margin/proof.md">The written proof</a>:
+      two lemmas, Theorem 1 (all the triples), and Propositions 3 to 5 (the curves, and the line on the curve of
+      cubes).</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/fermat-0-the-margin/scripts/verify.py">The verification script</a>:
+      Python, no dependency, exact arithmetic, a few seconds.</li>
+      <li>The proof of Fermat's theorem: A. Wiles, "Modular elliptic curves and Fermat's Last Theorem",
+      <em>Annals of Mathematics</em> 141 (1995), <a href="https://doi.org/10.2307/2118559">doi:10.2307/2118559</a>, and
+      R. Taylor and A. Wiles, "Ring-theoretic properties of certain Hecke algebras", same volume,
+      <a href="https://doi.org/10.2307/2118560">doi:10.2307/2118560</a>.</li>
+      <li><strong>Next episode:</strong> the one case Fermat proved himself, fourth powers, by a method he called
+      infinite descent.</li>
+    </ul>
+    <ul lang="fr">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/fermat-0-the-margin/proof.fr.md">La preuve rédigée</a> :
+      deux lemmes, le théorème 1 (tous les triplets) et les propositions 3 à 5 (les courbes, et la droite sur la
+      courbe des cubes).</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/fermat-0-the-margin/scripts/verify.py">Le script de vérification</a> :
+      Python, sans dépendance, arithmétique exacte, quelques secondes.</li>
+      <li>La preuve du théorème de Fermat : A. Wiles, « Modular elliptic curves and Fermat's Last Theorem »,
+      <em>Annals of Mathematics</em> 141 (1995), <a href="https://doi.org/10.2307/2118559">doi:10.2307/2118559</a>, et
+      R. Taylor et A. Wiles, « Ring-theoretic properties of certain Hecke algebras », même volume,
+      <a href="https://doi.org/10.2307/2118560">doi:10.2307/2118560</a>.</li>
+      <li><strong>Prochain épisode :</strong> le seul cas que Fermat a démontré lui-même, les puissances
+      quatrièmes, par une méthode qu'il appelait la descente infinie.</li>
+    </ul>
+  </div></section>
+</main>
+
+<footer class="page">
+  <span lang="en"><a href="../../">All problems</a> · Proofs here are written by language models and are not peer-reviewed unless
+  stated. Corrections are welcome through GitHub issues.</span>
+  <span lang="fr"><a href="../../">Tous les problèmes</a> · Les preuves présentées ici sont écrites par des modèles de
+  langage et ne sont pas relues par des pairs, sauf mention contraire. Les corrections sont bienvenues, dans les
+  issues GitHub.</span>
+</footer>
+
+<script>
+// Provenance figures of the work on this episode. tokens in millions, cost in US dollars, minutes of model time.
+// null means not measured yet.
+const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 24.8, cost: 26.71, minutes: 41 };
+
+(function () {
+  "use strict";
+  var C = window.Card, el = C.el, clear = C.clear, t = C.t;
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+
+  // ---------- small helpers ----------
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var r = a % b; a = b; b = r; } return a; }
+  function isSquare(n) { if (n < 0) return false; var r = Math.round(Math.sqrt(n)); return r * r === n; }
+  function grp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, C.lang === "fr" ? " " : ","); }
+  function minus(s) { return String(s).replace(/-/g, "−"); }
+  var SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+  function sup(n) { return String(n).split("").map(function (d) { return SUP[d]; }).join(""); }
+  function svg(tag, attrs) {
+    var node = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    for (var i = 2; i < arguments.length; i++) node.appendChild(document.createTextNode(arguments[i]));
+    return node;
+  }
+  function chipRow(box, values, current, onPick, label) {
+    clear(box);
+    values.forEach(function (v) {
+      var b = el("button.btn", { type: "button", "aria-pressed": String(v === current) }, label ? label(v) : String(v));
+      b.addEventListener("click", function () { onPick(v); });
+      box.appendChild(b);
+    });
+  }
+  function para() {
+    var p = el("p");
+    for (var i = 0; i < arguments.length; i++) {
+      var a = arguments[i];
+      if (a === null || a === undefined || a === false) continue;
+      p.appendChild(a instanceof Node ? a : document.createTextNode(String(a)));
+    }
+    return p;
+  }
+
+  // ---------- the mathematics, computed in the page ----------
+  // For the exponent n and the box 1..size: every (x, y, z) with x^n + y^n = z^n exactly, and for each pair
+  // x <= y the z (y < z <= size) that makes |x^n + y^n - z^n| smallest; a pair whose nearest z is outside the box
+  // is skipped. Exact: all numbers stay below 2^53.
+  function search(n, size) {
+    var pw = [0], i, x, y;
+    for (i = 1; i <= size + 1; i++) pw.push(Math.pow(i, n));
+    var rows = [];
+    for (x = 1; x <= size; x++) for (y = x; y <= size; y++) {
+      var s = pw[x] + pw[y];
+      var z0 = Math.round(Math.pow(s, 1 / n)), best = null;
+      for (var z = z0 - 1; z <= z0 + 1; z++) {
+        if (z <= y || z > size) continue;
+        var gap = s - pw[z];
+        if (best === null || Math.abs(gap) < Math.abs(best.gap)) best = { x: x, y: y, z: z, gap: gap };
+      }
+      if (best) rows.push(best);
+    }
+    rows.sort(function (a, b) { return Math.abs(a.gap) - Math.abs(b.gap) || a.z - b.z || a.x - b.x; });
+    return rows;
+  }
+  function bigPow(b, n) { return BigInt(b) ** BigInt(n); }
+
+  // ---------- header ----------
+  function notMeasured() { return t({ en: "not measured yet", fr: "pas encore mesuré" }); }
+  function renderBadges() {
+    var b = clear($("badges"));
+    b.appendChild(C.levelBadge(2));
+    b.appendChild(C.statusBadge("proved"));
+    b.appendChild(el("span.badge", t({ en: "known result", fr: "résultat connu" })));
+    b.appendChild(el("span.badge", t({ en: "Fermat's theorem itself: cited, not proved here", fr: "le théorème de Fermat lui-même : cité, non démontré ici" })));
+    var parts = [PROVENANCE.models];
+    parts.push(PROVENANCE.tokens === null ? t({ en: "tokens not measured yet", fr: "tokens pas encore mesurés" }) : C.tokens(PROVENANCE.tokens));
+    if (PROVENANCE.cost !== null) parts.push(C.usd(PROVENANCE.cost));
+    b.appendChild(el("span.badge", parts.join(" · ")));
+  }
+  function renderStats() {
+    var s = clear($("stats"));
+    function stat(k, v, note) { s.appendChild(el("div.stat", el("div.k", k), el("div.v", v), el("div.n", note))); }
+    stat(t({ en: "Models", fr: "Modèles" }), PROVENANCE.models,
+      t({ en: "Author on Fable; research, translation and reviews on Sonnet and Opus", fr: "Auteur sur Fable ; recherche, traduction et relectures sur Sonnet et Opus" }));
+    stat(t({ en: "Tokens", fr: "Tokens" }), PROVENANCE.tokens === null ? notMeasured() : C.tokens(PROVENANCE.tokens),
+      t({ en: "The session and its helpers", fr: "La session et ses assistants" }));
+    stat(t({ en: "Cost", fr: "Coût" }), PROVENANCE.cost === null ? notMeasured() : C.usd(PROVENANCE.cost),
+      t({ en: "Estimate at API list prices", fr: "Estimation au tarif public de l'API" }));
+    stat(t({ en: "Model time", fr: "Temps de modèle" }),
+      PROVENANCE.minutes === null ? notMeasured() : PROVENANCE.minutes + " minutes",
+      t({ en: "Of wall-clock time", fr: "De temps écoulé" }));
+  }
+
+  // =====================================================================================================
+  // Step 1: the theater
+  // =====================================================================================================
+  var theater = $("theater"), canvas = $("scene"), labelsBox = $("labels");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var L = window.innerWidth < 720 ? 28 : 40;          // the corner of the grid that is drawn: 1..L on each axis
+  var stage = window.Stage ? window.Stage.create(canvas) : null;
+  var solutions = {};                                   // exponent -> { hits, misses }
+  function solutionsFor(n) {
+    if (solutions[n]) return solutions[n];
+    var rows = search(n, L), hits = [], misses = [];
+    rows.forEach(function (r) {
+      if (r.gap === 0) { hits.push([r.x, r.y, r.z]); if (r.x !== r.y) hits.push([r.y, r.x, r.z]); }
+    });
+    // the nearest misses: the six smallest gaps, and every other dot that ties with the sixth
+    var limit = rows.length > 5 ? Math.abs(rows[5].gap) : Infinity;
+    if (n >= 3) rows.filter(function (r) { return Math.abs(r.gap) <= limit; }).slice(0, 16).forEach(function (r) {
+      misses.push([r.x, r.y, r.z]); if (r.x !== r.y) misses.push([r.y, r.x, r.z]);
+    });
+    solutions[n] = { hits: hits, misses: misses, best: rows[0] };
+    return solutions[n];
+  }
+
+  var scene = 0, shownN = 0, builtExp = 0, motion = !reduce, visible = false, raf = 0, last = 0, clock = 0;
+  var layer = {}, labelNodes = [];
+  // What each text of the scene shows. cam: yaw, pitch, distance (in grid units), then the point looked at.
+  // side: how far the subject is pushed away from the text, as a part of the half-width (positive: to the left).
+  var SCENES = [
+    { exp: 2, lattice: 1.0, surface: 0, hits: 0, rays: 0, near: 0, one: 0, side: 0, cam: [-2.2, 0.16, 0.62, 0.34, 0.34, 0.3], fog: [0.15, 1.25] },
+    { exp: 2, lattice: 0.5, surface: 0, hits: 0, rays: 0, near: 0, one: 1, side: 0.42, cam: [-1.05, 0.3, 0.6, 0.07, 0.09, 0.07], fog: [0.3, 1.6] },
+    { exp: 2, lattice: 0.3, surface: 1, hits: 1, rays: 0, near: 0, one: 0, side: -0.34, cam: [-1.6, 0.36, 2.3, 0.42, 0.42, 0.5], fog: [1.6, 4.6] },
+    { exp: 2, lattice: 0.22, surface: 0.7, hits: 1, rays: 1, near: 0, one: 0, side: 0.34, cam: [-1.25, 0.42, 2.2, 0.42, 0.42, 0.5], fog: [1.6, 4.6] },
+    { exp: 3, lattice: 0.3, surface: 1, hits: 1, rays: 1, near: 0, one: 0, side: -0.34, cam: [-1.6, 0.36, 2.3, 0.42, 0.42, 0.5], fog: [1.6, 4.6] },
+    { exp: 3, lattice: 0.3, surface: 0.8, hits: 1, rays: 1, near: 1, one: 0, side: 0.4, cam: [-1.3, 0.24, 0.95, 0.2, 0.22, 0.27], fog: [0.5, 2.4] },
+    { exp: 3, lattice: 0.9, surface: 0.8, hits: 1, rays: 1, near: 1, one: 0, side: 0, cam: [-2.36, 0.1, 0.85, 0.5, 0.5, 0.62], fog: [0.2, 1.7] }
+  ];
+  var KEYS = ["exp", "lattice", "surface", "hits", "rays", "near", "one", "side", "yaw", "pitch", "dist", "tx", "ty", "tz", "fn", "ff", "uy", "up"];
+  var cur = {}, target = {};
+  function sceneTarget(s) {
+    return { exp: s.exp, lattice: s.lattice, surface: s.surface, hits: s.hits, rays: s.rays, near: s.near, one: s.one, side: s.side,
+      yaw: s.cam[0], pitch: s.cam[1], dist: s.cam[2] * L, tx: s.cam[3] * L, ty: s.cam[4] * L, tz: s.cam[5] * L,
+      fn: s.fog[0] * L, ff: s.fog[1] * L, uy: 0, up: 0 };
+  }
+
+  // The surface x^p + y^p = z^p for x, y >= 0 and z <= L: half-lines from the corner over the curve
+  // x^p + y^p = 1. The exponent p may be a real number, so that the surface can move from one exponent to the next.
+  var NR = 20, NT = 56, surfIndex = null;
+  function buildSurface(p) {
+    var pos = new Float32Array((NR + 1) * (NT + 1) * 3), nor = new Float32Array((NR + 1) * (NT + 1) * 3), k = 0;
+    var e = 2 / p, i, j;
+    for (i = 0; i <= NR; i++) for (j = 0; j <= NT; j++) {
+      var r = L * i / NR, th = Math.PI / 2 * j / NT;
+      var u = Math.pow(Math.max(Math.cos(th), 0), e), v = Math.pow(Math.max(Math.sin(th), 0), e);
+      pos[k] = r * u; pos[k + 1] = r * v; pos[k + 2] = r;
+      var gx = Math.pow(u, p - 1), gy = Math.pow(v, p - 1), gl = Math.sqrt(gx * gx + gy * gy + 1);
+      nor[k] = gx / gl; nor[k + 1] = gy / gl; nor[k + 2] = -1 / gl;
+      k += 3;
+    }
+    if (!surfIndex) {
+      var idx = [];
+      for (i = 0; i < NR; i++) for (j = 0; j < NT; j++) {
+        var a = i * (NT + 1) + j, b = a + NT + 1;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+      surfIndex = new Uint16Array(idx);
+    }
+    // a light wire on the surface: half-lines from the corner, and the curves of constant height
+    var wp = [], wc = [];
+    function seg(a, b, alpha) {
+      wp.push(pos[a * 3], pos[a * 3 + 1], pos[a * 3 + 2], pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]);
+      wc.push(0.55, 0.68, 1, alpha, 0.55, 0.68, 1, alpha);
+    }
+    for (j = 0; j <= NT; j += 7) for (i = 0; i < NR; i++) seg(i * (NT + 1) + j, (i + 1) * (NT + 1) + j, 0.16);
+    for (i = 4; i <= NR; i += 4) for (j = 0; j < NT; j++) seg(i * (NT + 1) + j, i * (NT + 1) + j + 1, i === NR ? 0.5 : 0.2);
+    return { pos: pos, normal: nor, index: surfIndex, wire: { pos: new Float32Array(wp), color: new Float32Array(wc) } };
+  }
+  function dots(list, rgb, size, alpha, halo) {
+    var n = list.length * (halo ? 2 : 1);
+    var pos = new Float32Array(n * 3), col = new Float32Array(n * 4), siz = new Float32Array(n);
+    list.forEach(function (p, i) {
+      for (var h = 0; h < (halo ? 2 : 1); h++) {
+        var k = i * (halo ? 2 : 1) + h;
+        pos[k * 3] = p[0]; pos[k * 3 + 1] = p[1]; pos[k * 3 + 2] = p[2];
+        col[k * 4] = rgb[0]; col[k * 4 + 1] = rgb[1]; col[k * 4 + 2] = rgb[2]; col[k * 4 + 3] = h ? alpha * 0.28 : alpha;
+        siz[k] = h ? size * 3.4 : size;
+      }
+    });
+    return { pos: pos, color: col, size: siz };
+  }
+  var GOLD = [1, 0.82, 0.4], MISS = [1, 0.42, 0.3];
+
+  function fillSolutions(n) {
+    var s = solutionsFor(n);
+    layer.hits.set(dots(s.hits, GOLD, 0.62, 1, true));
+    layer.near.set(dots(s.misses, MISS, 0.62, 1, true));
+    // one half-line from the corner per solution with no common factor, to the edge of the box
+    var rp = [], rc = [];
+    s.hits.forEach(function (h) {
+      if (gcd(gcd(h[0], h[1]), h[2]) !== 1) return;
+      var k = L / h[2];
+      rp.push(0, 0, 0, h[0] * k, h[1] * k, h[2] * k);
+      rc.push(GOLD[0], GOLD[1], GOLD[2], 0.55, GOLD[0], GOLD[1], GOLD[2], 0.55);
+    });
+    layer.rays.set({ pos: new Float32Array(rp.length ? rp : [0, 0, 0, 0, 0, 0]), color: new Float32Array(rc.length ? rc : [0, 0, 0, 0, 0, 0, 0, 0]) });
+    layer.rays.count = rp.length / 3;
+  }
+
+  function setLabels() {
+    clear(labelsBox);
+    var list = [
+      { text: "x", pos: [L + 2, 0, 0], cls: "axis" }, { text: "y", pos: [0, L + 2, 0], cls: "axis" }, { text: "z", pos: [0, 0, L + 2], cls: "axis" }
+    ];
+    var n = Math.round(target.exp);
+    if (scene === 1 || scene === 2 || (scene >= 3 && n === 2)) list.push({ text: "(3, 4, 5)", pos: [3, 4, 5], cls: "gold" });
+    if (scene >= 3 && n === 2) {
+      list.push({ text: "(6, 8, 10)", pos: [6, 8, 10], cls: "gold" });
+      list.push({ text: "(5, 12, 13)", pos: [5, 12, 13], cls: "gold" });
+    }
+    if (scene >= 5 && n >= 3) solutionsFor(n).misses.slice(0, 4).forEach(function (m) {
+      if (m[0] <= m[1]) list.push({ text: "(" + m.join(", ") + ")", pos: m, cls: "miss" });
+    });
+    labelNodes = list.map(function (d) {
+      var node = el("span.theater-label." + d.cls, d.text);
+      labelsBox.appendChild(node);
+      return { node: node, pos: d.pos };
+    });
+  }
+  function placeLabels() {
+    labelNodes.forEach(function (l) {
+      var s = stage.project(l.pos);
+      l.node.style.opacity = s.visible ? "1" : "0";
+      l.node.style.transform = "translate(" + (s.x + 9).toFixed(1) + "px," + (s.y - 20).toFixed(1) + "px)";
+    });
+  }
+
+  function renderHud() {
+    var n = Math.round(target.exp);
+    chipRowTheater(n);
+    var s = stage ? solutionsFor(n) : null;
+    var eq = "x" + sup(n) + " + y" + sup(n) + " = z" + sup(n);
+    var count = s ? s.hits.length : 0;
+    $("readout").textContent = eq + " · " + (C.lang === "fr"
+      ? (count === 0 ? "aucun point de la grille sur la surface" : count + " points de la grille sur la surface")
+      : (count === 0 ? "no dot of the grid on the surface" : count + " dots of the grid on the surface"));
+    var m = $("motion");
+    m.textContent = motion ? t({ en: "Pause the movement", fr: "Arrêter le mouvement" }) : t({ en: "Resume the movement", fr: "Reprendre le mouvement" });
+    m.setAttribute("aria-pressed", String(!motion));
+    m.hidden = reduce;
+    var h = stage ? solutionsFor(2).hits.length : search(2, L).filter(function (r) { return r.gap === 0; }).reduce(function (a, r) { return a + (r.x === r.y ? 1 : 2); }, 0);
+    $("hits2").textContent = String(h); $("hits2fr").textContent = String(h);
+  }
+  function chipRowTheater(current) {
+    var box = clear($("expButtons"));
+    box.appendChild(el("span", t({ en: "Exponent", fr: "Exposant" })));
+    [2, 3, 4, 5, 6, 7].forEach(function (v) {
+      var b = el("button.theater-btn", { type: "button", "aria-pressed": String(v === current) }, String(v));
+      b.addEventListener("click", function () { target.exp = v; setLabels(); renderHud(); kick(); });
+      box.appendChild(b);
+    });
+  }
+
+  function applyScene(i) {
+    if (i === scene) return;
+    scene = i;
+    target = sceneTarget(SCENES[i]);                        // each text frames the scene again
+    setLabels(); renderHud(); kick();
+  }
+  function kick() { if (stage && !raf) raf = window.requestAnimationFrame(frame); }
+
+  function frame(now) {
+    raf = 0;
+    var dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
+    var k = reduce ? 1 : 1 - Math.exp(-dt * 2.4), moving = false;
+    KEYS.forEach(function (key) {
+      var d = target[key] - cur[key];
+      if (Math.abs(d) > 0.0015) { cur[key] += d * k; moving = true; } else cur[key] = target[key];
+    });
+    if (Math.abs(cur.exp - builtExp) > 0.0005) {
+      var s = buildSurface(cur.exp);
+      layer.surface.set({ pos: s.pos, normal: s.normal, index: s.index });
+      layer.wire.set(s.wire);
+      builtExp = cur.exp;
+    }
+    var n = Math.round(cur.exp);
+    if (n !== shownN) { shownN = n; fillSolutions(n); }
+    var whole = Math.max(0, 1 - 6 * Math.abs(cur.exp - n));       // 1 on a whole exponent, 0 in between
+    layer.lattice.alpha = cur.lattice;
+    layer.surface.alpha = cur.surface; layer.wire.alpha = cur.surface;
+    layer.hits.alpha = cur.hits * whole;
+    layer.rays.alpha = cur.rays * whole;
+    layer.near.alpha = cur.near * whole * (n >= 3 ? 1 : 0);
+    layer.one.alpha = cur.one; layer.path.alpha = cur.one;
+    if (motion && !reduce) clock += dt;
+    var aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight), narrow = Math.max(1, 0.95 / aspect);
+    stage.camera.yaw = cur.yaw + cur.uy + 0.16 * Math.sin(clock * 0.21);
+    stage.camera.pitch = Math.max(-1.2, Math.min(1.35, cur.pitch + cur.up + 0.04 * Math.sin(clock * 0.13)));
+    stage.camera.dist = cur.dist * narrow;
+    // on a wide screen the text sits on one side: look a little to the other side of the subject
+    var off = aspect > 1.15 ? cur.side * stage.camera.dist * Math.tan(stage.camera.fov / 2) * aspect : 0;
+    // on a narrow screen the text sits at the bottom: look a little below the subject, which moves up
+    var lift = aspect > 1.15 ? 0 : 0.3 * stage.camera.dist * Math.tan(stage.camera.fov / 2);
+    stage.camera.target = [cur.tx - Math.sin(stage.camera.yaw) * off, cur.ty + Math.cos(stage.camera.yaw) * off, cur.tz - lift];
+    stage.fog.near = cur.fn * narrow; stage.fog.far = cur.ff * narrow;
+    stage.render();
+    placeLabels();
+    if (visible && (moving || (motion && !reduce))) kick(); else last = 0;
+  }
+
+  function initTheater() {
+    if (!stage) { theater.classList.add("no-gl"); renderHud(); return; }
+    // the grid: one dot for each (x, y, z) with 1 <= x, y, z <= L
+    var count = L * L * L, pos = new Float32Array(count * 3), col = new Float32Array(count * 4), siz = new Float32Array(count), k = 0;
+    for (var x = 1; x <= L; x++) for (var y = 1; y <= L; y++) for (var z = 1; z <= L; z++) {
+      pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
+      col[k * 4] = 0.62; col[k * 4 + 1] = 0.72; col[k * 4 + 2] = 1; col[k * 4 + 3] = 0.5;
+      siz[k] = 0.15; k++;
+    }
+    var s = buildSurface(2);
+    builtExp = 2;
+    layer.surface = stage.mesh({ pos: s.pos, normal: s.normal, index: s.index, color: [0.36, 0.5, 1, 0.34] });
+    layer.wire = stage.lines(s.wire);
+    // the three edges of the corner
+    var ax = [0, 0, 0, L + 1, 0, 0, 0, 0, 0, 0, L + 1, 0, 0, 0, 0, 0, 0, L + 1], ac = [];
+    for (var i = 0; i < 6; i++) ac.push(0.7, 0.75, 0.9, 0.45);
+    layer.axes = stage.lines({ pos: new Float32Array(ax), color: new Float32Array(ac) });
+    layer.rays = stage.lines({ pos: new Float32Array(6), color: new Float32Array(8) });
+    // 3 east, 4 north, 5 up
+    var path = [0, 0, 0, 3, 0, 0, 3, 0, 0, 3, 4, 0, 3, 4, 0, 3, 4, 5], pc = [];
+    for (i = 0; i < 6; i++) pc.push(1, 1, 1, 0.9);
+    layer.path = stage.lines({ pos: new Float32Array(path), color: new Float32Array(pc) });
+    layer.lattice = stage.points({ pos: pos, color: col, size: siz });
+    layer.hits = stage.points(dots([], GOLD, 0.6, 1, true));
+    layer.near = stage.points(dots([], MISS, 0.6, 1, true));
+    layer.one = stage.points(dots([[3, 4, 5]], GOLD, 0.5, 1, true));
+
+    target = sceneTarget(SCENES[0]);
+    KEYS.forEach(function (key) { cur[key] = target[key]; });
+    shownN = 2; fillSolutions(2);
+    setLabels(); renderHud();
+
+    stage.enableDrag(function (dyaw, dpitch) {
+      cur.uy += dyaw; target.uy = cur.uy;
+      cur.up = Math.max(-0.9, Math.min(0.9, cur.up + dpitch)); target.up = cur.up;
+      kick();
+    });
+    $("motion").addEventListener("click", function () { motion = !motion; renderHud(); kick(); });
+    window.addEventListener("resize", kick);
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        if (visible) kick();
+      }).observe(theater);
+      new IntersectionObserver(function (entries) {
+        document.body.classList.toggle("in-theater", entries[0].isIntersecting);
+      }, { rootMargin: "-45% 0px -45% 0px" }).observe(theater);
+      var steps = Array.prototype.slice.call(theater.querySelectorAll(".theater-step"));
+      var stepWatch = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) applyScene(steps.indexOf(entry.target)); });
+      }, { rootMargin: "-50% 0px -50% 0px" });
+      steps.forEach(function (step) { stepWatch.observe(step); });
+    } else { visible = true; }
+    kick();
+  }
+
+  // =====================================================================================================
+  // Step 2: the search
+  // =====================================================================================================
+  var fExp = 3, fN = 30;
+  function renderFinder() {
+    chipRow($("fExp"), [2, 3, 4, 5], fExp, function (v) { fExp = v; renderFinder(); });
+    $("fNval").textContent = String(fN);
+    var rows = search(fExp, fN), exact = rows.filter(function (r) { return r.gap === 0; });
+    var pairs = fN * (fN + 1) / 2, out = clear($("fOut")), e = sup(fExp);
+    out.appendChild(para(t({
+      en: "Pairs x ≤ y tried, with numbers up to " + fN + ": " + grp(pairs) + ".",
+      fr: "Paires x ≤ y essayées, avec des nombres jusqu'à " + fN + " : " + grp(pairs) + "."
+    })));
+    if (exact.length) {
+      out.appendChild(para(el("span.ok", "✓ " + t({
+        en: exact.length + " exact solutions of x" + e + " + y" + e + " = z" + e,
+        fr: exact.length + " solutions exactes de x" + e + " + y" + e + " = z" + e
+      }))));
+    } else {
+      out.appendChild(para(el("span.no", "✗ " + t({
+        en: "no exact solution of x" + e + " + y" + e + " = z" + e,
+        fr: "aucune solution exacte de x" + e + " + y" + e + " = z" + e
+      })), rows.length ? t({
+        en: " in this range. The closest miss is off by " + grp(Math.abs(rows[0].gap)) + ".",
+        fr: " dans cet intervalle. L'écart le plus petit vaut " + grp(Math.abs(rows[0].gap)) + "."
+      }) : ""));
+    }
+    var table = clear($("fTable"));
+    table.appendChild(el("thead", el("tr",
+      el("th", "(x, y, z)"), el("th.num", "x" + e + " + y" + e), el("th.num", "z" + e),
+      el("th.num", t({ en: "difference", fr: "différence" })))));
+    var body = el("tbody");
+    rows.slice(0, 8).forEach(function (r) {
+      var s = bigPow(r.x, fExp) + bigPow(r.y, fExp), zz = bigPow(r.z, fExp), d = s - zz;
+      var diff = d === 0n ? el("span.ok", "✓ 0") : el("span.no", (d > 0n ? "+" : "−") + grp(d < 0n ? -d : d));
+      body.appendChild(el(r.gap === 0 ? "tr.hit" : "tr",
+        el("td.num", "(" + r.x + ", " + r.y + ", " + r.z + ")"), el("td.num", grp(s)), el("td.num", grp(zz)), el("td.num", diff)));
+    });
+    table.appendChild(body);
+  }
+
+  // =====================================================================================================
+  // Step 3: the curve x^n + y^n = 1 and its rational points
+  // =====================================================================================================
+  var sExp = 2, sZ = 30;
+  function renderSlice() {
+    chipRow($("sExp"), [2, 3, 4], sExp, function (v) { sExp = v; renderSlice(); });
+    $("sZval").textContent = String(sZ);
+    var fig = clear($("slice")), O = 44, W = 250;                    // origin and unit length, in pixels
+    function X(u) { return O + W * u; } function Y(v) { return 320 - O - W * v; }
+    fig.appendChild(svg("line", { class: "ax", x1: X(0), y1: Y(0), x2: X(1.08), y2: Y(0) }));
+    fig.appendChild(svg("line", { class: "ax", x1: X(0), y1: Y(0), x2: X(0), y2: Y(1.08) }));
+    fig.appendChild(svg("text", { x: X(1), y: Y(0) + 18, "text-anchor": "middle" }, "1"));
+    fig.appendChild(svg("text", { x: X(0) - 10, y: Y(1) + 4, "text-anchor": "end" }, "1"));
+    fig.appendChild(svg("text", { x: X(0) - 10, y: Y(0) + 18, "text-anchor": "end" }, "0"));
+    var d = "";
+    for (var i = 0; i <= 120; i++) {
+      var th = Math.PI / 2 * i / 120, u = Math.pow(Math.cos(th), 2 / sExp), v = Math.pow(Math.sin(th), 2 / sExp);
+      d += (i ? "L" : "M") + X(u).toFixed(1) + " " + Y(v).toFixed(1);
+    }
+    fig.appendChild(svg("path", { class: "curve", d: d }));
+    var e = sup(sExp);
+    fig.appendChild(svg("text", { class: "em", x: X(0.04), y: Y(1.08) + 4 }, "x" + e + " + y" + e + " = 1"));
+    // every solution with z <= sZ and no common factor gives one point (x/z, y/z)
+    var rows = search(sExp, sZ).filter(function (r) { return r.gap === 0 && gcd(gcd(r.x, r.y), r.z) === 1; }), n = 0;
+    rows.forEach(function (r) {
+      [[r.x, r.y], [r.y, r.x]].forEach(function (p) {
+        fig.appendChild(svg("circle", { class: "pt", cx: X(p[0] / r.z), cy: Y(p[1] / r.z), r: 4 })); n++;
+      });
+    });
+    if (sExp === 2) {
+      fig.appendChild(svg("line", { class: "ray", x1: X(0), y1: Y(0), x2: X(0.6), y2: Y(0.8), "stroke-dasharray": "4 4" }));
+      fig.appendChild(svg("text", { class: "em", x: X(0.4), y: Y(0.62), "text-anchor": "end" }, "(3/5, 4/5)"));
+    }
+    var out = clear($("sOut"));
+    out.appendChild(para(t({
+      en: "Solutions in whole numbers with no common factor and z up to " + sZ + ": ",
+      fr: "Solutions en nombres entiers sans facteur commun, avec z jusqu'à " + sZ + " : "
+    }), el("strong", String(n)), "."));
+    out.appendChild(para(n ? t({
+      en: "Each one is a rational point of the curve. The more you search, the more of them there are, all along the circle.",
+      fr: "Chacune est un point rationnel de la courbe. Plus on cherche, plus il y en a, tout le long du cercle."
+    }) : t({
+      en: "The search finds no rational point with two positive coordinates on this curve. Fermat's theorem says that there is none, however far you search.",
+      fr: "La recherche ne trouve sur cette courbe aucun point rationnel dont les deux coordonnées soient strictement positives. Le théorème de Fermat dit qu'il n'y en a aucun, aussi loin qu'on cherche."
+    })));
+  }
+
+  // =====================================================================================================
+  // Step 4: the line through (-1, 0)
+  // =====================================================================================================
+  var cM = 2, cN = 1;
+  function renderChord() {
+    $("cN").max = String(cM - 1);
+    if (cN > cM - 1) cN = cM - 1;
+    $("cN").value = String(cN); $("cMval").textContent = String(cM); $("cNval").textContent = String(cN);
+    var a = cM * cM - cN * cN, b = 2 * cM * cN, c = cM * cM + cN * cN, g = gcd(cM, cN), k = gcd(gcd(a, b), c);
+    var fig = clear($("chordFig")), R = 104, cx = 160, cy = 160;
+    function X(u) { return cx + R * u; } function Y(v) { return cy - R * v; }
+    fig.appendChild(svg("line", { class: "ax", x1: X(-1.35), y1: Y(0), x2: X(1.35), y2: Y(0) }));
+    fig.appendChild(svg("line", { class: "ax", x1: X(0), y1: Y(-1.35), x2: X(0), y2: Y(1.35) }));
+    fig.appendChild(svg("circle", { class: "curve", cx: cx, cy: cy, r: R }));
+    var tt = cN / cM, px = a / c, py = b / c;
+    fig.appendChild(svg("line", { class: "ray", x1: X(-1.3), y1: Y(-0.3 * tt), x2: X(1.3), y2: Y(2.3 * tt) }));
+    fig.appendChild(svg("circle", { class: "pt base", cx: X(-1), cy: Y(0), r: 5 }));
+    fig.appendChild(svg("text", { x: X(-1) - 8, y: Y(0) - 10, "text-anchor": "end" }, "(−1, 0)"));
+    fig.appendChild(svg("circle", { class: "pt", cx: X(px), cy: Y(py), r: 6 }));
+    fig.appendChild(svg("text", { class: "em", x: Math.min(X(px) + 14, 226), y: Y(py) + 20 }, "(" + a / k + "/" + c / k + ", " + b / k + "/" + c / k + ")"));
+    var out = clear($("cOut"));
+    out.appendChild(para(t({ en: "Slope: ", fr: "Pente : " }), el("strong.num", "t = " + cN + "/" + cM),
+      g > 1 ? t({ en: " (not in lowest terms: the same line as " + cN / g + "/" + cM / g + ")", fr: " (fraction non irréductible : la même droite que " + cN / g + "/" + cM / g + ")" }) : ""));
+    out.appendChild(para(t({ en: "Triple: ", fr: "Triplet : " }), el("span.big", "(" + a + ", " + b + ", " + c + ")")));
+    out.appendChild(para(el("span.num", a + "² + " + b + "² = " + grp(a * a) + " + " + grp(b * b) + " = " + grp(c * c) + " = " + c + "² "), el("span.ok", "✓")));
+    out.appendChild(para(k === 1 ? t({
+      en: "The three numbers have no common factor.",
+      fr: "Les trois nombres n'ont pas de facteur commun."
+    }) : (g === 1 ? t({
+      en: "m and n are both odd: the three numbers are even. It is twice (" + a / 2 + ", " + b / 2 + ", " + c / 2 + "), whose even number comes first.",
+      fr: "m et n sont tous deux impairs : les trois nombres sont pairs. C'est le double de (" + a / 2 + ", " + b / 2 + ", " + c / 2 + "), dont le nombre pair vient en premier."
+    }) : t({
+      en: "m and n have a common factor, so the three numbers do too: it is " + k + " times (" + a / k + ", " + b / k + ", " + c / k + ").",
+      fr: "m et n ont un facteur commun, donc les trois nombres aussi : c'est " + k + " fois (" + a / k + ", " + b / k + ", " + c / k + ")."
+    }))));
+  }
+
+  // =====================================================================================================
+  // Step 5: from a triple back to its slope
+  // =====================================================================================================
+  var bA = 20, bB = 21;
+  var SAMPLES = [[3, 4], [20, 21], [15, 8], [9, 12], [33, 56], [5, 6]];
+  function renderBack() {
+    var box = clear($("bChips"));
+    SAMPLES.forEach(function (sm) {
+      var b = el("button.btn", { type: "button", "aria-pressed": String(sm[0] === bA && sm[1] === bB) }, "a = " + sm[0] + ", b = " + sm[1]);
+      b.addEventListener("click", function () { bA = sm[0]; bB = sm[1]; $("bA").value = String(bA); $("bB").value = String(bB); renderBack(); });
+      box.appendChild(b);
+    });
+    var out = clear($("bOut"));
+    if (!(bA >= 1 && bB >= 1 && bA <= 100000 && bB <= 100000)) {
+      out.appendChild(para(t({ en: "Enter two whole numbers between 1 and 100,000.", fr: "Entrez deux nombres entiers entre 1 et 100 000." })));
+      return;
+    }
+    var s = bA * bA + bB * bB, c = Math.round(Math.sqrt(s));
+    if (c * c !== s) {
+      var lo = Math.floor(Math.sqrt(s));
+      out.appendChild(para(el("span.num", bA + "² + " + bB + "² = " + grp(s) + " "), el("span.no", "✗ " + t({
+        en: "not a square: it lies between " + lo + "² = " + grp(lo * lo) + " and " + (lo + 1) + "² = " + grp((lo + 1) * (lo + 1)) + ". No triple starts with these two numbers.",
+        fr: "pas un carré : il est compris entre " + lo + "² = " + grp(lo * lo) + " et " + (lo + 1) + "² = " + grp((lo + 1) * (lo + 1)) + ". Aucun triplet ne commence par ces deux nombres."
+      }))));
+      return;
+    }
+    var list = el("ol.recipe");
+    list.appendChild(el("li", el("span.num", bA + "² + " + bB + "² = " + grp(s) + " = " + c + "² "), el("span.ok", "✓ "),
+      t({ en: "(" + bA + ", " + bB + ", " + c + ") is a triple.", fr: "(" + bA + ", " + bB + ", " + c + ") est un triplet." })));
+    var k = gcd(gcd(bA, bB), c), a = bA / k, b = bB / k, cc = c / k;
+    list.appendChild(el("li", k === 1 ? t({ en: "The three numbers have no common factor.", fr: "Les trois nombres n'ont pas de facteur commun." })
+      : t({ en: "Common factor " + k + ": it is " + k + " times (" + a + ", " + b + ", " + cc + ").", fr: "Facteur commun " + k + " : c'est " + k + " fois (" + a + ", " + b + ", " + cc + ")." })));
+    var swapped = b % 2 === 1;
+    if (swapped) { var tmp = a; a = b; b = tmp; }
+    list.appendChild(el("li", swapped ? t({
+      en: "The even number comes first: exchange the first two numbers, to get (" + a + ", " + b + ", " + cc + ").",
+      fr: "Le nombre pair vient en premier : échangez les deux premiers nombres, pour obtenir (" + a + ", " + b + ", " + cc + ")."
+    }) : t({ en: "The even number, " + b + ", is in second place.", fr: "Le nombre pair, " + b + ", est en deuxième position." })));
+    var g = gcd(b, a + cc), n = b / g, m = (a + cc) / g;
+    list.appendChild(el("li", t({ en: "Slope: ", fr: "Pente : " }), el("span.num", "t = " + b + "/(" + a + " + " + cc + ") = " + b + "/" + (a + cc) + " = " + n + "/" + m),
+      t({ en: ", so m = " + m + " and n = " + n + ".", fr: ", donc m = " + m + " et n = " + n + "." })));
+    list.appendChild(el("li", el("span.num", "(" + m + "² − " + n + "², 2 × " + m + " × " + n + ", " + m + "² + " + n + "²) = (" + (m * m - n * n) + ", " + 2 * m * n + ", " + (m * m + n * n) + ") "),
+      el("span.ok", "✓ "), t({ en: "The recipe gives this triple back.", fr: "La recette redonne ce triplet." })));
+    if (swapped || k > 1) list.appendChild(el("li", t({
+      en: "To return to (" + bA + ", " + bB + ", " + c + "): " + (swapped ? "exchange the first two numbers" : "") + (swapped && k > 1 ? ", then " : "") + (k > 1 ? "multiply by " + k : "") + ".",
+      fr: "Pour revenir à (" + bA + ", " + bB + ", " + c + ") : " + (swapped ? "échangez les deux premiers nombres" : "") + (swapped && k > 1 ? ", puis " : "") + (k > 1 ? "multipliez par " + k : "") + "."
+    })));
+    out.appendChild(list);
+  }
+
+  // =====================================================================================================
+  // Step 6: a line through (1, 0) on x^3 + y^3 = 1
+  // =====================================================================================================
+  var qK = 8;                                            // the slope is t = -qK / 4
+  function cbrt(v) { return v < 0 ? -Math.pow(-v, 1 / 3) : Math.pow(v, 1 / 3); }
+  function renderCubic() {
+    var g = gcd(qK, 4), p = qK / g, q = 4 / g, tt = -p / q;      // t = -p/q in lowest terms
+    $("qTval").textContent = "−" + (q === 1 ? p : p + "/" + q);
+    var fig = clear($("cubicFig")), U = 78, cx = 130, cy = 172;
+    function X(u) { return cx + U * u; } function Y(v) { return cy - U * v; }
+    fig.appendChild(svg("line", { class: "ax", x1: 8, y1: Y(0), x2: 312, y2: Y(0) }));
+    fig.appendChild(svg("line", { class: "ax", x1: X(0), y1: 8, x2: X(0), y2: 312 }));
+    var d = "";
+    for (var i = 0; i <= 200; i++) {
+      var u = -1.55 + 3.95 * i / 200;
+      d += (i ? "L" : "M") + X(u).toFixed(1) + " " + Y(cbrt(1 - u * u * u)).toFixed(1);
+    }
+    fig.appendChild(svg("path", { class: "curve", d: d }));
+    fig.appendChild(svg("text", { class: "em", x: 14, y: 22 }, "x³ + y³ = 1"));
+    fig.appendChild(svg("line", { class: "ray", x1: X(-1.55), y1: Y(tt * (-2.55)), x2: X(2.4), y2: Y(tt * 1.4) }));
+    fig.appendChild(svg("circle", { class: "pt base", cx: X(1), cy: Y(0), r: 5 }));
+    fig.appendChild(svg("text", { x: X(1) + 8, y: Y(0) - 8 }, "(1, 0)"));
+    // (q^3 - p^3) x^2 + (q^3 + 2 p^3) x + (q^3 - p^3) = 0, discriminant D = 3 q^3 (4 p^3 - q^3)
+    var A = q * q * q - p * p * p, B = q * q * q + 2 * p * p * p, D = 3 * q * q * q * (4 * p * p * p - q * q * q);
+    var num = 3 * (4 * p * p * p - q * q * q), den = q * q * q, gg = gcd(num, den) || 1;
+    var disc = minus(num / gg) + (den / gg === 1 ? "" : "/" + den / gg);
+    var out = clear($("qOut"));
+    out.appendChild(para(t({ en: "Discriminant: ", fr: "Discriminant : " }), el("span.num", "−3(1 + 4t³) = " + disc)));
+    if (A === 0) {
+      fig.appendChild(svg("circle", { class: "pt", cx: X(0), cy: Y(1), r: 6 }));
+      fig.appendChild(svg("text", { class: "em", x: X(0) + 8, y: Y(1) - 8 }, "(0, 1)"));
+      out.appendChild(para(el("span.ok", "✓ "), t({
+        en: "For t = −1 the equation loses its x² and has one solution, x = 0. The line meets the curve at (0, 1), a rational point, but 0 is not a positive number.",
+        fr: "Pour t = −1, l'équation perd son x² et n'a qu'une solution, x = 0. La droite rencontre la courbe en (0, 1), un point rationnel, mais 0 n'est pas un nombre strictement positif."
+      })));
+    } else if (D < 0) {
+      out.appendChild(para(t({
+        en: "It is negative: the equation has no solution, and the line meets the curve nowhere else.",
+        fr: "Il est strictement négatif : l'équation n'a pas de solution, et la droite ne rencontre la courbe nulle part ailleurs."
+      })));
+    } else {
+      var r = Math.sqrt(D), x1 = (-B + r) / (2 * A), x2 = (-B - r) / (2 * A), rational = isSquare(D);
+      [x1, x2].forEach(function (x) {
+        fig.appendChild(svg("circle", { class: rational ? "pt" : "pt bad", cx: X(x), cy: Y(tt * (x - 1)), r: 6 }));
+      });
+      out.appendChild(para(rational ? el("span.ok", "✓ " + t({ en: "It is the square of a fraction: the two other points are rational.", fr: "C'est le carré d'une fraction : les deux autres points sont rationnels." }))
+        : el("span.no", "✗ " + t({ en: "It is not the square of a fraction.", fr: "Ce n'est pas le carré d'une fraction." }))));
+      out.appendChild(para(t({
+        en: "The two other points have x ≈ " + C.decimal(Math.min(x1, x2), 3).replace("-", "−") + " and x ≈ " + C.decimal(Math.max(x1, x2), 3).replace("-", "−") + (rational ? "." : ", two numbers that are not fractions."),
+        fr: "Les deux autres points ont pour abscisses x ≈ " + C.decimal(Math.min(x1, x2), 3).replace("-", "−") + " et x ≈ " + C.decimal(Math.max(x1, x2), 3).replace("-", "−") + (rational ? "." : ", deux nombres qui ne sont pas des fractions.")
+      })));
+      var hidden = [x1, x2].filter(function (x) {
+        var px = X(x), py = Y(tt * (x - 1));
+        return px < 0 || px > 320 || py < 0 || py > 320;
+      }).length;
+      if (hidden) out.appendChild(para(t(hidden === 1
+        ? { en: "One of them is outside the picture.", fr: "L'un d'eux est hors de l'image." }
+        : { en: "Both are outside the picture.", fr: "Tous deux sont hors de l'image." })));
+    }
+  }
+
+  // =====================================================================================================
+  // Step 7: thirty-eight centuries on one line
+  // =====================================================================================================
+  function renderEra() {
+    var box = clear($("era")), fig = svg("svg", { viewBox: "0 0 720 64", role: "img" });
+    fig.setAttribute("aria-label", t({
+      en: "A time line from 1800 BC to 1995 with one mark per date of the list. The marks from 1621 on are crowded at the right end.",
+      fr: "Une ligne du temps de 1800 av. J.-C. à 1995, avec un repère par date de la liste. Les repères à partir de 1621 sont serrés à l'extrémité droite."
+    }));
+    function X(year) { return 20 + 680 * (year + 1800) / 3795; }
+    fig.appendChild(svg("line", { class: "axis", x1: X(-1800), y1: 30, x2: X(1995), y2: 30 }));
+    fig.appendChild(svg("line", { class: "gap", x1: X(1637), y1: 30, x2: X(1995), y2: 30 }));
+    [-1800, -300, 250, 1621, 1637, 1670, 1770, 1810, 1825, 1847, 1955, 1986, 1995].forEach(function (year) {
+      fig.appendChild(svg("circle", { class: "mark", cx: X(year), cy: 30, r: 4 }));
+    });
+    function label(year, text, anchor) { fig.appendChild(svg("text", { x: X(year), y: 54, "text-anchor": anchor }, text)); }
+    label(-1800, t({ en: "1800 BC", fr: "1800 av. J.-C." }), "start");
+    label(-300, t({ en: "300 BC", fr: "300 av. J.-C." }), "middle");
+    label(250, t({ en: "3rd century", fr: "IIIᵉ siècle" }), "middle");
+    label(1995, "1621 → 1995", "end");
+    box.appendChild(fig);
+  }
+
+  // ---------- wiring ----------
+  $("fN").addEventListener("input", function () { fN = Number(this.value); renderFinder(); });
+  $("sZ").addEventListener("input", function () { sZ = Number(this.value); renderSlice(); });
+  $("cM").addEventListener("input", function () { cM = Number(this.value); renderChord(); });
+  $("cN").addEventListener("input", function () { cN = Number(this.value); renderChord(); });
+  $("qT").addEventListener("input", function () { qK = Number(this.value); renderCubic(); });
+  function readBack() {
+    var a = Number($("bA").value.trim()), b = Number($("bB").value.trim());
+    bA = Number.isInteger(a) ? a : 0; bB = Number.isInteger(b) ? b : 0;
+    renderBack();
+  }
+  $("bA").addEventListener("input", readBack);
+  $("bB").addEventListener("input", readBack);
+
+  function renderAll() {
+    renderBadges(); renderStats(); renderFinder(); renderSlice(); renderChord(); renderBack(); renderCubic(); renderEra();
+    if (stage) { setLabels(); renderHud(); kick(); } else renderHud();
+  }
+  renderAll();
+  initTheater();
+  C.onLang(renderAll);
+})();
+</script>
+</body>
+</html>

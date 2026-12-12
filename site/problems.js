@@ -95,5 +95,26 @@ window.PROBLEMS = [
     "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
     "tokens": 26.2,
     "cost": 15.47
+  },
+  {
+    "slug": "fermat-0-the-margin",
+    "title": {
+      "en": "The margin: squares that add up, cubes that never do",
+      "fr": "La marge : des carrés qui s'additionnent, des cubes jamais"
+    },
+    "hook": {
+      "en": "3² + 4² = 5²: two squares can add up to a square, in infinitely many ways, all given by one formula. Two cubes never add up to a cube: Fermat wrote it in a margin in the 1630s, and the proof came in 1995. Episode 0 of a series on Fermat's Last Theorem, with a 3D scene of the grid of whole numbers.",
+      "fr": "3² + 4² = 5² : deux carrés peuvent s'additionner en un carré, d'une infinité de façons, toutes données par une seule formule. Deux cubes ne s'additionnent jamais en un cube : Fermat l'a écrit dans une marge dans les années 1630, et la preuve est arrivée en 1995. Épisode 0 d'une série sur le dernier théorème de Fermat, avec une scène en 3D de la grille des nombres entiers."
+    },
+    "source": "Euclid, Elements, Book X",
+    "sourceUrl": "https://mathcs.clarku.edu/~djoyce/elements/bookX/propX29.html",
+    "domains": ["number-theory", "geometry"],
+    "status": "proved",
+    "known": true,
+    "level": 2,
+    "card": true,
+    "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
+    "tokens": 24.8,
+    "cost": 26.71
   }
 ];

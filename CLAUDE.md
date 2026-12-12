@@ -29,7 +29,8 @@ Shared by all problems:
   search and filters by field and by level; the filters are kept in the address (`?field=…&upto=…&q=…&sort=…`).
 - `site/card.css`, `site/card.js`: styles and helpers every card uses, including the language switch and the field
   tags. `site/problems.js`: one entry per problem, with its title and hook in both languages and its fields.
-  `site/favicon.svg`: the tab icon, linked by every page.
+  `site/favicon.svg`: the tab icon, linked by every page. `site/stage.css`, `site/stage.js`: the 3D "theater" a
+  card may use (plain WebGL, no dependency).
 - `docs/explanation-card.md`: how to write a card. Read it before writing or changing one.
 - `docs/daily-run.md`: the procedure of the unattended daily run (find, prove, explain, attack, publish), with the
   model of each phase and the gates a problem must pass before it reaches `main`. `docs/daily-log.md`: one line
@@ -125,9 +126,22 @@ Every problem gets one. The full procedure is in `docs/explanation-card.md`. The
 - Its figures are interactive and run on an example the reader can change. Numbers shown are computed in the page
   or come from the verification script.
 - It states its level, the status, and the provenance figures.
+- It may add a theater (a full-width 3D scene the reader scrolls through) when space carries the idea, and a history
+  section in which every date and fact names its source. Both are described in `docs/explanation-card.md`.
 - Before it is committed: look at it in a browser (both languages, light and dark, desktop and a 375 px wide
   screen, no console error), have an independent reader (fresh context) compare it with `proof.md`, and have another
   compare the French with the English.
+
+## Series
+
+A long proof can be explained in episodes: one folder per episode, `problems/<series>-<number>-<name>/`
+(`fermat-0-the-margin`), each a problem like any other, with its own statement, proof, status, level and card.
+
+- The status of an episode describes what its own `proof.md` proves. A theorem the series is about, and that an
+  episode only cites (Fermat's Last Theorem), is named as cited, with its reference, in the `README.md`, at the top
+  of `proof.md` and in the badges of the card. The series as a whole never takes a status.
+- The card's kicker names the series and the episode number, and its last section says what the next episode is
+  about.
 
 ## Provenance
 

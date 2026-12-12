@@ -38,6 +38,9 @@ Keep this order. Rename the steps to fit the problem.
    slightly, so that the reader finds out which hypothesis matters.
 8. **Go further.** Links to `proof.md`, the Lean file and the script.
 
+A card may open its steps with a theater and tell the history of the problem in a section before "What the machine
+did": see section 4b.
+
 Each part after the header is a `<section class="step" id="...">` holding a `.step-no` and an `<h2>` in each
 language. `site/card.js` builds the side menu from them: it appears in the left margin on wide screens once the
 reader reaches the first step, and marks the section being read. Nothing to write in the card for it; a short id
@@ -77,7 +80,48 @@ the home page filtered on that field.
 - The page works in light and dark, at 375 px wide without sideways scrolling, with the keyboard, and with reduced
   motion. An SVG figure has an `aria-label` that says what it shows.
 - Motion explains a change (a digit appears, a position is crossed out). It never loops, and nothing depends on
-  it.
+  it. The one exception is the slow movement of a theater (section 4b), which has a button to stop it.
+
+## 4b. Theater and history (optional)
+
+Two parts a card may add when the subject calls for them. The model to copy is
+`problems/fermat-0-the-margin/index.html`.
+
+**Theater.** A full-width 3D scene that stays in place while short texts scroll over it. Use one only when space
+carries the idea (a surface, a lattice, a shape that must be turned to be understood); a flat figure is better
+everywhere else.
+
+- Link `../../site/stage.css` and `../../site/stage.js` after the card files. `Stage.create(canvas)` gives points,
+  lines and translucent surfaces drawn as light on a dark background, an orbit camera, and `stage.project` to place
+  HTML labels. It is plain WebGL: nothing is loaded from the network.
+- The card's `<main>` takes the class `full`, and every part that is not the theater is wrapped in
+  `<div class="col">`, which keeps the usual reading width.
+- Markup: `<div class="theater">` holds a `.theater-sticky` (the canvas, a `.theater-labels` layer, a
+  `.theater-hud` with the controls) and a `.theater-steps` list of `.theater-step` blocks, each with one
+  `.theater-card`. An `IntersectionObserver` tells which step is at the middle of the screen; the scene moves to
+  the state of that step.
+- The theater is dark in both themes. Its texts are doubled in the two languages like the rest of the card, and the
+  labels drawn in the scene go through `Card.t`.
+- Each text of the scene says in words what the scene shows: a reader without WebGL gets the class `no-gl`, a note,
+  and loses nothing of the argument. The figures after the theater prove what the scene only shows.
+- The scene draws only while it is on screen. With reduced motion it jumps from state to state and does not drift.
+  The slow drift has a pause button. A touch that moves up or down scrolls the page (`touch-action: pan-y`), a touch
+  that moves sideways turns the scene, and the arrow keys turn it when the canvas has the focus.
+- Every dot the scene lights up is computed in the page (the points of the grid that satisfy the equation), never
+  placed by hand.
+
+**History.** A section that tells where the problem comes from, as a list of dates (`ol.timeline`, with `.when`,
+`.what`, a paragraph and a `.src` line; `li.key` marks the turning points).
+
+- Every entry names its source with a link, and a claim comes from a page that was actually read. Prefer a
+  reference history site or the original text to an encyclopedia article.
+- Where historians are not sure (a date, an attribution, an anecdote), the entry says so. Legends are told as
+  legends or left out.
+- A quotation from an old text is given in our own translation, marked as such. Print the original language only
+  for the words the sources agree on.
+- An image is a file stored in the problem's folder (`problems/<slug>/img/`), never a link to another site. It is
+  in the public domain or under a free licence, and its caption gives the author, the source page and the licence.
+  A portrait whose sitter or origin is doubtful is left out.
 
 ## 5. Two languages
 
