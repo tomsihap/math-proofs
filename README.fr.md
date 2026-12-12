@@ -107,4 +107,5 @@ Les preuves et les cartes d'explication de ce dépôt sont écrites par des mod�
 un second modèle ; sauf mention contraire, aucun mathématicien ne les a relues. Les coûts sont des estimations au
 tarif public de l'API. Les corrections sont bienvenues, dans les issues.
 
-Les textes et le code sont publiés sous licence MIT.
+Les textes et le code sont publiés sous licence MIT. Une image du dossier `img/` d'un problème garde sa propre
+licence, que donnent sa légende sur la carte et le README du problème.

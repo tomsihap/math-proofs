@@ -102,4 +102,5 @@ Proofs and explanation cards here are written by language models. They are revie
 peer-reviewed by a mathematician unless stated. The cost figures are estimates at API list prices. Corrections are
 welcome via issues.
 
-Text and code are released under the MIT license.
+Text and code are released under the MIT license. An image in the `img/` folder of a problem keeps its own
+licence, which its caption on the card and the README of the problem give.

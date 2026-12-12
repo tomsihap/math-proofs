@@ -100,6 +100,21 @@ la preuve.
 
 Aucun mathématicien et aucun historien n'a relu quoi que ce soit.
 
+## Images
+
+Les images de la partie historique sont dans [`img/`](img/). Elles viennent de Wikimedia Commons et ont été
+réduites. Chacune garde sa propre licence.
+
+| Fichier | Sujet | Auteur | Licence | Source |
+|---|---|---|---|---|
+| `plimpton-322.jpg` | la tablette Plimpton 322 | photographie, auteur inconnu | domaine public | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Plimpton_322.jpg) |
+| `fermat.jpg` | portrait traditionnellement donné comme celui de Pierre de Fermat | XVIIe siècle, auteur inconnu | domaine public | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pierre_de_Fermat.jpg) |
+| `diophantus-1670-fermat-note.jpg` | une page de l'édition de 1670 des *Arithmétiques*, avec la note de Fermat | imprimée à Toulouse en 1670 | domaine public | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Diophantus-II-8-Fermat.jpg) |
+| `euler.jpg` | Leonhard Euler | tableau de Jakob Emanuel Handmann, 1753 (Kunstmuseum de Bâle) | domaine public | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Leonhard_Euler.jpg) |
+| `germain.jpg` | Sophie Germain | portrait, auteur inconnu | domaine public | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Germain.jpeg) |
+| `kummer.jpg` | Ernst Kummer | photographie prise avant 1893, auteur inconnu | domaine public | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ernst_Eduard_Kummer_photo.jpg) |
+| `wiles-1995.jpg` | Andrew Wiles à Boston en 1995 | photographie de Klaus Barner | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Andrew_Wiles,_Boston_1995.JPG) |
+
 ## Provenance
 
 | | |

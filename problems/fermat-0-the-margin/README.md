@@ -92,6 +92,21 @@ checked the proof.
 
 No mathematician and no historian has reviewed any of this.
 
+## Images
+
+The images of the history section are in [`img/`](img/). They come from Wikimedia Commons and were reduced in size.
+Each keeps its own licence.
+
+| File | Subject | Author | Licence | Source |
+|---|---|---|---|---|
+| `plimpton-322.jpg` | the tablet Plimpton 322 | photograph, author unknown | public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Plimpton_322.jpg) |
+| `fermat.jpg` | portrait traditionally given as Pierre de Fermat | 17th century, author unknown | public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pierre_de_Fermat.jpg) |
+| `diophantus-1670-fermat-note.jpg` | a page of the 1670 edition of the *Arithmetica*, with Fermat's note | printed in Toulouse in 1670 | public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Diophantus-II-8-Fermat.jpg) |
+| `euler.jpg` | Leonhard Euler | painting by Jakob Emanuel Handmann, 1753 (Kunstmuseum Basel) | public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Leonhard_Euler.jpg) |
+| `germain.jpg` | Sophie Germain | portrait, author unknown | public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Germain.jpeg) |
+| `kummer.jpg` | Ernst Kummer | photograph taken before 1893, author unknown | public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ernst_Eduard_Kummer_photo.jpg) |
+| `wiles-1995.jpg` | Andrew Wiles in Boston in 1995 | photograph by Klaus Barner | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Andrew_Wiles,_Boston_1995.JPG) |
+
 ## Provenance
 
 | | |
