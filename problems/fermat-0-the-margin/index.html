@@ -1028,7 +1028,7 @@ const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 2
         var k = i * (halo ? 2 : 1) + h;
         pos[k * 3] = p[0]; pos[k * 3 + 1] = p[1]; pos[k * 3 + 2] = p[2];
         col[k * 4] = rgb[0]; col[k * 4 + 1] = rgb[1]; col[k * 4 + 2] = rgb[2]; col[k * 4 + 3] = h ? alpha * 0.28 : alpha;
-        siz[k] = h ? size * 3.4 : size;
+        siz[k] = h ? -size * 3.4 : size * 0.6;   // a negative size is a soft glow (site/stage.js)
       }
     });
     return { pos: pos, color: col, size: siz };
@@ -1158,8 +1158,8 @@ const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 2
     var count = L * L * L, pos = new Float32Array(count * 3), col = new Float32Array(count * 4), siz = new Float32Array(count), k = 0;
     for (var x = 1; x <= L; x++) for (var y = 1; y <= L; y++) for (var z = 1; z <= L; z++) {
       pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
-      col[k * 4] = 0.62; col[k * 4 + 1] = 0.72; col[k * 4 + 2] = 1; col[k * 4 + 3] = 0.5;
-      siz[k] = 0.15; k++;
+      col[k * 4] = 0.62; col[k * 4 + 1] = 0.72; col[k * 4 + 2] = 1; col[k * 4 + 3] = 0.8;
+      siz[k] = 0.09; k++;
     }
     var s = buildSurface(2);
     builtExp = 2;
@@ -1175,6 +1175,7 @@ const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 2
     for (i = 0; i < 6; i++) pc.push(1, 1, 1, 0.9);
     layer.path = stage.lines({ pos: new Float32Array(path), color: new Float32Array(pc) });
     layer.lattice = stage.points({ pos: pos, color: col, size: siz });
+    layer.lattice.maxSize = 5;   // near dots stay small and sharp: a large translucent disc looks out of focus
     layer.hits = stage.points(dots([], GOLD, 0.6, 1, true));
     layer.near = stage.points(dots([], MISS, 0.6, 1, true));
     layer.one = stage.points(dots([[3, 4, 5]], GOLD, 0.5, 1, true));

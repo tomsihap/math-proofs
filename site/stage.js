@@ -4,13 +4,15 @@
 //
 //   var stage = Stage.create(canvas);            // null when the browser has no WebGL
 //   var dots = stage.points({ pos, color, size });   // Float32Array: xyz per point, rgba per point, diameter
+//   dots.maxSize = 6;                                 // optional: largest width of a dot on screen, in CSS pixels
 //   var rays = stage.lines({ pos, color });           // two vertices per segment
 //   var skin = stage.mesh({ pos, normal, index, color: [r, g, b, a] });
 //   dots.alpha = 0.5; dots.set({ ... }); stage.camera.yaw = 1; stage.render();
 //   stage.project([x, y, z])  ->  { x, y, visible } in CSS pixels of the canvas
 //
 // Everything is drawn without a depth test, as light on a dark background: points and lines add up, a surface is
-// a pane of tinted glass. Distance is shown by fog and by the size of the points.
+// a pane of tinted glass. Distance is shown by fog and by the size of the points. A point is a disc with a sharp
+// edge; a negative diameter draws a soft glow of that width instead, to put a halo behind a point.
 (function () {
   "use strict";
 
@@ -39,19 +41,21 @@
   var POINT_VS =
     "attribute vec3 aPos; attribute vec4 aColor; attribute float aSize;" +
     "uniform mat4 uMVP; uniform vec3 uEye; uniform vec2 uFog; uniform float uScale; uniform float uAlpha;" +
-    "varying vec4 vColor; varying float vSize;" + FOG +
+    "uniform float uMaxSize; varying vec4 vColor; varying float vSize; varying float vSoft;" + FOG +
     "void main() { gl_Position = uMVP * vec4(aPos, 1.0);" +
     "  vColor = vec4(aColor.rgb, aColor.a * uAlpha * fog(aPos));" +
-    "  vSize = max(2.0, aSize * uScale / max(gl_Position.w, 0.001)); gl_PointSize = vSize; }";
-  // A dot is a disc with a sharp edge, smoothed over one pixel of the screen, and a faint glow around it. The disc
-  // fills 60% of the sprite, and the whole sprite when the dot is only a few pixels wide.
+    "  vSoft = step(aSize, 0.0);" +
+    "  vSize = clamp(abs(aSize) * uScale / max(gl_Position.w, 0.001), 2.0, mix(uMaxSize, 4096.0, vSoft));" +
+    "  gl_PointSize = vSize + 2.0 * (1.0 - vSoft); }";
+  // A dot is a disc with a sharp edge: vSize is its diameter in pixels of the screen, its sprite is two pixels
+  // wider, and the edge is smoothed over one pixel. A glow (negative diameter) fades from its centre to its rim
+  // and has no edge.
   var POINT_FS =
-    "precision mediump float; varying vec4 vColor; varying float vSize;" +
+    "precision mediump float; varying vec4 vColor; varying float vSize; varying float vSoft;" +
     "void main() { float d = length(gl_PointCoord * 2.0 - 1.0); if (d > 1.0) discard;" +
-    "  float aa = 2.0 / vSize; float rad = mix(max(1.0 - aa, 0.5), 0.6, clamp((vSize - 4.0) / 8.0, 0.0, 1.0));" +
-    "  float core = 1.0 - smoothstep(rad - aa, rad + aa, d);" +
-    "  float glow = 0.16 * (1.0 - d) * (1.0 - d) * (1.0 - core);" +
-    "  float a = vColor.a * (core + glow); gl_FragColor = vec4(vColor.rgb * a, a); }";
+    "  float px = d * (0.5 * vSize + 1.0 - vSoft); float disc = clamp(0.5 * vSize + 0.5 - px, 0.0, 1.0);" +
+    "  float glow = (1.0 - d * d) * (1.0 - d * d);" +
+    "  float a = vColor.a * mix(disc, glow, vSoft); gl_FragColor = vec4(vColor.rgb * a, a); }";
   var LINE_VS =
     "attribute vec3 aPos; attribute vec4 aColor;" +
     "uniform mat4 uMVP; uniform vec3 uEye; uniform vec2 uFog; uniform float uAlpha; varying vec4 vColor;" + FOG +
@@ -98,7 +102,7 @@
     var progs;
     try {
       progs = {
-        points: program(POINT_VS, POINT_FS, ["aPos", "aColor", "aSize"], ["uMVP", "uEye", "uFog", "uScale", "uAlpha"]),
+        points: program(POINT_VS, POINT_FS, ["aPos", "aColor", "aSize"], ["uMVP", "uEye", "uFog", "uScale", "uAlpha", "uMaxSize"]),
         lines: program(LINE_VS, LINE_FS, ["aPos", "aColor"], ["uMVP", "uEye", "uFog", "uAlpha"]),
         mesh: program(MESH_VS, MESH_FS, ["aPos", "aNormal"], ["uMVP", "uEye", "uFog", "uColor", "uAlpha"])
       };
@@ -122,7 +126,7 @@
     function refill(target, b, data) { gl.bindBuffer(target, b); gl.bufferData(target, data, gl.DYNAMIC_DRAW); }
 
     function layer(kind, data) {
-      var l = { kind: kind, alpha: 1, visible: true, count: 0, buffers: {} };
+      var l = { kind: kind, alpha: 1, visible: true, count: 0, buffers: {}, maxSize: 0 };
       l.set = function (d) {
         Object.keys(d).forEach(function (key) {
           if (key === "color" && kind === "mesh") { l.color = d.color; return; }
@@ -187,6 +191,7 @@
         layers.forEach(function (l) {
           if (l.kind !== kind || !l.visible || l.alpha <= 0.002 || !l.count) return;
           gl.uniform1f(p.u.uAlpha, l.alpha);
+          if (kind === "points") gl.uniform1f(p.u.uMaxSize, l.maxSize > 0 ? l.maxSize * canvas.width / Math.max(1, canvas.clientWidth) : 4096);
           bind(p.a.aPos, l.buffers.pos, 3);
           if (kind === "mesh") {
             bind(p.a.aNormal, l.buffers.normal, 3);
