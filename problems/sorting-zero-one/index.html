@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Testez avec des 0 et des 1, et vous aurez testé toutes les listes · math-proofs">Test with zeros and ones, and you have tested every list · math-proofs</title>
+<meta name="description" lang="en" content="Explanation card for the zero-one principle of sorting networks, high-school level: if a fixed list of compare-and-swap steps sorts every list of 0s and 1s, it sorts every list of numbers.">
+<meta name="description" lang="fr" content="Carte d'explication du principe du zéro-un pour les réseaux de tri, niveau lycée : si une suite fixée d'opérations « comparer et échanger » trie toutes les listes de 0 et de 1, elle trie toutes les listes de nombres.">
+<link rel="icon" type="image/svg+xml" href="../../site/favicon.svg">
+<link rel="stylesheet" href="../../site/card.css">
+<script src="../../site/card.js"></script>
+<script src="../../site/problems.js"></script>
+<style>
+  /* Figures specific to this card. Shared pieces live in site/card.css.
+     Colour roles: --r0 = answer 0 ("no"), --r1 = answer 1 ("yes"); --bad marks two values in the wrong order.
+     The digit, or a word, is always shown with the colour. */
+  .need { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0; }
+  .need > div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .need h3 { margin: 0 0 6px; font: 600 13px/1.3 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2); }
+  .need p { margin: 0; font-size: 15.5px; }
+  .stat .v.models { font-size: 18px; }
+
+  .inputs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .inputs label { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; color: var(--text-2); }
+  .inputs .field { width: 64px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+  .slider-row input[type="range"] { flex: 1 1 160px; min-width: 0; accent-color: var(--accent); }
+  .slider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .t-value { font: 600 18px/1.2 var(--mono); min-width: 3.6em; }
+
+  svg.net { width: 100%; max-width: 620px; height: auto; display: block; margin: 16px auto 0; }
+  svg.net .wire { stroke: var(--line); stroke-width: 2; }
+  svg.net .cmp { stroke: var(--text-2); stroke-width: 1.5; }
+  svg.net .cmp-dot { fill: var(--text-2); }
+  svg.net .cmp.swap { stroke: var(--text); stroke-width: 4; }
+  svg.net .cmp-dot.swap { fill: var(--text); }
+  svg.net .gone { stroke-dasharray: 3 4; opacity: 0.6; }
+  svg.net rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+  svg.net rect.bad { stroke: var(--bad); stroke-width: 2.5; }
+  svg.net text { font: 500 10.5px var(--sans); fill: var(--text-2); text-anchor: middle; }
+  svg.net text.val { font: 600 13px var(--mono); fill: var(--text); dominant-baseline: central; }
+  svg.net text.val.bad { fill: var(--bad); }
+
+  .vals { display: inline-flex; gap: 4px; vertical-align: middle; }
+  .nb {
+    min-width: 2.1em; padding: 3px 4px; text-align: center; border-radius: 8px;
+    font: 600 15px/1.4 var(--mono); border: 1.5px solid var(--line); background: var(--surface);
+  }
+  .nb.a0, .nb.a1 { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)); }
+  .nb.a0 { --c: var(--r0); }
+  .nb.a1 { --c: var(--r1); }
+  .nb.bad { border: 2.5px solid var(--bad); color: var(--bad); }
+
+  .road { border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--surface); margin-top: 12px; }
+  .road .lab { display: block; font: 600 13px/1.3 var(--sans); color: var(--text-2); margin-bottom: 8px; }
+  .road .path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .road .op { font-size: 13.5px; color: var(--text-2); white-space: nowrap; }
+  .agree { font: 600 15px/1.45 var(--sans); margin: 14px 0 0; }
+  .yes { color: var(--good); }
+  .no { color: var(--bad); }
+
+  table.data.lists td, table.data.lists th { padding-left: 6px; padding-right: 6px; }
+  table.data.lists .nb { min-width: 1.7em; font-size: 13.5px; padding: 2px 2px; }
+  table.data.lists .vals { gap: 2px; }
+  #binary tbody tr { cursor: pointer; }
+  #binary tbody tr:hover td { background: var(--surface-3); }
+  #binary td { font-family: var(--mono); }
+  #binary td span { white-space: nowrap; }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+  table.data tr.sel td { font-weight: 700; background: color-mix(in srgb, var(--r2) 12%, transparent); }
+
+  @media (max-width: 560px) {
+    .need { grid-template-columns: 1fr; }
+    .inputs .field { width: 56px; }
+    .nb { min-width: 1.9em; font-size: 14px; }
+    table.data { font-size: 13.5px; }
+    table.data th { letter-spacing: 0; white-space: normal; text-transform: none; }
+    table.data.lists { font-size: 12.5px; }
+    table.data.lists td, table.data.lists th { padding-left: 3px; padding-right: 3px; }
+    table.data.lists .nb { min-width: 1.45em; font-size: 12px; padding: 2px 1px; border-radius: 6px; }
+    table.data.lists .vals { gap: 1px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../">math-proofs</a>
+  <span class="topbar-actions">
+    <a lang="en" href="https://github.com/tomsihap/math-proofs/tree/main/problems/sorting-zero-one">Proof on GitHub</a>
+    <a lang="fr" href="https://github.com/tomsihap/math-proofs/blob/main/problems/sorting-zero-one/README.fr.md">Preuve sur GitHub</a>
+    <button class="lang-toggle" type="button"></button>
+    <button class="theme-toggle" type="button"></button>
+  </span>
+</header>
+
+<main>
+  <p class="small" style="margin:20px 0 0"><span lang="en">Explanation card</span><span lang="fr">Carte d'explication</span> · <a href="https://en.wikipedia.org/wiki/Sorting_network"><span lang="en">Wikipedia: Sorting network</span><span lang="fr">Wikipédia : Sorting network</span></a></p>
+  <div class="field-tags card-fields" id="fields" data-slug="sorting-zero-one"></div>
+  <h1 lang="en">Test with zeros and ones, and you have tested every list</h1>
+  <h1 lang="fr">Testez avec des 0 et des 1, et vous aurez testé toutes les listes</h1>
+  <p class="lede" lang="en">A small machine with 4 wires compares two numbers at a time and swaps them when they are
+  in the wrong order: it turns 3, 1, 4, 2 into 1, 2, 3, 4. To know whether it puts <em>every</em> list of 4 numbers in
+  order, it is enough to try the 16 lists made of 0s and 1s, and this card shows why.</p>
+  <p class="lede" lang="fr">Une petite machine à 4 fils compare deux nombres à la fois et les échange quand ils sont
+  dans le mauvais ordre : elle transforme 3, 1, 4, 2 en 1, 2, 3, 4. Pour savoir si elle remet en ordre <em>toutes</em>
+  les listes de 4 nombres, il suffit d'essayer les 16 listes formées de 0 et de 1, et cette carte montre pourquoi.</p>
+
+  <div class="badges" id="badges"></div>
+
+  <div class="need">
+    <div>
+      <h3 lang="en">What you need</h3>
+      <h3 lang="fr">Ce qu'il faut savoir</h3>
+      <p lang="en">Comparing two numbers (smaller, greater, equal) and reading a short list. Nothing else.</p>
+      <p lang="fr">Comparer deux nombres (plus petit, plus grand, égal) et lire une courte liste. Rien d'autre.</p>
+    </div>
+    <div>
+      <h3 lang="en">What you will learn</h3>
+      <h3 lang="fr">Ce que vous allez apprendre</h3>
+      <p lang="en">How a yes-or-no question turns any list of numbers into zeros and ones, and why a machine that
+      only compares cannot tell you anything that these zeros and ones do not.</p>
+      <p lang="fr">Comment une question à laquelle on répond par oui ou par non transforme n'importe quelle liste de
+      nombres en une liste de 0 et de 1, et pourquoi une machine qui ne fait que comparer ne peut rien vous apprendre
+      de plus que ce que ces 0 et ces 1 vous apprennent.</p>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ 1 -->
+  <section class="step" id="game">
+    <span class="step-no" lang="en">Step 1</span>
+    <span class="step-no" lang="fr">Étape 1</span>
+    <h2 lang="en">The game</h2>
+    <h2 lang="fr">Le jeu</h2>
+    <p lang="en">Draw four horizontal <strong>wires</strong>, numbered 0 to 3 from the top. Each one carries a
+    number. A <strong>comparator</strong> (0, 1) joins the wires 0 and 1: it looks at their two numbers and, if they
+    are in the wrong order, swaps them, so that the smaller one ends up on top. Otherwise it does nothing. A
+    <strong>sorting network</strong> is a list of comparators, fixed in advance, applied one after the other from left
+    to right.</p>
+    <p lang="fr">Tracez quatre <strong>fils</strong> horizontaux, numérotés de 0 à 3 à partir du haut. Chacun porte un
+    nombre. Un <strong>comparateur</strong> (0, 1) relie les fils 0 et 1 : il regarde leurs deux nombres et, s'ils sont
+    dans le mauvais ordre, les échange, pour que le plus petit se retrouve en haut. Sinon, il ne fait rien. Un
+    <strong>réseau de tri</strong> est une liste de comparateurs, fixée à l'avance, qu'on applique l'un après l'autre
+    de gauche à droite.</p>
+    <p lang="en">The network <strong>sorts</strong> a list if the numbers come out in order: never a larger one above a
+    smaller one. Equal numbers are fine. A comparator only swaps or leaves, so no number is ever lost or changed.</p>
+    <p lang="fr">Le réseau <strong>trie</strong> une liste si les nombres sortent dans l'ordre : jamais un plus grand
+    au-dessus d'un plus petit. Des nombres égaux ne posent aucun problème. Un comparateur ne fait qu'échanger ou
+    laisser en place : aucun nombre n'est jamais perdu ni modifié.</p>
+    <p lang="en">Our network has five comparators: (0,&nbsp;1), (2,&nbsp;3), (0,&nbsp;2), (1,&nbsp;3) and (1,&nbsp;2). We will compare it with
+    the same network without its last comparator.</p>
+    <p lang="fr">Notre réseau a cinq comparateurs : (0,&nbsp;1), (2,&nbsp;3), (0,&nbsp;2), (1,&nbsp;3) et (1,&nbsp;2). Nous le comparerons
+    au même réseau privé de son dernier comparateur.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Choose four numbers from 0 to 99</p>
+      <p class="stage-title" lang="fr">Choisissez quatre nombres de 0 à 99</p>
+      <div class="inputs">
+        <label><span lang="en">wire 0</span><span lang="fr">fil 0</span><input class="field" id="w0" inputmode="numeric" autocomplete="off" aria-label="Number on wire 0, from 0 to 99" data-fr-aria-label="Nombre sur le fil 0, de 0 à 99" value="3"></label>
+        <label><span lang="en">wire 1</span><span lang="fr">fil 1</span><input class="field" id="w1" inputmode="numeric" autocomplete="off" aria-label="Number on wire 1, from 0 to 99" data-fr-aria-label="Nombre sur le fil 1, de 0 à 99" value="1"></label>
+        <label><span lang="en">wire 2</span><span lang="fr">fil 2</span><input class="field" id="w2" inputmode="numeric" autocomplete="off" aria-label="Number on wire 2, from 0 to 99" data-fr-aria-label="Nombre sur le fil 2, de 0 à 99" value="4"></label>
+        <label><span lang="en">wire 3</span><span lang="fr">fil 3</span><input class="field" id="w3" inputmode="numeric" autocomplete="off" aria-label="Number on wire 3, from 0 to 99" data-fr-aria-label="Nombre sur le fil 3, de 0 à 99" value="2"></label>
+      </div>
+      <div class="row"><span class="small" lang="en">Try:</span><span class="small" lang="fr">Essayez :</span> <div class="chips" id="quick"></div></div>
+      <div class="row">
+        <button class="btn" id="full" type="button"><span lang="en">All five comparators</span><span lang="fr">Les cinq comparateurs</span></button>
+        <button class="btn" id="short" type="button"><span lang="en">Without the last one</span><span lang="fr">Sans le dernier</span></button>
+      </div>
+      <svg class="net" id="net" viewBox="0 0 360 200" role="img"></svg>
+      <p class="agree" id="net-verdict" role="status"></p>
+      <p class="caption" lang="en">A thick line is a comparator that swapped. The numbers and the network chosen here
+      are used in the figures below.</p>
+      <p class="caption" lang="fr">Un trait épais est un comparateur qui a échangé. Les nombres et le réseau choisis ici
+      servent dans les figures plus bas.</p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 2 -->
+  <section class="step" id="observed">
+    <span class="step-no" lang="en">Step 2</span>
+    <span class="step-no" lang="fr">Étape 2</span>
+    <h2 lang="en">The statement: 16 tests for infinitely many lists</h2>
+    <h2 lang="fr">L'énoncé : 16 essais pour une infinité de listes</h2>
+    <p lang="en">There is no end to the lists of 4 numbers, so trying them all is impossible. Lists made only of 0s
+    and 1s are another matter: each wire holds 0 or 1, so there are 2 × 2 × 2 × 2 = 16 of them. The
+    <strong>zero-one principle</strong> says:</p>
+    <p lang="fr">Il y a une infinité de listes de 4 nombres : impossible de les essayer toutes. Avec les listes formées
+    seulement de 0 et de 1, c'est une autre affaire : chaque fil porte 0 ou 1, il y en a donc 2 × 2 × 2 × 2 = 16. Le
+    <strong>principe du zéro-un</strong> dit ceci :</p>
+    <div class="callout">
+      <p lang="en">If a network sorts all the lists of 0s and 1s, then it sorts every list.</p>
+      <p lang="fr">Si un réseau trie toutes les listes de 0 et de 1, alors il trie toutes les listes.</p>
+    </div>
+    <p lang="en">This is a classical result. The Wikipedia article
+    <a href="https://en.wikipedia.org/w/index.php?title=Sorting_network&amp;oldid=1369584670">Sorting network</a>
+    states it in its section "Zero-one principle" and sketches the proof. For that section it cites a textbook,
+    Cormen, Leiserson and Rivest, <em>Introduction to Algorithms</em> (1990).</p>
+    <p lang="fr">C'est un résultat classique. L'article de Wikipédia
+    <a href="https://en.wikipedia.org/w/index.php?title=Sorting_network&amp;oldid=1369584670">Sorting network</a>
+    l'énonce dans sa section « Zero-one principle » et esquisse la preuve. Pour cette section, il cite un manuel,
+    Cormen, Leiserson et Rivest, <em>Introduction to Algorithms</em> (1990).</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">All 16 lists of zeros and ones, through both networks</p>
+      <p class="stage-title" lang="fr">Les 16 listes de 0 et de 1, à travers les deux réseaux</p>
+      <p class="small" style="margin:-6px 0 10px" lang="en">A list is written from wire 0 to wire 3: 0110 means 0, 1,
+      1, 0.</p>
+      <p class="small" style="margin:-6px 0 10px" lang="fr">Une liste s'écrit du fil 0 au fil 3 : 0110 signifie 0, 1,
+      1, 0.</p>
+      <div class="table-wrap">
+        <table class="data" id="binary">
+          <thead><tr><th lang="en">In</th><th lang="fr">Entrée</th><th lang="en">Out, all five</th><th lang="fr">Sortie, les cinq</th><th lang="en">Out, without the last</th><th lang="fr">Sortie, sans le dernier</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="agree" id="counts"></p>
+      <p class="caption" lang="en">Click a row to put that list on the wires in step 1. The page runs both networks to
+      fill the table.</p>
+      <p class="caption" lang="fr">Cliquez sur une ligne pour placer cette liste sur les fils de l'étape 1. La page fait
+      tourner les deux réseaux pour remplir le tableau.</p>
+    </div>
+
+    <p lang="en">The pattern fits: the network that sorts the 16 lists of zeros and ones also sorts the other lists
+    counted above, and the one that fails on some of the 16 fails on others too. But two networks are two examples.
+    The script of this repository goes further and checks every network on up to 4 wires: among all the different ways
+    such a network can behave (1, 2, 11 and 261 ways for 1, 2, 3 and 4 wires), exactly one sorts in each case, and the
+    statement holds for all of them. That still says nothing about 17 wires. A proof covers every number of wires at
+    once.</p>
+    <p lang="fr">Les résultats vont dans le même sens : le réseau qui trie les 16 listes de 0 et de 1 trie aussi les autres listes
+    comptées ci-dessus, et celui qui échoue sur certaines des 16 échoue aussi sur d'autres. Mais deux réseaux ne font
+    que deux exemples. Le script de ce dépôt va plus loin et vérifie tous les réseaux ayant jusqu'à 4 fils : parmi
+    toutes les façons différentes dont un tel réseau peut se comporter (1, 2, 11 et 261 façons pour 1, 2, 3 et 4
+    fils), une seule trie dans chaque cas, et l'énoncé est vrai pour toutes. Cela ne dit encore rien des réseaux à 17 fils.
+    Une preuve couvre d'un coup tous les nombres de fils.</p>
+    <p lang="en">Why bother? To test a network on 8 wires with the numbers 1 to 8 in every order takes 40,320 lists.
+    The zeros and ones are only 256. (This gain starts at 4 wires: with 1, 2 or 3 wires there are more lists of zeros
+    and ones than orders.)</p>
+    <p lang="fr">À quoi bon ? Tester un réseau à 8 fils avec les nombres de 1 à 8 dans tous les ordres demande 40 320
+    listes. Les listes de 0 et de 1 ne sont que 256. (Ce gain commence à 4 fils : avec 1, 2 ou 3 fils, il y a plus de
+    listes de 0 et de 1 que d'ordres.)</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 3 -->
+  <section class="step" id="idea">
+    <span class="step-no" lang="en">Step 3</span>
+    <span class="step-no" lang="fr">Étape 3</span>
+    <h2 lang="en">The one idea: ask a yes-or-no question</h2>
+    <h2 lang="fr">L'idée unique : poser une question à laquelle on répond par oui ou par non</h2>
+    <p lang="en">Pick a number <em>t</em>, the <strong>threshold</strong>. For each number of a list, ask: "is it
+    greater than <em>t</em>?" Write 1 for yes and 0 for no. With <em>t</em> = 2, the list 3, 1, 4, 2 becomes
+    1, 0, 1, 0. Any list of numbers turns into a list of zeros and ones.</p>
+    <p lang="fr">Choisissez un nombre <em>t</em>, le <strong>seuil</strong>. Pour chaque nombre d'une liste, demandez :
+    « est-il strictement plus grand que <em>t</em> ? » Écrivez 1 pour oui et 0 pour non. Avec <em>t</em> = 2, la liste
+    3, 1, 4, 2 devient 1, 0, 1, 0. N'importe quelle liste de nombres se transforme en une liste de 0 et de 1.</p>
+    <p lang="en">Now you can do two things with your list: run the network first and ask the question afterwards, or
+    ask the question first and run the network on the answers. Try it: the two roads always end on the same list.</p>
+    <p lang="fr">Vous pouvez maintenant faire deux choses avec votre liste : faire tourner le réseau d'abord et poser la
+    question ensuite, ou poser la question d'abord et faire tourner le réseau sur les réponses. Essayez : les deux
+    chemins aboutissent toujours à la même liste.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Two roads</p>
+      <p class="stage-title" lang="fr">Deux chemins</p>
+      <div class="slider-row">
+        <label for="t" lang="en">Threshold t:</label>
+        <label for="t" lang="fr">Seuil t :</label>
+        <input type="range" id="t" min="0" max="4" step="1" value="2" aria-label="The threshold t" data-fr-aria-label="Le seuil t">
+        <span class="t-value" id="t-value"></span>
+      </div>
+      <div id="roads"></div>
+      <p class="agree" id="roads-verdict" role="status"></p>
+    </div>
+
+    <div class="keyfact" lang="en">Asking "is it greater than <em>t</em>?" before the network or after it gives the
+      same list of zeros and ones.
+      <small>In the written proof this is Lemma 3, used with the threshold maps of Lemma 4.</small></div>
+    <div class="keyfact" lang="fr">Demander « est-il strictement plus grand que <em>t</em> ? » avant le réseau ou après
+      lui donne la même liste de 0 et de 1.
+      <small>Dans la preuve rédigée, c'est le lemme 3, utilisé avec les applications à seuil du lemme 4.</small></div>
+    <p lang="en">Seeing it on examples is not enough. The next two steps show why it must happen: first for one
+    comparator, then for a whole network.</p>
+    <p lang="fr">Le voir sur des exemples ne suffit pas. Les deux étapes suivantes montrent pourquoi cela se produit
+    forcément : d'abord pour un seul comparateur, puis pour un réseau entier.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 4 -->
+  <section class="step" id="comparator">
+    <span class="step-no" lang="en">Step 4</span>
+    <span class="step-no" lang="fr">Étape 4</span>
+    <h2 lang="en">One comparator does not mind the question</h2>
+    <h2 lang="fr">La question ne dérange pas un comparateur</h2>
+    <p lang="en">Take one comparator, with <em>x</em> on top and <em>y</em> below. The key fact about the question: a
+    bigger number never gets a smaller answer. If <em>x</em> ≤ <em>y</em> and <em>x</em> is greater than <em>t</em>,
+    then <em>y</em> is greater than <em>t</em> too. There are only two cases.</p>
+    <p lang="fr">Prenez un comparateur, avec <em>x</em> en haut et <em>y</em> en bas. Le fait essentiel à propos de la
+    question : un nombre plus grand ne reçoit jamais une réponse plus petite. Si <em>x</em> ≤ <em>y</em> et que
+    <em>x</em> est strictement plus grand que <em>t</em>, alors <em>y</em> est lui aussi strictement plus grand que
+    <em>t</em>. Il n'y a que deux cas.</p>
+    <ul lang="en">
+      <li><em>x</em> ≤ <em>y</em>: the comparator leaves the numbers. Their answers are already in order, so it leaves
+      the answers as well.</li>
+      <li><em>x</em> &gt; <em>y</em>: the comparator swaps the numbers. The answer of <em>x</em> is then at least the
+      answer of <em>y</em>. If it is 1 above 0, the comparator swaps the answers too. If the two answers are equal,
+      swapping them or not makes no difference.</li>
+    </ul>
+    <ul lang="fr">
+      <li><em>x</em> ≤ <em>y</em> : le comparateur laisse les nombres en place. Leurs réponses sont déjà dans l'ordre, il
+      laisse donc aussi les réponses en place.</li>
+      <li><em>x</em> &gt; <em>y</em> : le comparateur échange les nombres. La réponse de <em>x</em> est alors au moins
+      égale à celle de <em>y</em>. Si c'est un 1 au-dessus d'un 0, le comparateur échange aussi les réponses. Si les
+      deux réponses sont égales, les échanger ou non ne change rien.</li>
+    </ul>
+    <p lang="en">In both cases: compare then ask, or ask then compare, and you get the same two answers.</p>
+    <p lang="fr">Dans les deux cas : que l'on compare puis demande, ou que l'on demande puis compare, on obtient les deux mêmes réponses.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Pick a comparator of your run</p>
+      <p class="stage-title" lang="fr">Choisissez un comparateur de votre calcul</p>
+      <div class="chips" id="pick"></div>
+      <div class="row">
+        <button class="btn" id="t-down" type="button"><span lang="en">t − 1</span><span lang="fr">t − 1</span></button>
+        <span class="t-value" id="t-value2"></span>
+        <button class="btn" id="t-up" type="button"><span lang="en">t + 1</span><span lang="fr">t + 1</span></button>
+      </div>
+      <p class="small" id="pick-note" style="margin:10px 0 0"></p>
+      <div id="one"></div>
+      <p class="agree" id="one-verdict" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 5 -->
+  <section class="step" id="network">
+    <span class="step-no" lang="en">Step 5</span>
+    <span class="step-no" lang="fr">Étape 5</span>
+    <h2 lang="en">So a whole network does not mind either</h2>
+    <h2 lang="fr">Elle ne dérange donc pas non plus un réseau entier</h2>
+    <p lang="en">Run the network on your numbers and, next to it, on their answers. Before the first comparator, the
+    second list is made of the answers to the first one. The comparator keeps it that way (step 4). So it is still true
+    before the second comparator, which keeps it that way again, and so on to the end. In maths this is called a proof
+    by induction.</p>
+    <p lang="fr">Faites tourner le réseau sur vos nombres et, à côté, sur leurs réponses. Avant le premier comparateur,
+    la seconde liste est formée des réponses à la première. Le comparateur conserve cette propriété (étape 4). Elle est
+    donc encore vraie avant le deuxième comparateur, qui la conserve à son tour, et ainsi de suite jusqu'à la fin. En
+    mathématiques, on appelle cela une démonstration par récurrence.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Your run, comparator by comparator</p>
+      <p class="stage-title" lang="fr">Votre calcul, comparateur par comparateur</p>
+      <p class="small" id="stages-note" style="margin:-6px 0 10px"></p>
+      <div class="table-wrap">
+        <table class="data lists" id="stages">
+          <thead><tr><th lang="en">Stage</th><th lang="fr">Étape</th><th lang="en">Numbers</th><th lang="fr">Nombres</th><th lang="en">Their answers</th><th lang="fr">Leurs réponses</th><th lang="en">Run on the first answers</th><th lang="fr">Réseau sur les premières réponses</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="agree" id="stages-verdict"></p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 6 -->
+  <section class="step" id="failure">
+    <span class="step-no" lang="en">Step 6</span>
+    <span class="step-no" lang="fr">Étape 6</span>
+    <h2 lang="en">Any failure leaves a trace in zeros and ones</h2>
+    <h2 lang="fr">Tout échec laisse une trace dans les 0 et les 1</h2>
+    <p lang="en">Suppose a network gets some list wrong. In what comes out, two neighbouring wires are in the wrong
+    order: a larger number just above a smaller one. Choose <em>t</em> equal to the <strong>smaller</strong> of the
+    two. The larger one is greater than <em>t</em>: answer 1. The smaller one is not greater than itself: answer 0.</p>
+    <p lang="fr">Supposons qu'un réseau trie mal une liste. Dans ce qui sort, deux fils voisins sont dans le mauvais
+    ordre : un plus grand nombre juste au-dessus d'un plus petit. Choisissez <em>t</em> égal au <strong>plus
+    petit</strong> des deux. Le plus grand est strictement plus grand que <em>t</em> : réponse 1. Le plus petit n'est
+    pas strictement plus grand que lui-même : réponse 0.</p>
+    <p lang="en">By step 5, the answers of what comes out are exactly what the network produces from the answers of your
+    list. So this list of zeros and ones comes out with a 1 just above a 0: the network gets it wrong too.</p>
+    <p lang="fr">D'après l'étape 5, les réponses de ce qui sort sont exactement ce que le réseau produit à partir des
+    réponses de votre liste. Cette liste de 0 et de 1 sort donc avec un 1 juste au-dessus d'un 0 : le réseau la trie
+    mal, elle aussi.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Build the failing list of zeros and ones</p>
+      <p class="stage-title" lang="fr">Construisez la liste de 0 et de 1 qui échoue</p>
+      <p class="small" style="margin:-6px 0 10px" lang="en">This figure always uses your numbers with the network
+      without its last comparator, because the one with all five never fails.</p>
+      <p class="small" style="margin:-6px 0 10px" lang="fr">Cette figure utilise toujours vos nombres avec le réseau privé
+      de son dernier comparateur, parce que celui qui a les cinq n'échoue jamais.</p>
+      <div id="fail"></div>
+      <div class="table-wrap">
+        <table class="data lists" id="thresholds">
+          <thead><tr><th>t</th><th lang="en">Answers in</th><th lang="fr">Réponses en entrée</th><th lang="en">Answers out</th><th lang="fr">Réponses en sortie</th><th lang="en">Shows the failure?</th><th lang="fr">Montre l'échec ?</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="caption" lang="en">The highlighted row is the threshold the proof chooses. Some other thresholds may
+      work, others show nothing: with 3, 1, 4, 2, the threshold at the larger number, 3, gives 0010, which comes out
+      sorted.</p>
+      <p class="caption" lang="fr">La ligne mise en évidence est le seuil que choisit la preuve. D'autres seuils peuvent
+      convenir, certains ne montrent rien : avec 3, 1, 4, 2, le seuil pris égal au plus grand des deux nombres mal placés,
+      3, donne la liste 0010, qui ressort triée.</p>
+    </div>
+
+    <p lang="en">Now read it backwards. If a network gets no list of zeros and ones wrong, it cannot get any list wrong:
+    otherwise step 6 would hand us a list of zeros and ones that it gets wrong.</p>
+    <p lang="fr">Lisez maintenant cela à l'envers. Si un réseau ne trie mal aucune liste de 0 et de 1, il ne peut mal
+    trier aucune liste : sinon, l'étape 6 nous fournirait une liste de 0 et de 1 qu'il trie mal.</p>
+    <div class="keyfact" lang="en">A network that sorts all the lists of zeros and ones sorts every list.
+      <small>This is the zero-one principle: the Theorem of the written proof. The other direction needs no work,
+      since a list of zeros and ones is a list of numbers.</small></div>
+    <div class="keyfact" lang="fr">Un réseau qui trie toutes les listes de 0 et de 1 trie toutes les listes.
+      <small>C'est le principe du zéro-un : le théorème de la preuve rédigée. L'autre sens ne demande aucun travail,
+      puisqu'une liste de 0 et de 1 est une liste de nombres.</small></div>
+    <p lang="en">Nothing in the argument used that there are 4 wires, or which comparators were chosen, or that the
+    numbers are all different. The written proof does it for any number of wires and for any values that can be
+    compared two by two (words in dictionary order, for example), with every definition spelled out. It also proves
+    that testing the numbers 1 to <em>n</em> in every order amounts to the same test. This card leaves that last part
+    to it.</p>
+    <p lang="fr">Rien dans le raisonnement n'a utilisé le fait qu'il y a 4 fils, ni le choix des comparateurs, ni le
+    fait que les nombres sont tous différents. La preuve rédigée le fait pour un nombre quelconque de fils et pour des
+    valeurs quelconques que l'on peut comparer deux à deux (des mots dans l'ordre du dictionnaire, par exemple), en
+    écrivant toutes les définitions. Elle démontre aussi que tester les nombres de 1 à <em>n</em> dans tous les ordres
+    revient au même test. Cette carte lui laisse cette dernière partie.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 7 -->
+  <section class="step" id="machine-did">
+    <span class="step-no" lang="en">Step 7</span>
+    <span class="step-no" lang="fr">Étape 7</span>
+    <h2 lang="en">What the machine did</h2>
+    <h2 lang="fr">Ce qu'a fait la machine</h2>
+    <p lang="en">This is not a new result and not a hard one: it is a classical principle with a short classical proof,
+    and the Wikipedia sketch already has the same two ingredients, comparing and then asking, and a threshold that turns
+    a failure into zeros and ones. The work of the run was to write the proof out in full and to check it. No priority
+    is claimed. A public
+    <a href="https://github.com/colpg/proving-ground-sorting-networks">repository of Lean problems</a> states the
+    principle and lists a proof file for it; the run did not open or check that file.</p>
+    <p lang="fr">Ce résultat n'est ni nouveau ni difficile : c'est un principe classique avec une courte preuve
+    classique, et l'esquisse de Wikipédia contient déjà les deux mêmes ingrédients, comparer puis demander, et un seuil
+    qui transforme un échec en 0 et en 1. Le travail de l'exécution a consisté à rédiger la preuve en entier et à la
+    vérifier. Aucune priorité n'est revendiquée. Un
+    <a href="https://github.com/colpg/proving-ground-sorting-networks">dépôt public de problèmes en Lean</a> énonce le
+    principe, et sa liste de fichiers en contient un de preuve pour ce principe ; l'exécution n'a ni ouvert ni vérifié ce fichier.</p>
+    <p lang="en">This card comes from an unattended daily run: nobody chose the problem and no person has checked the
+    proof. A search model (Claude Sonnet 5.5) picked the subject. Claude Fable 5.2 wrote the proof. A referee on Claude
+    Opus 5.5 then attacked the proof and its script, and passed them with minor remarks only. A cross-check script,
+    written by Claude Sonnet 5.5 without sight of the proof, ran networks directly, among them 5,456 networks on 2 to 7
+    wires against every input that can matter. It passed. No mathematician has reviewed any of this.</p>
+    <p lang="fr">Cette carte vient d'une exécution quotidienne automatique, sans surveillance : personne n'a choisi le
+    problème et aucune personne n'a vérifié la preuve. Un modèle chargé de la recherche (Claude Sonnet 5.5) a choisi le
+    sujet. Claude Fable 5.2 a écrit la preuve. Un arbitre sur Claude Opus 5.5 a ensuite attaqué la preuve et son
+    script, et les a validés avec des remarques mineures seulement. Un script de contre-vérification, écrit par Claude
+    Sonnet 5.5 sans voir la preuve, a fait tourner des réseaux directement, dont 5 456 réseaux de 2 à 7 fils sur toutes
+    les entrées qui peuvent compter. Il a réussi. Aucun mathématicien n'a relu quoi que ce soit de tout cela.</p>
+
+    <div class="stats" id="stats"></div>
+    <p class="small" lang="en">The person who owns this repository set up the procedure of the run and took no part in
+    this one.</p>
+    <p class="small" lang="fr">La personne à qui appartient ce dépôt a mis en place la procédure de l'exécution et n'a
+    pris aucune part à celle-ci.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 8 -->
+  <section class="step" id="check">
+    <span class="step-no" lang="en">Step 8</span>
+    <span class="step-no" lang="fr">Étape 8</span>
+    <h2 lang="en">Check that you followed</h2>
+    <h2 lang="fr">Vérifiez que vous avez suivi</h2>
+    <details class="q">
+      <summary><span lang="en">Without its last comparator, the network turns 3, 1, 4, 2 into 1, 3, 2, 4. Which list of zeros and ones does the proof build from this?</span><span lang="fr">Sans son dernier comparateur, le réseau transforme 3, 1, 4, 2 en 1, 3, 2, 4. Quelle liste de 0 et de 1 la preuve construit-elle à partir de là ?</span></summary>
+      <p lang="en">The wrong pair is 3 above 2, so <em>t</em> = 2, the smaller one. The answers to "greater than 2?" on
+      3, 1, 4, 2 are 1, 0, 1, 0. The network turns 1010 into 0101, with a 1 just above a 0.</p>
+      <p lang="fr">La paire mal placée est 3 au-dessus de 2, donc <em>t</em> = 2, le plus petit. Les réponses à
+      « strictement plus grand que 2 ? » sur 3, 1, 4, 2 sont 1, 0, 1, 0. Le réseau transforme 1010 en 0101, avec un 1
+      juste au-dessus d'un 0.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">You skip the lists with exactly two 1s and test only the other 10 lists of zeros and ones. Is that enough?</span><span lang="fr">Vous sautez les listes qui ont exactement deux 1 et ne testez que les 10 autres listes de 0 et de 1. Est-ce suffisant ?</span></summary>
+      <p lang="en">No. The network without its last comparator sorts all 10 of them and is still not a sorting network:
+      it fails on four of the six lists with two 1s (0101, 0110, 1001 and 1010). The principle needs all 16.</p>
+      <p lang="fr">Non. Le réseau privé de son dernier comparateur les trie toutes les 10, et ce n'est pourtant pas un
+      réseau de tri : il échoue sur quatre des six listes qui ont deux 1 (0101, 0110, 1001 et 1010). Le principe a
+      besoin des 16.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">A strange gate swaps <em>x</em> (top) and <em>y</em> only when <em>x</em> = <em>y</em> + 1. On zeros and ones it behaves like a comparator. Does the principle still hold for a network of such gates?</span><span lang="fr">Une porte étrange échange <em>x</em> (en haut) et <em>y</em> seulement quand <em>x</em> = <em>y</em> + 1. Sur les 0 et les 1, elle se comporte comme un comparateur. Le principe reste-t-il vrai pour un réseau formé de telles portes ?</span></summary>
+      <p lang="en">No. With all five gates the network sorts the 16 lists of zeros and ones, yet it leaves 3, 1, 4, 2
+      unchanged. The step that breaks is step 4: on the first gate, 3 and 1 are left alone (3 is not 1 + 1), but their
+      answers for <em>t</em> = 2, which are 1 and 0, are swapped. The proof needs a gate for which compare then ask
+      equals ask then compare.</p>
+      <p lang="fr">Non. Avec les cinq portes, le réseau trie les 16 listes de 0 et de 1, et pourtant il laisse 3, 1, 4, 2
+      sans changement. L'étape qui ne tient plus est l'étape 4 : à la première porte, 3 et 1 restent en place (3 n'est
+      pas égal à 1 + 1), mais leurs réponses pour <em>t</em> = 2, qui sont 1 et 0, sont échangées. La preuve a besoin
+      d'une porte pour laquelle comparer puis demander revient à demander puis comparer.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">A network has 10 wires. How many lists of zeros and ones must you try, and what do you know once they all come out sorted?</span><span lang="fr">Un réseau a 10 fils. Combien de listes de 0 et de 1 faut-il essayer, et que savez-vous une fois qu'elles sortent toutes triées ?</span></summary>
+      <p lang="en">Each of the 10 wires holds 0 or 1: that makes 2 multiplied by itself 10 times, 1,024 lists. If they all
+      come out sorted, the network sorts every list of 10 numbers, repeated numbers included.</p>
+      <p lang="fr">Chacun des 10 fils porte 0 ou 1 : cela fait 2 multiplié 10 fois par lui-même, soit 1 024 listes. Si
+      elles sortent toutes triées, le réseau trie toutes les listes de 10 nombres, y compris avec des nombres
+      répétés.</p>
+    </details>
+  </section>
+
+  <section class="step" id="go-further">
+    <span class="step-no" lang="en">Go further</span>
+    <span class="step-no" lang="fr">Pour aller plus loin</span>
+    <h2 lang="en">The proof itself</h2>
+    <h2 lang="fr">La preuve elle-même</h2>
+    <ul lang="en">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/sorting-zero-one/proof.md">The written proof</a>:
+      four lemmas, a proposition, the theorem and a corollary.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/sorting-zero-one/scripts/verify.py">The verification script</a>:
+      Python, no dependency, a few seconds.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/sorting-zero-one/scripts/crosscheck.py">The cross-check script</a>,
+      written without sight of the proof.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Sorting_network">The Wikipedia article on sorting networks</a>, which
+      also cites D. E. Knuth, <em>The Art of Computer Programming</em>, volume 3, for sorting networks in general.</li>
+    </ul>
+    <ul lang="fr">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/sorting-zero-one/proof.fr.md">La preuve rédigée</a> :
+      quatre lemmes, une proposition, le théorème et un corollaire.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/sorting-zero-one/scripts/verify.py">Le script de vérification</a> :
+      Python, sans dépendance, quelques secondes.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/sorting-zero-one/scripts/crosscheck.py">Le script de contre-vérification</a>,
+      écrit sans voir la preuve.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Sorting_network">L'article de Wikipédia sur les réseaux de tri</a>, qui
+      cite aussi D. E. Knuth, <em>The Art of Computer Programming</em>, volume 3, pour les réseaux de tri en
+      général.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="page">
+  <span lang="en"><a href="../../">All problems</a> · Proofs here are written by language models and are not peer-reviewed unless
+  stated. Corrections are welcome through GitHub issues.</span>
+  <span lang="fr"><a href="../../">Tous les problèmes</a> · Les preuves présentées ici sont écrites par des modèles de
+  langage et ne sont pas relues par des pairs, sauf mention contraire. Les corrections sont bienvenues, dans les
+  issues GitHub.</span>
+</footer>
+
+<script>
+// Provenance figures of the run, to be filled at publication: tokens in millions, cost in US dollars, minutes of
+// model time, date of the run. null is shown as "not measured yet".
+const PROVENANCE = { models: "Claude Fable 5.2, Opus 5.5, Sonnet 5.5", tokens: 26.2, cost: 15.47, minutes: 38, date: "2026-12-12" };
+
+(function () {
+  "use strict";
+  var C = window.Card, el = C.el, clear = C.clear, t = C.t;
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+
+  // ---------- the mathematics, computed in the page ----------
+  // A comparator [i, j] puts the smaller value on wire i and the larger on wire j.
+  var NET = [[0, 1], [2, 3], [0, 2], [1, 3], [1, 2]];
+  function compare(values, c) {
+    var w = values.slice(), x = w[c[0]], y = w[c[1]];
+    if (x > y) { w[c[0]] = y; w[c[1]] = x; }
+    return w;
+  }
+  // The list before the first comparator and after each of the first `count` ones.
+  function run(values, count) {
+    var stages = [values.slice()];
+    for (var s = 0; s < count; s++) stages.push(compare(stages[s], NET[s]));
+    return stages;
+  }
+  function output(values, count) { return run(values, count)[count]; }
+  // The wires k with a larger value on k than on k + 1.
+  function wrongPairs(list) {
+    var out = [];
+    for (var k = 0; k + 1 < list.length; k++) if (list[k] > list[k + 1]) out.push(k);
+    return out;
+  }
+  function ask(list, threshold) { return list.map(function (x) { return x > threshold ? 1 : 0; }); }
+  // All lists of 4 values taken among lo, ..., hi.
+  function allLists(lo, hi) {
+    var lists = [[]];
+    for (var wire = 0; wire < 4; wire++) {
+      var next = [];
+      lists.forEach(function (l) { for (var v = lo; v <= hi; v++) next.push(l.concat(v)); });
+      lists = next;
+    }
+    return lists;
+  }
+  function failures(lists, count) {
+    return lists.filter(function (l) { return wrongPairs(output(l, count)).length > 0; }).length;
+  }
+
+  // ---------- the reader's example ----------
+  var state = { a: [3, 1, 4, 2], full: true, t: 2, pick: 0 };
+  function count() { return state.full ? 5 : 4; }
+  function minus(v) { return String(v).replace("-", "−"); }
+  function words(list) { return list.map(minus).join(", "); }
+  function comparatorName(c) { return "(" + c[0] + ", " + c[1] + ")"; }
+
+  // A list as boxes, from wire 0 to the last. kind "ans": zeros and ones in their colours. mark: outline wrong pairs.
+  function vals(list, kind, mark) {
+    var bad = {};
+    if (mark) wrongPairs(list).forEach(function (k) { bad[k] = true; bad[k + 1] = true; });
+    var box = el("span.vals", { role: "img", "aria-label": words(list) });
+    list.forEach(function (v, k) {
+      box.appendChild(el("span.nb" + (kind === "ans" ? ".a" + v : "") + (bad[k] ? ".bad" : ""), minus(v)));
+    });
+    return box;
+  }
+
+  // ---------- header and figures of the run ----------
+  function notMeasured() { return t({ en: "not measured yet", fr: "pas encore mesuré" }); }
+  function renderBadges() {
+    var b = clear($("badges"));
+    b.appendChild(C.levelBadge(2));
+    b.appendChild(C.statusBadge("proved"));
+    b.appendChild(el("span.badge", t({ en: "classical, known result", fr: "résultat classique et connu" })));
+    var parts = [PROVENANCE.models];
+    parts.push(PROVENANCE.tokens === null ? t({ en: "tokens not measured yet", fr: "tokens pas encore mesurés" }) : C.tokens(PROVENANCE.tokens));
+    parts.push(PROVENANCE.cost === null ? t({ en: "cost not measured yet", fr: "coût pas encore mesuré" }) : C.usd(PROVENANCE.cost));
+    b.appendChild(el("span.badge", parts.join(" · ")));
+  }
+  function runDate() {
+    return new Date(PROVENANCE.date + "T00:00:00Z").toLocaleDateString(C.lang === "fr" ? "fr-FR" : "en-GB",
+      { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  }
+  function renderStats() {
+    var s = clear($("stats"));
+    function stat(k, v, note, cls) { s.appendChild(el("div.stat", el("div.k", k), el("div.v" + (cls || ""), v), el("div.n", note))); }
+    stat(t({ en: "Models", fr: "Modèles" }), PROVENANCE.models, t({ en: "Run of " + runDate(), fr: "Exécution du " + runDate() }), ".models");
+    stat(t({ en: "Tokens", fr: "Tokens" }), PROVENANCE.tokens === null ? notMeasured() : C.tokens(PROVENANCE.tokens),
+      t({ en: "Over the whole run", fr: "Sur toute l'exécution" }));
+    stat(t({ en: "Cost", fr: "Coût" }), PROVENANCE.cost === null ? notMeasured() : C.usd(PROVENANCE.cost),
+      t({ en: "Estimate at API list prices", fr: "Estimation au tarif public de l'API" }));
+    stat(t({ en: "Time", fr: "Temps" }), PROVENANCE.minutes === null ? notMeasured() : t({ en: PROVENANCE.minutes + " minutes", fr: PROVENANCE.minutes + " minutes" }),
+      t({ en: "Of model work, in one run", fr: "De travail des modèles, en une exécution" }));
+  }
+
+  // ---------- step 1: the network ----------
+  function svg(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function renderNetwork() {
+    var n = count(), stages = run(state.a, n), out = stages[n], wrong = wrongPairs(out);
+    var g = clear($("net"));
+    var X = function (s) { return 36 + s * 61; }, Y = function (w) { return 42 + w * 40; };
+    for (var w = 0; w < 4; w++) {
+      g.appendChild(svg("line", { "class": "wire", x1: 16, y1: Y(w), x2: 354, y2: Y(w) }));
+      g.appendChild(svg("text", { x: 8, y: Y(w) + 4 }, String(w)));
+    }
+    NET.forEach(function (c, s) {
+      var x = X(s) + 30.5, gone = s >= n;
+      var swapped = !gone && stages[s][c[0]] > stages[s][c[1]];
+      var cls = (swapped ? " swap" : "") + (gone ? " gone" : "");
+      g.appendChild(svg("line", { "class": "cmp" + cls, x1: x, y1: Y(c[0]), x2: x, y2: Y(c[1]) }));
+      c.forEach(function (wire) { g.appendChild(svg("circle", { "class": "cmp-dot" + cls, cx: x, cy: Y(wire), r: 4.5 })); });
+      g.appendChild(svg("text", { x: x, y: 16 }, comparatorName(c)));
+      g.appendChild(svg("text", { x: x, y: 188 },
+        gone ? t({ en: "removed", fr: "retiré" }) : swapped ? t({ en: "swap", fr: "échange" }) : t({ en: "stays", fr: "reste" })));
+    });
+    for (var s = 0; s <= 5; s++) {
+      var list = stages[Math.min(s, n)];
+      for (var k = 0; k < 4; k++) {
+        var bad = s === 5 && (wrong.indexOf(k) >= 0 || wrong.indexOf(k - 1) >= 0);
+        g.appendChild(svg("rect", { "class": bad ? "bad" : "", x: X(s) - 13, y: Y(k) - 11, width: 26, height: 22, rx: 6 }));
+        g.appendChild(svg("text", { "class": "val" + (bad ? " bad" : ""), x: X(s), y: Y(k) }, String(list[k])));
+      }
+    }
+    g.setAttribute("aria-label", t({
+      en: "Network of " + n + " comparators on 4 wires. It receives " + words(state.a) + " and returns " + words(out) + ".", fr: "Réseau de " + n + " comparateurs sur 4 fils. Il reçoit " + words(state.a) + " et renvoie " + words(out) + "."
+    }));
+    var verdict = $("net-verdict");
+    verdict.className = "agree " + (wrong.length ? "no" : "yes");
+    if (wrong.length) {
+      var p = wrong[0];
+      verdict.textContent = t({
+        en: "✗ Not sorted: " + words(state.a) + " comes out as " + words(out) + ", with " + out[p] + " on wire " + p + " above " + out[p + 1] + " on wire " + (p + 1) + ".", fr: "✗ Pas triée : " + words(state.a) + " ressort sous la forme " + words(out) + ", avec " + out[p] + " sur le fil " + p + " au-dessus de " + out[p + 1] + " sur le fil " + (p + 1) + "."
+      });
+    } else {
+      verdict.textContent = t({ en: "✓ Sorted: " + words(state.a) + " comes out as " + words(out) + ".", fr: "✓ Triée : " + words(state.a) + " ressort sous la forme " + words(out) + "." });
+    }
+    $("full").setAttribute("aria-pressed", state.full ? "true" : "false");
+    $("short").setAttribute("aria-pressed", state.full ? "false" : "true");
+  }
+
+  // ---------- step 2: the 16 lists ----------
+  function renderBinary() {
+    var body = clear(document.querySelector("#binary tbody"));
+    allLists(0, 1).forEach(function (input) {
+      var current = input.join("") === state.a.join("");
+      var tr = el("tr" + (current ? ".sel" : ""), { tabindex: "0" }, el("td", input.join("")));
+      [5, 4].forEach(function (n) {
+        var out = output(input, n), wrong = wrongPairs(out).length > 0;
+        tr.appendChild(el("td", out.join("") + " ",
+          el("span." + (wrong ? "no" : "yes"), wrong ? t({ en: "✗ not sorted", fr: "✗ pas triée" }) : "✓")));
+      });
+      function load() { state.a = input.slice(); update(); $("game").scrollIntoView(); }
+      tr.addEventListener("click", load);
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") load(); });
+      body.appendChild(tr);
+    });
+    var zeroOne = allLists(0, 1), orders = allLists(1, 4).filter(function (l) {
+      return l.slice().sort().join("") === "1234";
+    }), upToFour = allLists(1, 4);
+    function line(n) {
+      return { zo: failures(zeroOne, n), or: failures(orders, n), up: failures(upToFour, n) };
+    }
+    var f = line(5), s = line(4);
+    $("counts").textContent = t({
+      en: "Lists sorted wrongly. All five: " + f.zo + " of the " + zeroOne.length + " lists of zeros and ones, " + f.or + " of the " + orders.length + " orders of 1, 2, 3, 4, and " + f.up + " of the " + upToFour.length + " lists made with 1, 2, 3 and 4. Without the last: " + s.zo + ", " + s.or + " and " + s.up + ".", fr: "Listes mal triées. Avec les cinq : " + f.zo + " des " + zeroOne.length + " listes de 0 et de 1, " + f.or + " des " + orders.length + " ordres de 1, 2, 3, 4, et " + f.up + " des " + upToFour.length + " listes formées avec 1, 2, 3 et 4. Sans le dernier : " + s.zo + ", " + s.or + " et " + s.up + "."
+    });
+  }
+
+  // ---------- step 3: the two roads ----------
+  function road(label) {
+    var path = el("div.path");
+    for (var i = 1; i < arguments.length; i++) path.appendChild(arguments[i]);
+    return el("div.road", el("span.lab", label), path);
+  }
+  function op(text) { return el("span.op", text); }
+  function bounds() { return { lo: Math.min.apply(null, state.a) - 1, hi: Math.max.apply(null, state.a) }; }
+  function renderRoads() {
+    var n = count(), out = output(state.a, n), after = ask(out, state.t);
+    var asked = ask(state.a, state.t), first = output(asked, n);
+    var box = clear($("roads"));
+    var question = t({ en: "ask > " + minus(state.t) + " →", fr: "demander > " + minus(state.t) + " ? →" });
+    box.appendChild(road(t({ en: "Road A: network first, question afterwards", fr: "Chemin A : le réseau d'abord, la question ensuite" }),
+      vals(state.a), op(t({ en: "network →", fr: "réseau →" })), vals(out, "", true), op(question), vals(after, "ans", true)));
+    box.appendChild(road(t({ en: "Road B: question first, network afterwards", fr: "Chemin B : la question d'abord, le réseau ensuite" }),
+      vals(state.a), op(question), vals(asked, "ans"), op(t({ en: "network →", fr: "réseau →" })), vals(first, "ans", true)));
+    var same = after.join("") === first.join("");
+    var verdict = $("roads-verdict");
+    verdict.className = "agree " + (same ? "yes" : "no");
+    verdict.textContent = same
+      ? t({ en: "✓ Both roads end on " + first.join("") + ".", fr: "✓ Les deux chemins aboutissent à " + first.join("") + "." })
+      : t({ en: "✗ The two roads differ.", fr: "✗ Les deux chemins diffèrent." });
+    var b = bounds(), slider = $("t");
+    slider.min = b.lo; slider.max = b.hi; slider.value = state.t;
+    slider.setAttribute("aria-valuetext", "t = " + minus(state.t));
+    $("t-value").textContent = "t = " + minus(state.t);
+    $("t-value2").textContent = "t = " + minus(state.t);
+    $("t-down").disabled = state.t <= b.lo;
+    $("t-up").disabled = state.t >= b.hi;
+  }
+
+  // ---------- step 4: one comparator ----------
+  function renderOne() {
+    var n = count(), stages = run(state.a, n);
+    var chips = clear($("pick"));
+    for (var s = 0; s < n; s++) {
+      (function (s) {
+        var chip = el("button.chip", { type: "button", "aria-pressed": s === state.pick ? "true" : "false" }, comparatorName(NET[s]));
+        chip.addEventListener("click", function () {
+          state.pick = s; renderOne();
+          $("pick").children[s].focus();
+        });
+        chips.appendChild(chip);
+      })(s);
+    }
+    var c = NET[state.pick], x = stages[state.pick][c[0]], y = stages[state.pick][c[1]];
+    var pair = [x, y], only = [0, 1];
+    var compared = compare(pair, only), askedAfter = ask(compared, state.t);
+    var asked = ask(pair, state.t), comparedAfter = compare(asked, only);
+    $("pick-note").textContent = t({
+      en: "Just before the comparator " + comparatorName(c) + ", wire " + c[0] + " holds x = " + x + " and wire " + c[1] + " holds y = " + y + ".", fr: "Juste avant le comparateur " + comparatorName(c) + ", le fil " + c[0] + " porte x = " + x + " et le fil " + c[1] + " porte y = " + y + "."
+    });
+    var box = clear($("one"));
+    var question = t({ en: "ask > " + minus(state.t) + " →", fr: "demander > " + minus(state.t) + " ? →" });
+    box.appendChild(road(t({ en: "Compare, then ask", fr: "Comparer, puis demander" }),
+      vals(pair), op(t({ en: "compare →", fr: "comparer →" })), vals(compared), op(question), vals(askedAfter, "ans")));
+    box.appendChild(road(t({ en: "Ask, then compare", fr: "Demander, puis comparer" }),
+      vals(pair), op(question), vals(asked, "ans"), op(t({ en: "compare →", fr: "comparer →" })), vals(comparedAfter, "ans")));
+    var why;
+    if (x <= y) {
+      why = t({ en: x + " ≤ " + y + ": nothing moves on either road.", fr: x + " ≤ " + y + " : rien ne bouge, sur aucun des deux chemins." });
+    } else if (asked[0] !== asked[1]) {
+      why = t({ en: x + " > " + y + " and the answers are 1 above 0: both roads swap.", fr: x + " > " + y + " et les réponses sont un 1 au-dessus d'un 0 : les deux chemins échangent." });
+    } else {
+      why = t({ en: x + " > " + y + " but the two answers are both " + asked[0] + ": swapping them changes nothing.", fr: x + " > " + y + " mais les deux réponses valent " + asked[0] + " : les échanger ne change rien." });
+    }
+    var same = askedAfter.join("") === comparedAfter.join("");
+    var verdict = $("one-verdict");
+    verdict.className = "agree " + (same ? "yes" : "no");
+    verdict.textContent = (same ? "✓ " : "✗ ") + why;
+  }
+
+  // ---------- step 5: stage by stage ----------
+  function renderStages() {
+    var n = count(), numbers = run(state.a, n), answers = run(ask(state.a, state.t), n);
+    var body = clear(document.querySelector("#stages tbody")), all = true;
+    numbers.forEach(function (list, s) {
+      var askedHere = ask(list, state.t), same = askedHere.join("") === answers[s].join("");
+      all = all && same;
+      body.appendChild(el("tr",
+        el("td", s === 0 ? t({ en: "start", fr: "début" }) : t({ en: "after " + comparatorName(NET[s - 1]), fr: "après " + comparatorName(NET[s - 1]) })),
+        el("td", vals(list)), el("td", vals(askedHere, "ans")), el("td", vals(answers[s], "ans"))));
+    });
+    $("stages-note").textContent = t({
+      en: "Network with " + n + " comparators, threshold t = " + minus(state.t) + ". The last two columns are computed separately.", fr: "Réseau à " + n + " comparateurs, seuil t = " + minus(state.t) + ". Les deux dernières colonnes sont calculées séparément."
+    });
+    var verdict = $("stages-verdict");
+    verdict.className = "agree " + (all ? "yes" : "no");
+    verdict.textContent = all
+      ? t({ en: "✓ The last two columns are equal on every line.", fr: "✓ Les deux dernières colonnes sont égales sur chaque ligne." })
+      : t({ en: "✗ The last two columns differ.", fr: "✗ Les deux dernières colonnes diffèrent." });
+  }
+
+  // ---------- step 6: from a failure to zeros and ones ----------
+  function renderFailure() {
+    var box = clear($("fail")), body = clear(document.querySelector("#thresholds tbody"));
+    var out = output(state.a, 4), wrong = wrongPairs(out);
+    box.appendChild(road(t({ en: "Your numbers, without the last comparator", fr: "Vos nombres, sans le dernier comparateur" }),
+      vals(state.a), op(t({ en: "network →", fr: "réseau →" })), vals(out, "", true)));
+    $("thresholds").style.display = wrong.length ? "" : "none";
+    if (!wrong.length) {
+      box.appendChild(el("p.agree", t({ en: "These numbers come out sorted: there is no failure to start from.", fr: "Ces nombres sortent triés : il n'y a aucun échec d'où partir." })));
+      var again = el("button.btn", { type: "button" }, t({ en: "Use 3, 1, 4, 2", fr: "Utiliser 3, 1, 4, 2" }));
+      again.addEventListener("click", function () { state.a = [3, 1, 4, 2]; state.t = 2; update(); });
+      box.appendChild(again);
+      return;
+    }
+    var k = wrong[0], chosen = out[k + 1];
+    var zeroOne = ask(state.a, chosen), result = output(zeroOne, 4);
+    box.appendChild(el("p.agree", t({
+      en: "Wires " + k + " and " + (k + 1) + " hold " + out[k] + " above " + out[k + 1] + ". So take t = " + chosen + ": the list of zeros and ones " + zeroOne.join("") + " comes out as " + result.join("") + ", not sorted.", fr: "Les fils " + k + " et " + (k + 1) + " portent " + out[k] + " au-dessus de " + out[k + 1] + ". On prend donc t = " + chosen + " : la liste de 0 et de 1 correspondante, " + zeroOne.join("") + ", ressort sous la forme " + result.join("") + ", pas triée."
+    })));
+    state.a.slice().sort(function (p, q) { return p - q; }).filter(function (v, i, all) { return all.indexOf(v) === i; })
+      .forEach(function (v) {
+        var input = ask(state.a, v), res = output(input, 4), shows = wrongPairs(res).length > 0;
+        body.appendChild(el("tr" + (v === chosen ? ".sel" : ""),
+          el("td.num", String(v)), el("td", vals(input, "ans")), el("td", vals(res, "ans", true)),
+          el("td", el("span." + (shows ? "yes" : "small"), shows ? t({ en: "✓ yes", fr: "✓ oui" }) : t({ en: "no: sorted", fr: "non : triée" })))));
+      });
+  }
+
+  // ---------- wiring ----------
+  function update() {
+    var b = bounds();
+    state.t = Math.max(b.lo, Math.min(b.hi, state.t));
+    state.pick = Math.min(state.pick, count() - 1);
+    state.a.forEach(function (v, k) { $("w" + k).value = String(v); });
+    renderNetwork(); renderBinary(); renderRoads(); renderOne(); renderStages(); renderFailure();
+  }
+  function setT(value) { state.t = value; var b = bounds(); state.t = Math.max(b.lo, Math.min(b.hi, state.t)); renderRoads(); renderOne(); renderStages(); }
+
+  [0, 1, 2, 3].forEach(function (k) {
+    var field = $("w" + k);
+    field.addEventListener("change", function () {
+      var v = parseInt(this.value.replace(/\D/g, ""), 10);
+      if (!isNaN(v)) state.a[k] = Math.min(99, v);
+      update();
+    });
+    field.addEventListener("keydown", function (e) { if (e.key === "Enter") this.blur(); });
+  });
+  [[3, 1, 4, 2], [4, 3, 2, 1], [2, 4, 1, 3], [1, 0, 1, 0], [7, 2, 7, 5], [40, 8, 99, 15]].forEach(function (list) {
+    var chip = el("button.chip", { type: "button" }, list.join(" "));
+    chip.addEventListener("click", function () { state.a = list.slice(); update(); });
+    $("quick").appendChild(chip);
+  });
+  $("full").addEventListener("click", function () { state.full = true; update(); });
+  $("short").addEventListener("click", function () { state.full = false; update(); });
+  $("t").addEventListener("input", function () { setT(parseInt(this.value, 10)); });
+  $("t-down").addEventListener("click", function () { setT(state.t - 1); });
+  $("t-up").addEventListener("click", function () { setT(state.t + 1); });
+
+  function renderAll() { renderBadges(); renderStats(); update(); }
+  renderAll();
+  C.onLang(renderAll);
+})();
+</script>
+</body>
+</html>

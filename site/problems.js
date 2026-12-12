@@ -72,5 +72,28 @@ window.PROBLEMS = [
     "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
     "tokens": 59.0,
     "cost": 18.54
+  },
+  {
+    "slug": "sorting-zero-one",
+    "title": {
+      "en": "Test with zeros and ones, and you have tested every list",
+      "fr": "Testez avec des 0 et des 1, et vous aurez testé toutes les listes"
+    },
+    "hook": {
+      "en": "A small machine compares two numbers at a time and swaps them: it turns 3, 1, 4, 2 into 1, 2, 3, 4. To know that it sorts every list of 4 numbers, try only the 16 lists of 0s and 1s: ask \"is it greater than 2?\" of each number, and you see why.",
+      "fr": "Une petite machine compare deux nombres à la fois et les échange : elle transforme 3, 1, 4, 2 en 1, 2, 3, 4. Pour savoir qu'elle trie toutes les listes de 4 nombres, essayez seulement les 16 listes de 0 et de 1 : demandez à chaque nombre « es-tu strictement plus grand que 2 ? » et vous verrez pourquoi."
+    },
+    "source": "Wikipedia: Sorting network",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Sorting_network",
+    "domains": [
+      "computer-science"
+    ],
+    "status": "proved",
+    "known": true,
+    "level": 2,
+    "card": true,
+    "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
+    "tokens": 26.2,
+    "cost": 15.47
   }
 ];
