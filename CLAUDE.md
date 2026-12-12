@@ -16,8 +16,9 @@ One folder per problem, `problems/<slug>/`:
   `README.md` then says so.
 - `proof.md`: the full proof, GitHub-flavoured Markdown with `$...$` / `$$...$$` math. GitHub renders math with a
   restricted MathJax: write `\mathrm{rev}`, never `\operatorname{rev}`; use commands made of letters (`\cdot`,
-  `\lbrace`), never a backslash before punctuation (`\,`, `\{`), which Markdown strips; never open an italic span
-  with a formula (`*$p$ is odd.*`). `tools/check_repo.py` checks this; look at the file on github.com after a push.
+  `\lbrace`), never a backslash before punctuation (`\,`, `\{`), which Markdown strips; never put a formula
+  in an italic span (`*$p$ is odd.*`, `*Both $m$ and $n$ are odd.*`). `tools/check_repo.py` checks this; look at the
+  file on github.com after a push.
 - `README.fr.md`, `proof.fr.md`: the French twins of the two Markdown files (see Languages).
 - `scripts/`: self-contained verification scripts. Python standard library by default. Each script states in its
   header what it checks and how to run it.

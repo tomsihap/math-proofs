@@ -101,10 +101,10 @@ By Lemma 1 the fraction $\frac{a}{c}$ is in lowest terms. Let $g = \gcd(m^2 - n^
 divides $2m^2$ and $2n^2$, so $g$ is $1$ or $2$. Since $m$ and $n$ are coprime, they are not both even. Two cases
 remain.
 
-- *One of $m$, $n$ is even and the other is odd.* Then $m^2 + n^2$ is odd and $g = 1$. Two equal fractions in
+- First case: one of $m$, $n$ is even and the other is odd. Then $m^2 + n^2$ is odd and $g = 1$. Two equal fractions in
   lowest terms with positive denominators have the same numerator and the same denominator: $a = m^2 - n^2$ and
   $c = m^2 + n^2$. Then $b = c \cdot \frac{2mn}{m^2 + n^2} = 2mn$.
-- *Both $m$ and $n$ are odd.* Then $m^2 - n^2$ and $m^2 + n^2$ are both even and $g = 2$, so
+- Second case: both $m$ and $n$ are odd. Then $m^2 - n^2$ and $m^2 + n^2$ are both even and $g = 2$, so
   $c = \frac{m^2 + n^2}{2}$ and $b = c \cdot \frac{2mn}{m^2 + n^2} = mn$, which is odd. This contradicts the
   hypothesis that $b$ is even, so this case does not occur.
 

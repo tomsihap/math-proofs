@@ -28,7 +28,7 @@ And for the French version of everything a person reads:
 And for the formulas of every Markdown file, which GitHub renders with a restricted MathJax:
 
  13. No \\operatorname (GitHub refuses it), no backslash before punctuation such as \\, or \\{ (Markdown removes
-     the backslash), and no formula that opens an italic span (it is not read as math).
+     the backslash), and no formula that opens an italic span or sits inside one (it is not read as math).
 
 Run:  python3 tools/check_repo.py
 Python standard library only. Exit status 1 when a check fails.
@@ -91,6 +91,9 @@ def github_math_problems(markdown):
     for match in re.finditer(r"(?<![\w*\\])[*_]\$[^$\n]*", without_code(markdown)):
         problems.append("a formula that opens an italic span is not read as math, "
                         "put a word before it: %s" % match.group(0)[:70])
+    for match in re.finditer(r"(?<![\w*\\])\*(?![*\s])[^*\n]*\$[^*\n]*\*(?!\*)", without_code(markdown)):
+        problems.append("a formula inside an italic span is not read as math, "
+                        "take the formula out of the span: %s" % match.group(0)[:70])
     return problems
 
 

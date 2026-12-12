@@ -105,10 +105,10 @@ D'après le lemme 1, la fraction $\frac{a}{c}$ est irréductible. Soit $g = \gcd
 partie 1, $g$ divise $2m^2$ et $2n^2$, donc $g$ vaut $1$ ou $2$. Comme $m$ et $n$ sont premiers entre eux, ils ne sont
 pas tous deux pairs. Il reste deux cas.
 
-- *L'un des nombres $m$, $n$ est pair et l'autre impair.* Alors $m^2 + n^2$ est impair et $g = 1$. Deux fractions
+- Premier cas : l'un des nombres $m$, $n$ est pair et l'autre impair. Alors $m^2 + n^2$ est impair et $g = 1$. Deux fractions
   égales et irréductibles, de dénominateurs strictement positifs, ont même numérateur et même dénominateur :
   $a = m^2 - n^2$ et $c = m^2 + n^2$. Alors $b = c \cdot \frac{2mn}{m^2 + n^2} = 2mn$.
-- *Les nombres $m$ et $n$ sont tous deux impairs.* Alors $m^2 - n^2$ et $m^2 + n^2$ sont tous deux pairs et $g = 2$,
+- Second cas : les nombres $m$ et $n$ sont tous deux impairs. Alors $m^2 - n^2$ et $m^2 + n^2$ sont tous deux pairs et $g = 2$,
   donc $c = \frac{m^2 + n^2}{2}$ et $b = c \cdot \frac{2mn}{m^2 + n^2} = mn$, qui est impair. Cela contredit
   l'hypothèse selon laquelle $b$ est pair : ce cas ne se produit donc pas.
 
