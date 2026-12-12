@@ -39,14 +39,19 @@
   var POINT_VS =
     "attribute vec3 aPos; attribute vec4 aColor; attribute float aSize;" +
     "uniform mat4 uMVP; uniform vec3 uEye; uniform vec2 uFog; uniform float uScale; uniform float uAlpha;" +
-    "varying vec4 vColor;" + FOG +
+    "varying vec4 vColor; varying float vSize;" + FOG +
     "void main() { gl_Position = uMVP * vec4(aPos, 1.0);" +
     "  vColor = vec4(aColor.rgb, aColor.a * uAlpha * fog(aPos));" +
-    "  gl_PointSize = max(1.5, aSize * uScale / max(gl_Position.w, 0.001)); }";
+    "  vSize = max(2.0, aSize * uScale / max(gl_Position.w, 0.001)); gl_PointSize = vSize; }";
+  // A dot is a disc with a sharp edge, smoothed over one pixel of the screen, and a faint glow around it. The disc
+  // fills 60% of the sprite, and the whole sprite when the dot is only a few pixels wide.
   var POINT_FS =
-    "precision mediump float; varying vec4 vColor;" +
-    "void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r = dot(p, p); if (r > 1.0) discard;" +
-    "  float a = vColor.a * (1.0 - r) * (1.0 - r); gl_FragColor = vec4(vColor.rgb * a, a); }";
+    "precision mediump float; varying vec4 vColor; varying float vSize;" +
+    "void main() { float d = length(gl_PointCoord * 2.0 - 1.0); if (d > 1.0) discard;" +
+    "  float aa = 2.0 / vSize; float rad = mix(max(1.0 - aa, 0.5), 0.6, clamp((vSize - 4.0) / 8.0, 0.0, 1.0));" +
+    "  float core = 1.0 - smoothstep(rad - aa, rad + aa, d);" +
+    "  float glow = 0.16 * (1.0 - d) * (1.0 - d) * (1.0 - core);" +
+    "  float a = vColor.a * (core + glow); gl_FragColor = vec4(vColor.rgb * a, a); }";
   var LINE_VS =
     "attribute vec3 aPos; attribute vec4 aColor;" +
     "uniform mat4 uMVP; uniform vec3 uEye; uniform vec2 uFog; uniform float uAlpha; varying vec4 vColor;" + FOG +
