@@ -65,12 +65,13 @@ python3 problems/fermat-0-the-margin/scripts/verify.py
 ```
 
 Standard library only, exact arithmetic, a few seconds. It compares the formula of Theorem 1 with a search of all
-the pairs $(a, b)$ for $c \le 5000$ (792 primitive triples with $b$ even, each from exactly one pair $(m, n)$),
-checks Lemma 1 on the 1584 primitive triples with $c \le 5000$, recovers $(m, n)$ from the slope $\frac{b}{a + c}$,
-checks Part 3 of Theorem 1 on the 2842 triples with $c \le 1500$ and the identity of Proposition 5 on 5700 rational
-pairs, and runs two controls that must fail. It also runs the searches that are evidence only: no solution of
-$x^n + y^n = z^n$ for $n = 3, 4, 5$ with $z \le 400$, and the sums of two cubes that miss a cube by 1. See the script header for the
-full list. Verdict on 12 December 2026: 18 checks, 0 failed, exit code 0.
+the pairs $(a, b)$ for $c \le 5000$: there are 792 primitive triples with $b$ even, and each one comes from exactly
+one pair $(m, n)$ of the formula. It checks Lemma 1 on the 1584 primitive triples with $c \le 5000$, recovers
+$(m, n)$ from the slope $\frac{b}{a + c}$, checks Part 3 of Theorem 1 on the 2842 triples with $c \le 1500$ and the
+identity of Proposition 5 on 5700 rational pairs, and runs two controls that must fail. It also runs the searches
+that are evidence only: no solution of $x^n + y^n = z^n$ for $n = 3, 4, 5$ with $z \le 400$, and the sums of two
+cubes that miss a cube by 1. See the script header for the full list. Verdict on 12 December 2026: 18 checks, 0
+failed, exit code 0.
 
 ## Review
 

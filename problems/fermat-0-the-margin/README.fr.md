@@ -70,13 +70,14 @@ python3 problems/fermat-0-the-margin/scripts/verify.py
 ```
 
 Bibliothèque standard seulement, arithmétique exacte, quelques secondes. Le script compare la formule du théorème 1
-à une recherche parmi toutes les paires $(a, b)$ pour $c \le 5000$ (792 triplets primitifs avec $b$ pair, chacun
-venant d'exactement une paire $(m, n)$), vérifie le lemme 1 sur les 1584 triplets primitifs tels que $c \le 5000$,
-retrouve $(m, n)$ à partir de la pente $\frac{b}{a + c}$, vérifie la partie 3 du théorème 1 sur les 2842 triplets
-tels que $c \le 1500$ et l'identité de la proposition 5 sur 5700 paires de rationnels, et lance deux contrôles qui
-doivent échouer. Il lance aussi les recherches qui ne sont que des indices : aucune solution de $x^n + y^n = z^n$
-pour $n = 3, 4, 5$ avec $z \le 400$, et les sommes de deux cubes qui manquent un cube de 1. L'en-tête du script donne la liste
-complète. Verdict du 12 décembre 2026 : 18 vérifications, 0 échec, code de sortie 0.
+à une recherche parmi toutes les paires $(a, b)$ pour $c \le 5000$ : il y a 792 triplets primitifs avec $b$ pair, et
+chacun vient d'exactement une paire $(m, n)$ de la formule. Il vérifie le lemme 1 sur les 1584 triplets primitifs
+tels que $c \le 5000$, retrouve $(m, n)$ à partir de la pente $\frac{b}{a + c}$, vérifie la partie 3 du théorème 1
+sur les 2842 triplets tels que $c \le 1500$ et l'identité de la proposition 5 sur 5700 paires de rationnels, et
+lance deux contrôles qui doivent échouer. Il lance aussi les recherches qui ne sont que des indices : aucune
+solution de $x^n + y^n = z^n$ pour $n = 3, 4, 5$ avec $z \le 400$, et les sommes de deux cubes qui manquent un cube
+de 1. L'en-tête du script donne la liste complète. Verdict du 12 décembre 2026 : 18 vérifications, 0 échec, code de
+sortie 0.
 
 ## Relecture
 
