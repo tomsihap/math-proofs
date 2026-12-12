@@ -4,7 +4,7 @@
 
 ## Énoncé
 
-[A002378](https://oeis.org/A002378) est la suite des nombres oblongs $a(m) = m(m+1)$ : 0, 2, 6, 12, 20, 30, 42, ...
+[A002378](https://oeis.org/A002378) est la suite des nombres oblongs $a(m) = m(m+1)$ : 0, 2, 6, 12, 20, 30, 42, …
 Sa fiche porte ce commentaire de Melvin Peralta, daté du 14 avril 2016 :
 
 > It appears that, except for a(0) = 0, this is the set of positive integers n such that x*floor(x) = n has no
@@ -147,7 +147,7 @@ $M(M-1) < n \le M(M+1)$, car $M(M-1) < M(M+1)$. Donc $M$ vérifie la condition d
 d'où $n = m(m+1)$. $\blacksquare$
 
 Ainsi, les entiers strictement positifs $n$ pour lesquels $x \lfloor x \rfloor = n$ n'a pas de solution sont
-exactement 2, 6, 12, 20, 30, ..., les termes $a(m)$ de A002378 avec $m \ge 1$. C'est le commentaire.
+exactement 2, 6, 12, 20, 30, …, les termes $a(m)$ de A002378 avec $m \ge 1$. C'est le commentaire.
 
 ## Remarques
 
@@ -159,7 +159,7 @@ $0 \le x < 1$ (lemme 1 (b)).
 **Les $x$ négatifs sont nécessaires.** D'après le théorème 1, les entiers $n$ atteints par un $x$ strictement positif sont ceux
 tels que $m^2 \le n < m^2 + m$, et les entiers tels que $m^2 - m < n < m^2$ ne sont atteints que par un $x$ négatif.
 Le plus petit d'entre eux est l'exemple du commentaire : $n = 3$, $m = 2$, $x = -3/2$. Si l'on se limite aux $x$
-strictement positifs, les entiers non atteints sont 2, 3, 6, 7, 8, 12, 13, 14, 15, 20, ..., un ensemble plus grand que celui des
+strictement positifs, les entiers non atteints sont 2, 3, 6, 7, 8, 12, 13, 14, 15, 20, …, un ensemble plus grand que celui des
 nombres oblongs.
 
 **Carrés parfaits.** D'après le théorème 1, un entier $n \ge 1$ a deux solutions si et seulement si $n = m^2$, et

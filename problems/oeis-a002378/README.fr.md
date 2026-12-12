@@ -21,7 +21,7 @@ refusé l'accès), et la preuve présentée ici a été écrite sans lui. Ce dé
 
 ## Énoncé
 
-[A002378](https://oeis.org/A002378) est la suite des nombres oblongs $a(m) = m(m+1)$ : 0, 2, 6, 12, 20, 30, 42, ...
+[A002378](https://oeis.org/A002378) est la suite des nombres oblongs $a(m) = m(m+1)$ : 0, 2, 6, 12, 20, 30, 42, …
 Le commentaire dit que, à part $a(0) = 0$, ce sont les entiers strictement positifs $n$ pour lesquels
 $x \lfloor x \rfloor = n$ n'a pas de solution réelle $x$. La partie entière d'un nombre négatif s'obtient en
 arrondissant vers le bas, de sorte que $x = -3/2$ donne $(-3/2) \cdot (-2) = 3$.

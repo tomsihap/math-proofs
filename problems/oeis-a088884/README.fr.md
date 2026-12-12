@@ -14,7 +14,7 @@
 
 Pour un nombre premier $p$, soit $c(p)$ la concaténation décimale de $p$ et du nombre obtenu en renversant ses
 chiffres, par exemple $c(53) = 5335$. A088884 donne la liste des nombres premiers $p$ tels que $c(p) - 2$ est
-premier : 3, 5, 11, 53, 107, 131, ... La fiche porte deux commentaires non démontrés :
+premier : 3, 5, 11, 53, 107, 131, … La fiche porte deux commentaires non démontrés :
 
 1. **Classe de congruence** (Davide Rotondo, avril 2025). À l'exception de 3, tous les termes sont de la forme
    $6k - 1$.
