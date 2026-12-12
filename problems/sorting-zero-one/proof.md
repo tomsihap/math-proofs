@@ -46,7 +46,7 @@ The integers, the real numbers and the words in dictionary order are totally ord
 $\lbrace 0, 1 \rbrace$ with $0 \le 0$, $0 \le 1$ and $1 \le 1$. Write $x < y$, or $y > x$, when $x \le y$ and
 $x \ne y$.
 
-**Fact O.** For $x$, $y$ in $S$, the statement "$x \le y$ is false" is the same as "$x > y$".
+**Fact O.** For $x$, $y$ in $S$, saying that $x \le y$ is false is the same as saying that $x > y$.
 
 *Proof.* If $x \le y$ is false, then $y \le x$ because any two elements can be compared. Also $x \ne y$: if $x$
 and $y$ were equal, $x \le y$ would be $x \le x$, which is true. So $y < x$. Conversely, if $y < x$, then
@@ -83,7 +83,7 @@ same network takes inputs with values in any totally ordered set.
 
 **Sorted.** A list $b = (b_0, \dots, b_{n-1})$ is sorted if $b_k \le b_{k+1}$ for every $k$ with $0 \le k \le n-2$.
 The network $N$ sorts the input $a$ if $N(a)$ is sorted. By Lemma 1 below, $N(a)$ always carries the values of
-$a$, each on as many wires as in $a$. So "$N$ sorts $a$" means that $N(a)$ is the list $a$ put in order, from the
+$a$, each on as many wires as in $a$. So to say that $N$ sorts $a$ is to say that $N(a)$ is the list $a$ put in order, from the
 smallest value to the largest, which is what "correctly sort" means in the source.
 
 **Monotone map.** Let $S$ and $T$ be totally ordered sets. A map $f$ from $S$ to $T$ is monotone if $x \le y$
@@ -97,7 +97,7 @@ the answer to the question "is it greater than $t$?": 1 for yes, 0 for no.
 ## Lemmas
 
 **Lemma 1 (a network only moves values).** For every comparator network $N$ on $n$ wires and every input $a$, there
-is a permutation $\pi$ of the wire numbers $0, \dots, n-1$ such that $N(a)_k = a_{\pi(k)}$ for every wire $k$.
+is a permutation $\pi$ of the wire numbers $0, \dots, n-1$ such that $N(a) _k = a _{\pi(k)}$ for every wire $k$.
 
 *Proof.* For one comparator $(i, j)$ and an input $a$: if $a_i \le a_j$, the output is $a$ itself, and $\pi$ is the
 identity. Otherwise the output $a'$ has $a'_i = a_j$, $a'_j = a_i$ and $a'_k = a_k$ elsewhere, and $\pi$ is the
@@ -105,8 +105,8 @@ permutation that exchanges $i$ and $j$.
 
 For a network $C_1, \dots, C_m$, by induction on $m$. For $m = 0$, $N(a) = a$ and $\pi$ is the identity. For
 $m \ge 1$, let $N'$ be the network $C_1, \dots, C_{m-1}$ and $b = N'(a)$. By induction there is a permutation $\pi$
-with $b_k = a_{\pi(k)}$ for every $k$, and by the case of one comparator there is a permutation $\rho$ with
-$N(a)_k = C_m(b)_k = b_{\rho(k)}$ for every $k$. Then $N(a)_k = a_{\pi(\rho(k))}$, and the map that sends $k$ to
+with $b_k = a _{\pi(k)}$ for every $k$, and by the case of one comparator there is a permutation $\rho$ with
+$N(a) _k = C_m(b) _k = b _{\rho(k)}$ for every $k$. Then $N(a) _k = a _{\pi(\rho(k))}$, and the map that sends $k$ to
 $\pi(\rho(k))$ is a permutation. $\blacksquare$
 
 **Lemma 2 (a comparator and a monotone map).** Let $f$ be a monotone map from $S$ to $T$. For all $x$, $y$ in $S$,

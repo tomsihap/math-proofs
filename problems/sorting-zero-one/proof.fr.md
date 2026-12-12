@@ -113,7 +113,7 @@ la réponse à la question « est-elle strictement plus grande que $t$ ? » : 1 
 
 **Lemme 1 (un réseau ne fait que déplacer les valeurs).** Pour tout réseau de comparateurs $N$ à $n$ fils et toute
 entrée $a$, il existe
-une permutation $\pi$ des numéros de fils $0, \dots, n-1$ telle que $N(a)_k = a_{\pi(k)}$ pour tout fil $k$.
+une permutation $\pi$ des numéros de fils $0, \dots, n-1$ telle que $N(a) _k = a _{\pi(k)}$ pour tout fil $k$.
 
 *Preuve.* Pour un comparateur $(i, j)$ et une entrée $a$ : si $a_i \le a_j$, la sortie est $a$ elle-même, et $\pi$ est
 l'identité. Sinon la sortie $a'$ vérifie $a'_i = a_j$, $a'_j = a_i$ et $a'_k = a_k$ ailleurs, et $\pi$ est la
@@ -123,9 +123,9 @@ Pour un réseau $C_1, \dots, C_m$, on raisonne par récurrence sur $m$. Pour $m 
 l'identité. Pour
 $m \ge 1$, soit $N'$ le réseau $C_1, \dots, C_{m-1}$ et $b = N'(a)$. Par hypothèse de récurrence, il existe une
 permutation $\pi$
-telle que $b_k = a_{\pi(k)}$ pour tout $k$, et d'après le cas d'un seul comparateur il existe une permutation $\rho$
+telle que $b_k = a _{\pi(k)}$ pour tout $k$, et d'après le cas d'un seul comparateur il existe une permutation $\rho$
 telle que
-$N(a)_k = C_m(b)_k = b_{\rho(k)}$ pour tout $k$. Alors $N(a)_k = a_{\pi(\rho(k))}$, et l'application qui envoie $k$
+$N(a) _k = C_m(b) _k = b _{\rho(k)}$ pour tout $k$. Alors $N(a) _k = a _{\pi(\rho(k))}$, et l'application qui envoie $k$
 sur
 $\pi(\rho(k))$ est une permutation. $\blacksquare$
 
