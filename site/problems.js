@@ -116,5 +116,29 @@ window.PROBLEMS = [
     "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
     "tokens": 24.8,
     "cost": 26.71
+  },
+  {
+    "slug": "penney-game",
+    "title": {
+      "en": "A coin game where it pays to choose second",
+      "fr": "Un jeu de pile ou face où il vaut mieux choisir en second"
+    },
+    "hook": {
+      "en": "Your opponent picks HHH, you pick THH, and a fair coin is tossed until one of the two shows up: you win 7 times out of 8. Whatever three letters they pick, an answer of yours wins at least 2 times out of 3, and the first few tosses show why.",
+      "fr": "Votre adversaire choisit HHH, vous choisissez THH, et l'on lance une pièce équilibrée jusqu'à ce que l'une des deux suites apparaisse : vous gagnez 7 fois sur 8. Quelles que soient les trois lettres qu'il choisit, l'une de vos réponses gagne au moins 2 fois sur 3, et les tout premiers lancers montrent pourquoi."
+    },
+    "source": "Wikipedia: Penney's game",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Penney%27s_game",
+    "domains": [
+      "probability",
+      "combinatorics"
+    ],
+    "status": "proved",
+    "known": true,
+    "level": 2,
+    "card": true,
+    "models": "Claude Fable 5.2, Opus 5.5, Sonnet 5.5",
+    "tokens": 45.7,
+    "cost": 26.01
   }
 ];

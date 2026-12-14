@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Un jeu de pile ou face où il vaut mieux choisir en second · math-proofs">A coin game where it pays to choose second · math-proofs</title>
+<meta name="description" lang="en" content="Explanation card for Penney's game with words of three coin tosses, high-school level: whatever your opponent chooses, one answer makes you the favourite, and the first few tosses show why.">
+<meta name="description" lang="fr" content="Carte d'explication du jeu de Penney avec des mots de trois lancers de pièce, niveau lycée : quel que soit le choix de votre adversaire, une réponse fait de vous le favori, et les tout premiers lancers montrent pourquoi.">
+<link rel="icon" type="image/svg+xml" href="../../site/favicon.svg">
+<link rel="stylesheet" href="../../site/card.css">
+<script src="../../site/card.js"></script>
+<script src="../../site/problems.js"></script>
+<style>
+  /* Figures specific to this card. Shared pieces live in site/card.css.
+     Colour roles: --r0 = the opponent's word, --r1 = your word, --r2 = the game starts over.
+     A word or a letter is always shown with the colour. */
+  .need { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 26px 0 0; }
+  .need > div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+  .need h3 { margin: 0 0 6px; font: 600 13px/1.3 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2); }
+  .need p { margin: 0; font-size: 15.5px; }
+  .stat .v.models { font-size: 18px; }
+
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px; }
+  .pick .who { font: 600 14px/1.3 var(--sans); min-width: 9em; }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .chip:disabled { opacity: 0.3; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+
+  .seq { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; vertical-align: middle; }
+  .toss {
+    width: 27px; height: 33px; border-radius: 7px; display: inline-grid; place-items: center;
+    font: 600 15px/1 var(--mono); background: var(--surface); border: 1.5px solid var(--line);
+  }
+  .toss.a, .toss.b, .toss.z { border-color: var(--c); background: color-mix(in srgb, var(--c) 20%, var(--surface)); }
+  .toss.a { --c: var(--r0); }
+  .toss.b { --c: var(--r1); }
+  .toss.z { --c: var(--r2); }
+  .toss.pre { border: 2px dashed var(--text); }
+  .toss.blank { border-style: dashed; color: var(--text-2); }
+  .gap { font: 500 13px/1 var(--sans); color: var(--text-2); padding: 0 3px; white-space: nowrap; }
+  .strip { min-height: 72px; margin-top: 14px; display: flex; align-items: flex-start; align-content: flex-start; flex-wrap: wrap; gap: 3px; }
+  .agree { font: 600 15px/1.45 var(--sans); margin: 10px 0 0; min-height: 44px; }
+  .yes { color: var(--good); }
+  .no { color: var(--bad); }
+
+  table.data.tight th, table.data.tight td { padding-left: 6px; padding-right: 6px; }
+  table.data.tight th { text-transform: none; letter-spacing: 0.01em; white-space: normal; }
+  table.data td { font-variant-numeric: tabular-nums; }
+  table.data tbody tr.pickable { cursor: pointer; }
+  table.data tbody tr.pickable:hover td { background: var(--surface-3); }
+  table.data tr.sel td { font-weight: 700; background: color-mix(in srgb, var(--r2) 14%, transparent); }
+  td.word { font-family: var(--mono); white-space: nowrap; }
+  td.odds { white-space: nowrap; }
+  td.cmp { font: 500 13px/1.35 var(--mono); white-space: nowrap; }
+  td.cmp span { display: block; height: 18px; line-height: 18px; overflow: hidden; }
+
+  .overlap { display: grid; grid-template-columns: auto repeat(4, 27px); gap: 6px 3px; align-items: center; justify-content: center; }
+  .overlap .lab { font: 600 14px/1.3 var(--sans); padding-right: 10px; }
+
+  .bar { display: flex; width: 100%; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--line); }
+  .bar div {
+    padding: 9px 0; text-align: center; font: 600 13.5px/1.2 var(--mono); min-width: 0;
+    background: color-mix(in srgb, var(--c) 24%, var(--surface)); border-right: 2px solid var(--surface);
+  }
+  .bar div:last-child { border-right: 0; }
+  .o-A { --c: var(--r0); }
+  .o-B { --c: var(--r1); }
+  .o-again, .o-againH { --c: var(--r2); }
+  .branches { margin-top: 12px; }
+  .branch {
+    display: grid; grid-template-columns: 96px 3em 1fr; gap: 10px; align-items: center;
+    padding: 6px 8px; border-radius: 10px; border: 1.5px solid transparent;
+  }
+  .branch.now { border-color: var(--text); background: var(--surface); }
+  .branch .share { font: 600 14px/1 var(--mono); }
+  .branch .res { white-space: normal; justify-self: start; }
+  .branch .else { font: 500 14px/1.3 var(--sans); color: var(--text-2); }
+
+  .calc { font: 500 15.5px/2 var(--mono); margin: 16px 0; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); overflow-x: auto; }
+  .calc div { white-space: nowrap; }
+  .slider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .slider-row input[type="range"] { flex: 1 1 160px; min-width: 0; accent-color: var(--accent); }
+  .t-value { font: 600 18px/1.2 var(--mono); min-width: 4.2em; }
+
+  svg.cycle { width: 100%; max-width: 380px; height: auto; display: block; margin: 0 auto; }
+  svg.cycle .edge { stroke: var(--text-2); stroke-width: 2; fill: none; }
+  svg.cycle .head { fill: var(--text-2); }
+  svg.cycle rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+  svg.cycle rect.mine { stroke: var(--r0); stroke-width: 3; }
+  svg.cycle rect.answer { stroke: var(--r1); stroke-width: 3; }
+  svg.cycle text { font: 600 16px var(--mono); fill: var(--text); text-anchor: middle; dominant-baseline: central; }
+  svg.cycle text.note { font: 600 11px var(--sans); fill: var(--text-2); }
+  svg.cycle text.frac { font: 600 14px var(--mono); }
+
+  @media (max-width: 560px) {
+    .need { grid-template-columns: 1fr; }
+    .pick .who { min-width: 100%; }
+    .toss { width: 25px; height: 31px; }
+    .overlap { grid-template-columns: auto repeat(4, 25px); }
+    .branch { grid-template-columns: 87px 2.6em 1fr; gap: 8px; padding: 6px 4px; }
+    .calc { font-size: 12.5px; padding: 10px 12px; }
+    table.data { font-size: 13.5px; }
+    table.data.tight th, table.data.tight td { padding-left: 4px; padding-right: 4px; }
+    td.cmp { font-size: 12px; }
+    #eight { font-size: 13px; }
+    #eight th, #eight td { padding-left: 3px; padding-right: 3px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../">math-proofs</a>
+  <span class="topbar-actions">
+    <a lang="en" href="https://github.com/tomsihap/math-proofs/tree/main/problems/penney-game">Proof on GitHub</a>
+    <a lang="fr" href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/README.fr.md">Preuve sur GitHub</a>
+    <button class="lang-toggle" type="button"></button>
+    <button class="theme-toggle" type="button"></button>
+  </span>
+</header>
+
+<main>
+  <p class="small" style="margin:20px 0 0"><span lang="en">Explanation card</span><span lang="fr">Carte d'explication</span> · <a href="https://en.wikipedia.org/wiki/Penney%27s_game"><span lang="en">Wikipedia: Penney's game</span><span lang="fr">Wikipédia : Penney's game</span></a></p>
+  <div class="field-tags card-fields" id="fields" data-slug="penney-game"></div>
+  <h1 lang="en">A coin game where it pays to choose second</h1>
+  <h1 lang="fr">Un jeu de pile ou face où il vaut mieux choisir en second</h1>
+  <p class="lede" lang="en">Your opponent picks three coin results in a row, say heads, heads, heads (HHH). You pick
+  tails, heads, heads (THH). A fair coin is tossed until one of the two shows up, and its owner wins. You win
+  7 times out of 8. Whatever your opponent picks, one answer makes you the favourite.</p>
+  <p class="lede" lang="fr">Votre adversaire choisit trois résultats de lancers à la suite, par exemple face, face, face (HHH). Vous
+  choisissez pile, face, face (THH). On lance une pièce équilibrée jusqu'à ce que l'une des deux suites apparaisse, et
+  son propriétaire gagne. Vous gagnez 7 fois sur 8. Quel que soit le choix de votre adversaire, une réponse fait de
+  vous le favori.</p>
+
+  <div class="badges" id="badges"></div>
+
+  <div class="need">
+    <div>
+      <h3 lang="en">What you need</h3>
+      <h3 lang="fr">Ce qu'il faut savoir</h3>
+      <p lang="en">Fractions, the fact that a fair coin gives heads one time in two, and solving a simple equation
+      such as x = x/2 + 1/4.</p>
+      <p lang="fr">Les fractions, le fait qu'une pièce équilibrée donne face une fois sur deux, et résoudre une équation
+      simple comme x = x/2 + 1/4.</p>
+    </div>
+    <div>
+      <h3 lang="en">What you will learn</h3>
+      <h3 lang="fr">Ce que vous allez apprendre</h3>
+      <p lang="en">How to choose your three letters, how the first few tosses give your chance of winning exactly,
+      and why no choice of three letters is the best of all.</p>
+      <p lang="fr">Comment choisir vos trois lettres, comment les tout premiers lancers donnent exactement votre
+      probabilité de gagner, et pourquoi aucun choix de trois lettres n'est le meilleur de tous.</p>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ 1 -->
+  <section class="step" id="game">
+    <span class="step-no" lang="en">Step 1</span>
+    <span class="step-no" lang="fr">Étape 1</span>
+    <h2 lang="en">The game</h2>
+    <h2 lang="fr">Le jeu</h2>
+    <p lang="en">Write H for heads and T for tails. Here a <strong>word</strong> is three of these letters, such as
+    HTH: there are 8 words. Your opponent chooses one. You see it and choose a different one. Then the coin is tossed
+    again and again, and the first word to appear in three tosses in a row wins. With the words HHH and THH, for
+    example, the tosses HHTHH give the game to THH: it appears in tosses 3, 4 and 5, and HHH has not appeared.</p>
+    <p lang="fr">Notons H le côté face (<em>heads</em> en anglais) et T le côté pile (<em>tails</em>). Ici, un <strong>mot</strong>
+    est formé de trois de ces lettres, comme HTH : il y a 8 mots. Votre adversaire en choisit un. Vous le voyez, puis
+    vous en choisissez un autre. Ensuite, on lance la pièce encore et encore, et le premier mot qui apparaît en trois
+    lancers consécutifs l'emporte. Avec les mots HHH et THH, par exemple, les lancers HHTHH donnent la
+    partie à THH : il apparaît aux lancers 3, 4 et 5, et HHH n'est pas apparu.</p>
+    <p lang="en">The advice for the second player has one line: <strong>take the opposite of your opponent's middle
+    letter, then copy their first two letters</strong>. Against HHH, the middle letter is H, its opposite is T, the
+    first two letters are HH: you play THH.</p>
+    <p lang="fr">Le conseil pour le second joueur tient en une ligne : <strong>prenez le contraire de la lettre du
+    milieu du mot de votre adversaire, puis recopiez ses deux premières lettres</strong>. Contre HHH, la lettre du
+    milieu est H, son contraire est T, les deux premières lettres sont HH : vous jouez THH.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Play it</p>
+      <p class="stage-title" lang="fr">Jouez</p>
+      <div class="pick"><span class="who" lang="en">Your opponent's word</span><span class="who" lang="fr">Le mot de votre adversaire</span><div class="chips" id="pick-a" role="group" aria-label="Your opponent's word" data-fr-aria-label="Le mot de votre adversaire"></div></div>
+      <div class="pick"><span class="who" lang="en">Your word</span><span class="who" lang="fr">Votre mot</span><div class="chips" id="pick-b" role="group" aria-label="Your word" data-fr-aria-label="Votre mot"></div></div>
+      <p class="small" id="rule-note" style="margin:0"></p>
+      <div class="row">
+        <button class="btn" id="play-one" type="button"><span lang="en">Toss a new game</span><span lang="fr">Lancer une nouvelle partie</span></button>
+        <button class="btn" id="play-many" type="button"><span lang="en">Play 1,000 games</span><span lang="fr">Jouer 1 000 parties</span></button>
+      </div>
+      <div class="strip" id="game-strip"></div>
+      <p class="agree" id="game-verdict" role="status"></p>
+      <p class="small" id="score" style="margin:6px 0 0"></p>
+      <p class="caption" lang="en">The words chosen here are used in several figures below. The tosses are drawn at
+      random by your browser.</p>
+      <p class="caption" lang="fr">Les mots choisis ici servent dans plusieurs figures plus bas. Les lancers sont tirés au hasard par
+      votre navigateur.</p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 2 -->
+  <section class="step" id="observed">
+    <span class="step-no" lang="en">Step 2</span>
+    <span class="step-no" lang="fr">Étape 2</span>
+    <h2 lang="en">The statement: a table of chances</h2>
+    <h2 lang="fr">L'énoncé : un tableau de probabilités</h2>
+    <p lang="en">The Wikipedia article on Penney's game, which names Walter Penney as its inventor (1969), gives the
+    answer to play against each word, with the <strong>odds</strong> in favour of the second player. "7 to 1" means
+    that, over many games, you win about 7 for each one your opponent wins: your chance is 7 out of 8, written
+    7/8.</p>
+    <p lang="fr">L'article de Wikipédia sur le jeu de Penney, qui désigne Walter Penney comme son inventeur (1969), donne la
+    réponse à jouer contre chaque mot, avec la <strong>cote</strong> (<em>odds</em> en anglais) en faveur
+    du second joueur. « 7 contre 1 » signifie que, sur un grand nombre de parties, vous en gagnez environ 7 pour chaque
+    partie gagnée par votre adversaire : votre probabilité de gagner est de 7 sur 8, ce qui s'écrit 7/8.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">The eight cases</p>
+      <p class="stage-title" lang="fr">Les huit cas</p>
+      <div class="table-wrap">
+        <table class="data tight" id="eight">
+          <thead><tr><th lang="en">Opponent</th><th lang="fr">Adversaire</th><th lang="en">You</th><th lang="fr">Vous</th><th lang="en">Your chance</th><th lang="fr">Votre probabilité</th><th lang="en">Odds for you</th><th lang="fr">Chances pour vous</th><th lang="en">In simulated games</th><th lang="fr">Parties simulées</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="row"><button class="btn" id="simulate" type="button"><span lang="en">Play 2,000 games on each line</span><span lang="fr">Jouer 2 000 parties par ligne</span></button></div>
+      <p class="caption" lang="en">The page computes each exact chance by solving the equations of the game. Click a
+      line to use its words in the other figures.</p>
+      <p class="caption" lang="fr">La page calcule chaque probabilité exacte en résolvant les équations du jeu. Cliquez sur une ligne
+      pour utiliser ses mots dans les autres figures.</p>
+    </div>
+
+    <p lang="en">The simulated games land close to the exact chances, but they never settle them: play again and the
+    percentages move. A proof has to show that the chance is exactly 7/8, or 2/3, and not a number close to it.</p>
+    <p lang="fr">Les parties simulées tombent près des probabilités exactes, mais elles ne les établissent jamais : rejouez, et
+    les pourcentages bougent. Une preuve doit montrer que la probabilité vaut exactement 7/8, ou 2/3, et non un nombre
+    proche.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 3 -->
+  <section class="step" id="idea">
+    <span class="step-no" lang="en">Step 3</span>
+    <span class="step-no" lang="fr">Étape 3</span>
+    <h2 lang="en">The idea: look at how the game begins</h2>
+    <h2 lang="fr">L'idée : regarder comment la partie commence</h2>
+    <p lang="en">First, why the advice is sensible. The advised word ends with the first two letters of your
+    opponent's word. Suppose their word shows up, but not at the very start, and look at the toss just before it. If
+    that toss is the first letter of the advised word, then that word was complete one toss before theirs.</p>
+    <p lang="fr">D'abord, pourquoi le conseil est raisonnable. Le mot conseillé se termine par les deux premières lettres du mot
+    de votre adversaire. Supposons que son mot apparaisse, mais pas tout au début, et regardons le lancer juste avant.
+    Si ce lancer est la première lettre du mot conseillé, alors ce mot était complet un lancer avant le sien.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">The ambush</p>
+      <p class="stage-title" lang="fr">L'embuscade</p>
+      <div class="overlap" id="ambush"></div>
+      <p class="agree" id="ambush-text" style="text-align:center"></p>
+    </div>
+
+    <p lang="en">This does not yet say how often you win. For that, sort all the games by their first few tosses. Some
+    beginnings name the winner. Others are wasted: neither word can start in those tosses, so they can be thrown away,
+    and what is left is a game like one you have already seen. The coin has no memory: the next tosses are as fresh as
+    the first ones.</p>
+    <p lang="fr">Cela ne dit pas encore avec quelle fréquence vous gagnez. Pour le savoir, classons toutes les parties selon
+    leurs premiers lancers. Certains débuts désignent le gagnant. D'autres ne servent à rien : aucun des deux mots ne
+    peut commencer dans ces lancers, on peut donc les écarter, et ce qui reste est une partie semblable à une partie
+    déjà vue. La pièce n'a pas de mémoire : les lancers suivants ne dépendent pas des premiers.</p>
+
+    <div class="keyfact" lang="en">Sort the games by their first tosses: each beginning either names the winner or
+      brings you back to a situation you already know.
+      <small>In the written proof, throwing tosses away is Lemma 3.</small></div>
+    <div class="keyfact" lang="fr">Classez les parties selon leurs premiers lancers : chaque début désigne le gagnant ou vous ramène à une
+      situation que vous connaissez déjà.
+      <small>Dans la preuve écrite, le fait d'écarter des lancers est le lemme 3.</small></div>
+
+    <p lang="en">One thing to check first: can a game go on for ever? Cut the tosses into groups of three. A group
+    equals your word or your opponent's word in 2 cases out of 8, and that ends the game. So a group leaves the game
+    undecided at most 3 times out of 4, and after 10 groups the chance of having no winner is at most the product of
+    10 factors equal to 3/4. With more groups it gets as close to 0 as you like. Your chance and your opponent's therefore
+    add up to 1 (Lemma 1).</p>
+    <p lang="fr">Un point à vérifier d'abord : une partie peut-elle durer toujours ? Découpons les lancers en groupes de trois.
+    Un groupe est égal à votre mot ou à celui de votre adversaire dans 2 cas sur 8, et cela termine la partie. Un groupe
+    laisse donc la partie indécise au plus 3 fois sur 4, et après 10 groupes la probabilité de n'avoir aucun gagnant est
+    au plus le produit de 10 facteurs égaux à 3/4. Avec davantage de groupes, elle devient aussi proche de 0 qu'on veut.
+    Votre probabilité de gagner et celle de votre adversaire ont donc pour somme 1 (lemme 1).</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Games still without a winner</p>
+      <p class="stage-title" lang="fr">Les parties encore sans gagnant</p>
+      <p class="small" id="alive-note" style="margin:-6px 0 10px"></p>
+      <div class="table-wrap">
+        <table class="data tight" id="alive">
+          <thead><tr><th lang="en">Tosses</th><th lang="fr">Lancers</th><th lang="en">Still undecided</th><th lang="fr">Encore indécises</th><th lang="en">The bound: at most</th><th lang="fr">La borne : au plus</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 4 -->
+  <section class="step" id="hhh">
+    <span class="step-no" lang="en">Step 4</span>
+    <span class="step-no" lang="fr">Étape 4</span>
+    <h2 lang="en">HHH against THH: 7 to 1</h2>
+    <h2 lang="fr">HHH contre THH : 7 contre 1</h2>
+    <p lang="en">Your opponent has HHH, you have THH. Their word can win in one way only: the first three tosses are
+    HHH. Suppose instead that the first HHH starts later, and look at the toss just before it.</p>
+    <p lang="fr">Votre adversaire a HHH, vous avez THH. Son mot ne peut gagner que d'une seule façon : les trois premiers
+    lancers sont HHH. Supposons au contraire que le premier HHH commence plus tard, et regardons le lancer juste
+    avant.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Choose the toss just before HHH</p>
+      <p class="stage-title" lang="fr">Choisissez le lancer juste avant HHH</p>
+      <div class="row" style="margin-top:0">
+        <button class="btn" id="before-h" type="button"><span lang="en">It is H</span><span lang="fr">C'est H</span></button>
+        <button class="btn" id="before-t" type="button"><span lang="en">It is T</span><span lang="fr">C'est T</span></button>
+      </div>
+      <div class="strip" id="before-strip" style="min-height:36px"></div>
+      <p class="agree" id="before-text" role="status"></p>
+    </div>
+
+    <p lang="en">In both cases their HHH does not come first. So they win exactly when the game starts with HHH.
+    Three tosses have 8 equally likely results, and one of them is HHH. Their chance is 1/8, yours is 7/8.</p>
+    <p lang="fr">Dans les deux cas, son HHH n'arrive pas en premier. Votre adversaire gagne donc exactement quand la partie
+    commence par HHH. Trois lancers ont 8 résultats également probables, et HHH est l'un d'eux. Sa probabilité de gagner
+    est 1/8, la vôtre 7/8.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Two beginnings</p>
+      <p class="stage-title" lang="fr">Deux débuts</p>
+      <div id="case-HHH"></div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 5 -->
+  <section class="step" id="hht">
+    <span class="step-no" lang="en">Step 5</span>
+    <span class="step-no" lang="fr">Étape 5</span>
+    <h2 lang="en">HHT against THH: 3 to 1</h2>
+    <h2 lang="fr">HHT contre THH : 3 contre 1</h2>
+    <p lang="en">Here the first two tosses decide everything.</p>
+    <p lang="fr">Ici, les deux premiers lancers décident de tout.</p>
+    <p lang="en"><strong>The game starts with HH.</strong> The coin may give more heads, but sooner or later a T
+    comes (heads without end have chance 0, as seen in step 3). That first T has two H just before it: HHT is
+    complete. Your THH needs a T before two H, so it has not appeared yet. Your opponent wins.</p>
+    <p lang="fr"><strong>La partie commence par HH.</strong> La pièce peut donner encore des H, mais tôt ou tard un T arrive
+    (une suite de H sans fin a une probabilité 0, comme on l'a vu à l'étape 3). Ce premier T a deux H juste avant lui :
+    HHT est complet. Votre THH a besoin d'un T avant deux H, il n'est donc pas encore apparu. Votre adversaire
+    gagne.</p>
+    <div class="strip" style="min-height:36px" role="img" aria-label="Tosses H H H H T: the last three, H H T, are the opponent's word" data-fr-aria-label="Lancers H H H H T : les trois derniers, H H T, sont le mot de l'adversaire">
+      <span class="toss">H</span><span class="toss">H</span><span class="toss a">H</span><span class="toss a">H</span><span class="toss a">T</span>
+    </div>
+    <p lang="en" style="margin-top:14px"><strong>The game does not start with HH.</strong> Both words, HHT and THH,
+    contain two H in a row, so a game with a winner has two H in a row somewhere. Look at the first place where two H come in a row. There is a toss before it, and that toss is a T (if
+    it were H, two H would have come in a row earlier). So THH is complete there, one toss before HHT could be. You
+    win.</p>
+    <p lang="fr" style="margin-top:14px"><strong>La partie ne commence pas par HH.</strong> Les deux mots, HHT et THH, contiennent deux H à la suite : une
+    partie qui a un gagnant a donc deux H à la suite quelque part. Regardons le premier endroit où deux H se suivent. Il y a un lancer avant, et ce lancer est un T (si c'était un H, deux H se
+    seraient suivis plus tôt). THH est donc complet à cet endroit, un lancer avant que HHT puisse l'être. Vous
+    gagnez.</p>
+    <div class="strip" style="min-height:36px" role="img" aria-label="Tosses H T H T H H: the last three, T H H, are your word" data-fr-aria-label="Lancers H T H T H H : les trois derniers, T H H, sont votre mot">
+      <span class="toss">H</span><span class="toss">T</span><span class="toss">H</span><span class="toss b">T</span><span class="toss b">H</span><span class="toss b">H</span>
+    </div>
+    <p lang="en" style="margin-top:14px">The first two tosses are HH one time in four. Their chance is 1/4, yours is
+    3/4.</p>
+    <p lang="fr" style="margin-top:14px">Les deux premiers lancers sont HH une fois sur quatre. La probabilité de gagner de votre adversaire est 1/4,
+    la vôtre 3/4.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Two beginnings</p>
+      <p class="stage-title" lang="fr">Deux débuts</p>
+      <div id="case-HHT"></div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 6 -->
+  <section class="step" id="hth">
+    <span class="step-no" lang="en">Step 6</span>
+    <span class="step-no" lang="fr">Étape 6</span>
+    <h2 lang="en">HTH against HHT: the game starts over</h2>
+    <h2 lang="fr">HTH contre HHT : la partie recommence</h2>
+    <p lang="en">Your opponent has HTH, you have HHT. Both words start with H. There are four possible
+    beginnings.</p>
+    <p lang="fr">Votre adversaire a HTH, vous avez HHT. Les deux mots commencent par H. Il y a quatre débuts
+    possibles.</p>
+    <ul lang="en">
+      <li><strong>T</strong>: neither word can start on a T. Throw this toss away: a new game begins.</li>
+      <li><strong>HH</strong>: you win. The first T that follows completes HHT, and HTH cannot have appeared
+      before it.</li>
+      <li><strong>HTH</strong>: your opponent wins at once.</li>
+      <li><strong>HTT</strong>: these three tosses are neither word, and no word can start on the second or the third,
+      which are T. Throw all three away: a new game begins.</li>
+    </ul>
+    <ul lang="fr">
+      <li><strong>T</strong> : aucun des deux mots ne peut commencer par un T. Écartez ce lancer : une nouvelle partie
+      commence.</li>
+      <li><strong>HH</strong> : vous gagnez. Le premier T qui suit complète HHT, et HTH n'a pas pu apparaître
+      avant.</li>
+      <li><strong>HTH</strong> : votre adversaire gagne aussitôt.</li>
+      <li><strong>HTT</strong> : ces trois lancers ne forment aucun des deux mots, et aucun mot ne peut commencer au
+      deuxième ni au troisième, qui sont des T. Écartez les trois : une nouvelle partie commence.</li>
+    </ul>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Four beginnings</p>
+      <p class="stage-title" lang="fr">Quatre débuts</p>
+      <div id="case-HTH"></div>
+    </div>
+
+    <p lang="en">Call <em>a</em> your opponent's chance. A new game gives them the chance <em>a</em> again. Add up,
+    over the four beginnings, the chance of the beginning multiplied by their chance after it:</p>
+    <p lang="fr">Appelons <em>a</em> la probabilité de gagner de votre adversaire. Une nouvelle partie lui redonne la
+    probabilité <em>a</em>. Additionnons, sur les quatre débuts, la probabilité du début multipliée par la probabilité
+    qu'il gagne après ce début :</p>
+    <div class="calc">
+      <div>a = 1/2 × a + 1/4 × 0 + 1/8 × 1 + 1/8 × a</div>
+      <div>a = 5/8 × a + 1/8</div>
+      <div>3/8 × a = 1/8</div>
+      <div>a = 1/3</div>
+    </div>
+    <p lang="en">So your chance is 2/3: odds of 2 to 1.</p>
+    <p lang="fr">Votre probabilité de gagner est donc 2/3 : 2 contre 1.</p>
+    <p lang="en">The written proof makes this precise by first looking at a limited number of tosses. Call
+    <em>a<sub>n</sub></em> the chance that your opponent has won within <em>n</em> tosses. The same four beginnings
+    give <em>a<sub>n</sub></em> from the chances with 1 toss less and with 3 tosses less. As <em>n</em> grows,
+    <em>a<sub>n</sub></em> approaches a number, and that number satisfies the equation above.</p>
+    <p lang="fr">La preuve écrite rend cela rigoureux en regardant d'abord un nombre limité de lancers. Appelons
+    <em>a<sub>n</sub></em> la probabilité que votre adversaire ait gagné en <em>n</em> lancers au plus. Les quatre mêmes
+    débuts donnent <em>a<sub>n</sub></em> à partir des probabilités avec 1 lancer de moins et avec 3 lancers de moins.
+    Quand <em>n</em> grandit, <em>a<sub>n</sub></em> se rapproche d'un nombre, et ce nombre vérifie l'équation
+    ci-dessus.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Their chance within n tosses</p>
+      <p class="stage-title" lang="fr">Sa probabilité de gagner en n lancers au plus</p>
+      <div class="slider-row">
+        <label for="n" lang="en">Number of tosses:</label>
+        <label for="n" lang="fr">Nombre de lancers :</label>
+        <input type="range" id="n" min="3" max="40" step="1" value="6" aria-label="The number of tosses n" data-fr-aria-label="Le nombre de lancers n">
+        <span class="t-value" id="n-value"></span>
+      </div>
+      <p class="agree" id="n-text" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 7 -->
+  <section class="step" id="htt">
+    <span class="step-no" lang="en">Step 7</span>
+    <span class="step-no" lang="fr">Étape 7</span>
+    <h2 lang="en">HTT against HHT: starting over with an H</h2>
+    <h2 lang="fr">HTT contre HHT : recommencer avec un H</h2>
+    <p lang="en">Your opponent has HTT, you have HHT. Three beginnings look like those of step 6: <strong>T</strong>
+    starts a new game, <strong>HH</strong> wins for you, and <strong>HTT</strong> now wins for your opponent. The
+    fourth is different. After <strong>HTH</strong>, the first two tosses can be thrown away, but not the third: that
+    H may be the start of a word. The game starts over with an H already tossed.</p>
+    <p lang="fr">Votre adversaire a HTT, vous avez HHT. Trois débuts ressemblent à ceux de l'étape 6 : <strong>T</strong>
+    ouvre une nouvelle partie, <strong>HH</strong> vous fait gagner, et <strong>HTT</strong> fait maintenant gagner votre
+    adversaire. Le quatrième est différent. Après <strong>HTH</strong>, on peut écarter les deux premiers lancers, mais
+    pas le troisième : ce H est peut-être le début d'un mot. La partie recommence avec un H déjà lancé.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Four beginnings</p>
+      <p class="stage-title" lang="fr">Quatre débuts</p>
+      <div id="case-HTT"></div>
+    </div>
+
+    <p lang="en">So two numbers are needed. Call <em>a</em> your opponent's chance, and <em>h</em> the chance that a
+    game starts with H <em>and</em> your opponent wins it. A game starting with T is a new game after one toss, so:</p>
+    <p lang="fr">Il faut donc deux nombres. Appelons <em>a</em> la probabilité de gagner de votre adversaire, et <em>h</em> la
+    probabilité qu'une partie commence par H <em>et</em> que votre adversaire la gagne. Une partie qui commence par T est
+    une nouvelle partie après un lancer, donc :</p>
+    <div class="calc">
+      <div>a = 1/2 × a + h</div>
+      <div lang="en">so h = a/2</div>
+      <div lang="fr">donc h = a/2</div>
+    </div>
+    <p lang="en">Among the games that start with H, your opponent wins those that start with HTT (chance 1/8), none of
+    those that start with HH, and some of those that start with HTH. For the last ones: the tosses HT come with chance
+    1/4, and what follows must be a game that starts with H and that your opponent wins, which has chance
+    <em>h</em>. Hence:</p>
+    <p lang="fr">Parmi les parties qui commencent par H, votre adversaire gagne celles qui commencent par HTT (probabilité 1/8),
+    aucune de celles qui commencent par HH, et certaines de celles qui commencent par HTH. Pour ces dernières : les
+    lancers HT arrivent avec la probabilité 1/4, et ce qui suit doit être une partie qui commence par H et que votre
+    adversaire gagne, ce qui a la probabilité <em>h</em>. D'où :</p>
+    <div class="calc">
+      <div>h = 1/8 + 1/4 × h</div>
+      <div>3/4 × h = 1/8</div>
+      <div lang="en">h = 1/6, so a = 2 × h = 1/3</div>
+      <div lang="fr">h = 1/6, donc a = 2 × h = 1/3</div>
+    </div>
+    <p lang="en">Your chance is 2/3 again. As in step 6, the written proof first does this with a limited number of
+    tosses, then lets that number grow.</p>
+    <p lang="fr">Votre probabilité de gagner est de nouveau 2/3. Comme à l'étape 6, la preuve écrite fait d'abord ce calcul
+    avec un nombre limité de lancers, puis fait grandir ce nombre.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 8 -->
+  <section class="step" id="swap">
+    <span class="step-no" lang="en">Step 8</span>
+    <span class="step-no" lang="fr">Étape 8</span>
+    <h2 lang="en">The other four words come for free</h2>
+    <h2 lang="fr">Les quatre autres mots sont offerts</h2>
+    <p lang="en">Four words remain: THH, THT, TTH and TTT. Exchange heads and tails everywhere, in both words and in
+    every toss. The winner of each game stays the same player, and with a fair coin a sequence of tosses is as likely
+    as its exchanged copy. So a pair of words and its exchanged pair give the same chances. The advice is exchanged
+    too: its answer to the exchanged word is the exchanged answer.</p>
+    <p lang="fr">Il reste quatre mots : THH, THT, TTH et TTT. Échangeons face et pile partout, dans les deux mots et dans
+    chaque lancer. Le gagnant de chaque partie reste le même joueur, et avec une pièce équilibrée une suite de lancers
+    est aussi probable que sa copie échangée. Une paire de mots et sa paire échangée donnent donc les mêmes
+    probabilités. Le conseil s'échange lui aussi : sa réponse au mot échangé est la réponse échangée.</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">Each proved case and its copy</p>
+      <p class="stage-title" lang="fr">Chaque cas démontré et sa copie</p>
+      <div class="table-wrap">
+        <table class="data tight" id="pairs">
+          <thead><tr><th lang="en">Proved: opponent, you</th><th lang="fr">Démontré : adversaire, vous</th><th lang="en">H and T exchanged</th><th lang="fr">H et T échangés</th><th lang="en">Your chance</th><th lang="fr">Votre probabilité</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="keyfact" lang="en">Whichever word your opponent chooses, the answer given by the advice wins more
+      than half the time: at least 2 games out of 3.
+      <small>This is Theorem 1 of the written proof.</small></div>
+    <div class="keyfact" lang="fr">Quel que soit le mot que choisit votre adversaire, la réponse donnée par le conseil gagne plus d'une fois
+      sur deux : au moins 2 parties sur 3.
+      <small>C'est le théorème 1 de la preuve écrite.</small></div>
+  </section>
+
+  <!-- ------------------------------------------------------------ 9 -->
+  <section class="step" id="best">
+    <span class="step-no" lang="en">Step 9</span>
+    <span class="step-no" lang="fr">Étape 9</span>
+    <h2 lang="en">Is it the best answer?</h2>
+    <h2 lang="fr">Est-ce la meilleure réponse ?</h2>
+    <p lang="en">You have seven words to answer with. To know that the advised one is the best, you need the chance of
+    each of them. A rule due to John Conway gives the chance for any two words from four small numbers.</p>
+    <p lang="fr">Vous avez sept mots pour répondre. Pour savoir que le mot conseillé est le meilleur, il faut la probabilité de
+    gagner avec chacun d'eux. Une règle due à John Conway donne la probabilité pour deux mots quelconques à partir de
+    quatre petits nombres.</p>
+    <p lang="en">Take two words X and Y and compare the <strong>end of X</strong> with the <strong>start of
+    Y</strong>. If all three letters agree (the words are then the same), count 4. If the last two letters of X are
+    the first two of Y, count 2. If the last letter of X is the first letter of Y, count 1. Add what you counted: this
+    is the number <em>c</em>(X, Y).</p>
+    <p lang="fr">Prenez deux mots X et Y et comparez la <strong>fin de X</strong> avec le <strong>début de Y</strong>. Si les
+    trois lettres concordent (les mots sont alors les mêmes), comptez 4. Si les deux dernières lettres de X sont les
+    deux premières de Y, comptez 2. Si la dernière lettre de X est la première lettre de Y, comptez 1. Additionnez ce
+    que vous avez compté : c'est le nombre <em>c</em>(X, Y).</p>
+    <p lang="en">Call A your opponent's word and B yours. Conway's rule says that the odds in your favour are
+    <em>c</em>(A, A) − <em>c</em>(A, B) to <em>c</em>(B, B) − <em>c</em>(B, A).</p>
+    <p lang="fr">Appelons A le mot de votre adversaire et B le vôtre. La règle de Conway dit que les chances en votre faveur
+    sont de <em>c</em>(A, A) − <em>c</em>(A, B) contre <em>c</em>(B, B) − <em>c</em>(B, A).</p>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">The four numbers for your two words</p>
+      <p class="stage-title" lang="fr">Les quatre nombres de vos deux mots</p>
+      <div class="table-wrap">
+        <table class="data tight" id="leading">
+          <thead><tr><th lang="en">Number</th><th lang="fr">Nombre</th><th lang="en">3 letters: 4</th><th lang="fr">3 lettres : 4</th><th lang="en">2 letters: 2</th><th lang="fr">2 lettres : 2</th><th lang="en">1 letter: 1</th><th lang="fr">1 lettre : 1</th><th lang="en">Total</th><th lang="fr">Total</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="agree" id="odds-text" role="status"></p>
+    </div>
+
+    <div class="stage">
+      <p class="stage-title" lang="en">All seven answers to your opponent's word</p>
+      <p class="stage-title" lang="fr">Les sept réponses au mot de votre adversaire</p>
+      <div class="table-wrap">
+        <table class="data tight" id="answers">
+          <thead><tr><th lang="en">Your answer</th><th lang="fr">Votre réponse</th><th lang="en">Odds for you</th><th lang="fr">Chances pour vous</th><th lang="en">Your chance</th><th lang="fr">Votre probabilité</th><th lang="en">Advice</th><th lang="fr">Conseil</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="agree" id="answers-text"></p>
+      <p class="caption" lang="en">Click a line to make it your word. To change your opponent's word, use step 1.</p>
+      <p class="caption" lang="fr">Cliquez sur une ligne pour en faire votre mot. Pour changer le mot de votre adversaire, utilisez l'étape 1.</p>
+    </div>
+
+    <p lang="en">For each of the eight words, the advised answer has a strictly larger chance than each of the six
+    others: this is Theorem 2. The written proof lists the games for four words of your opponent and gets the other
+    four by exchanging H and T.</p>
+    <p lang="fr">Pour chacun des huit mots, la réponse conseillée a une probabilité de gagner strictement plus grande que
+    chacune des six autres : c'est le théorème 2. La preuve écrite dresse la liste des parties pour quatre mots de votre
+    adversaire et obtient les quatre autres en échangeant H et T.</p>
+    <p lang="en">This card does not prove Conway's rule. <a href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/proof.md">The written proof</a>
+    does, for words of three letters: it puts one of the two words right after a game that is still undecided, and
+    looks at when the game was in fact decided (Lemma 4 and the Proposition).</p>
+    <p lang="fr">Cette carte ne démontre pas la règle de Conway. <a href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/proof.fr.md">La preuve écrite</a> le fait, pour les
+    mots de trois lettres : elle place l'un des deux mots juste après une partie encore indécise, et regarde à quel
+    moment la partie s'est en réalité décidée (lemme 4 et la proposition).</p>
+
+    <h3 lang="en">No word is the best of all</h3>
+    <h3 lang="fr">Aucun mot n'est le meilleur de tous</h3>
+    <p lang="en">The advice can be followed in a circle. THH is the answer to HHT, which is the answer to HTT, which is
+    the answer to TTH, which is the answer to THH. Each word beats the next one more often than not, all the way
+    round. Whatever word is chosen first, another word beats it.</p>
+    <p lang="fr">On peut suivre le conseil en cercle. THH est la réponse à HHT, qui est la réponse à HTT, qui est la réponse à
+    TTH, qui est la réponse à THH. Chaque mot bat le suivant plus d'une fois sur deux, tout le long du cercle. Quel que
+    soit le mot choisi en premier, un autre mot le bat.</p>
+    <div class="stage">
+      <p class="stage-title" lang="en">A circle of four words</p>
+      <p class="stage-title" lang="fr">Un cercle de quatre mots</p>
+      <svg class="cycle" id="cycle" viewBox="0 0 340 290" role="img"></svg>
+      <p class="caption" lang="en">An arrow goes from a word to the word it beats, with its chance of winning that
+      game.</p>
+      <p class="caption" lang="fr">Une flèche va d'un mot vers le mot qu'il bat, avec sa probabilité de gagner cette partie.</p>
+    </div>
+    <p lang="en">For longer words, the Wikipedia article says that the second player still has an advantage. This card
+    and the written proof treat three letters only.</p>
+    <p lang="fr">Pour les mots plus longs, l'article de Wikipédia dit que le second joueur garde un avantage. Cette carte et la
+    preuve écrite ne traitent que trois lettres.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 10 -->
+  <section class="step" id="machine-did">
+    <span class="step-no" lang="en">Step 10</span>
+    <span class="step-no" lang="fr">Étape 10</span>
+    <h2 lang="en">What the machine did</h2>
+    <h2 lang="fr">Ce qu'a fait la machine</h2>
+    <p lang="en">This result is classical, and no priority is claimed. The table and the advice are in the Wikipedia
+    article. Y. Nishiyama and S. Humble, in
+    <a href="https://plus.maths.org/content/os/issue55/features/nishiyama/index">"Winning Odds"</a> (Plus Magazine,
+    2010), work out HHH and HHT with the arguments of steps 4 and 5, state Conway's rule without a proof, and report
+    that the advised answers are the ones with the best odds. The work of the run was to write a complete proof for
+    words of three letters and to check it.</p>
+    <p lang="fr">Ce résultat est classique, et aucune priorité n'est revendiquée. Le tableau et le conseil sont dans l'article de
+    Wikipédia. Y. Nishiyama et S. Humble, dans
+    <a href="https://plus.maths.org/content/os/issue55/features/nishiyama/index">« Winning Odds »</a> (Plus Magazine,
+    2010), traitent HHH et HHT avec les arguments des étapes 4 et 5, énoncent la règle de Conway sans preuve, et
+    rapportent que les réponses conseillées sont celles qui donnent les meilleures chances. Le travail de l'exécution a
+    été d'écrire une preuve complète pour les mots de trois lettres et de la vérifier.</p>
+    <p lang="en">This card comes from an unattended daily run: nobody chose the problem and no person has checked the
+    proof. A search model (Claude Sonnet 5.5) picked the subject. Claude Fable 5.2 wrote the proof and its script.
+    Two referees on Claude Opus 5.5, one after the other and each with a fresh start, attacked them. The first passed
+    them with four minor remarks, which the author model then fixed. The second passed them with four minor remarks
+    on citations and wording, which were left as they are. A second script, written by Claude Sonnet 5.5 without
+    sight of the proof, recomputed the eight cases and the best answers directly. It passed. Claude Sonnet 5.5 wrote
+    this card and its translation. Before publication, the card, its French version and the page in a browser were
+    each reviewed by a separate agent with a fresh context. No mathematician has reviewed any of this.</p>
+    <p lang="fr">Cette carte vient d'une exécution quotidienne automatique, sans surveillance : personne n'a choisi le problème et
+    aucune personne n'a vérifié la preuve. Un modèle chargé de la recherche (Claude Sonnet 5.5) a choisi le sujet. Claude
+    Fable 5.2 a écrit la preuve et son script. Deux arbitres sur Claude Opus 5.5, l'un après l'autre et chacun repartant
+    de zéro, les ont attaqués. Le premier les a validés avec quatre remarques mineures, que le modèle auteur a ensuite
+    corrigées. Le second les a validés avec quatre remarques mineures sur les citations et la formulation, qui ont été
+    laissées telles quelles. Un second script, écrit par Claude Sonnet 5.5 sans voir la preuve, a recalculé directement
+    les huit cas et les meilleures réponses. Il n'a trouvé aucun écart. Claude Sonnet 5.5 a écrit cette carte et sa
+    traduction. Avant publication, la carte, sa version française et la page dans un navigateur ont chacune été relues
+    par un agent distinct repartant de zéro. Aucun mathématicien n'a relu quoi que ce soit de tout cela.</p>
+
+    <div class="stats" id="stats"></div>
+    <p class="small" lang="en">The person who owns this repository set up the procedure of the run and took no part in
+    this one.</p>
+    <p class="small" lang="fr">La personne à qui appartient ce dépôt a mis en place la procédure de l'exécution et n'a pris aucune part à
+    celle-ci.</p>
+  </section>
+
+  <!-- ------------------------------------------------------------ 11 -->
+  <section class="step" id="check">
+    <span class="step-no" lang="en">Step 11</span>
+    <span class="step-no" lang="fr">Étape 11</span>
+    <h2 lang="en">Check that you followed</h2>
+    <h2 lang="fr">Vérifiez que vous avez suivi</h2>
+    <details class="q">
+      <summary><span lang="en">Your opponent chooses TTH. What do you play, and what is your chance?</span><span lang="fr">Votre adversaire choisit TTH. Que jouez-vous, et quelle est votre probabilité de gagner ?</span></summary>
+      <p lang="en">The middle letter is T, its opposite is H, the first two letters are TT: play HTT. It is the copy,
+      with H and T exchanged, of HHT against THH, so your chance is 3/4.</p>
+      <p lang="fr">La lettre du milieu est T, son contraire est H, les deux premières lettres sont TT : jouez HTT. C'est la copie,
+      avec H et T échangés, de HHT contre THH, donc votre probabilité est 3/4.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Against HHT, you forget to take the opposite: you play their middle letter, then their first two. What is your chance now?</span><span lang="fr">Contre HHT, vous oubliez de prendre le contraire : vous jouez sa lettre du milieu, puis ses deux premières. Quelle est alors votre probabilité de gagner ?</span></summary>
+      <p lang="en">You play HHH. Conway's numbers are <em>c</em>(A, A) = 4, <em>c</em>(A, B) = 0, <em>c</em>(B, B) = 7
+      and <em>c</em>(B, A) = 3: the odds are 4 to 4, one chance in two. All your advantage was in that one opposite
+      letter.</p>
+      <p lang="fr">Vous jouez HHH. Les nombres de Conway sont <em>c</em>(A, A) = 4, <em>c</em>(A, B) = 0, <em>c</em>(B, B) = 7 et
+      <em>c</em>(B, A) = 3 : les chances sont de 4 contre 4, soit une sur deux. Tout votre avantage tenait à cette seule
+      lettre contraire.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">Your opponent kindly offers you the first choice. Is there a word you can safely take?</span><span lang="fr">Votre adversaire vous offre gentiment de choisir en premier. Y a-t-il un mot que vous puissiez prendre sans risque ?</span></summary>
+      <p lang="en">No. Every word has an answer that wins at least 2 games out of 3, so whoever chooses second can
+      always be the favourite. Choosing first is the bad side of the game.</p>
+      <p lang="fr">Non. Chaque mot a une réponse qui gagne au moins 2 parties sur 3 : celui qui choisit en second peut donc toujours
+      être le favori. Au jeu de Penney, c'est celui qui choisit en premier qui a le mauvais rôle.</p>
+    </details>
+    <details class="q">
+      <summary><span lang="en">The coin is bent and shows heads two times out of three. Does THH still beat HHH 7 to 1?</span><span lang="fr">La pièce est tordue et tombe sur face deux fois sur trois. THH bat-il encore HHH à 7 contre 1 ?</span></summary>
+      <p lang="en">No. The script of this repository computes 19 chances out of 27 for THH, about 70%, not 7/8. The
+      proof counts all sequences of a given length as equally likely, and that needs a fair coin.</p>
+      <p lang="fr">Non. Le script de ce dépôt calcule 19 chances sur 27 pour THH, soit environ 70 %, et non 7/8. La preuve compte
+      toutes les suites d'une longueur donnée comme également probables, et il faut pour cela une pièce équilibrée.</p>
+    </details>
+  </section>
+
+  <section class="step" id="go-further">
+    <span class="step-no" lang="en">Go further</span>
+    <span class="step-no" lang="fr">Pour aller plus loin</span>
+    <h2 lang="en">The proof itself</h2>
+    <h2 lang="fr">La preuve elle-même</h2>
+    <ul lang="en">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/proof.md">The written proof</a>:
+      the four cases, Conway's rule for three letters, and the best answer.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/scripts/verify.py">The verification script</a>:
+      Python, no dependency, a few seconds.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/scripts/crosscheck.py">The cross-check script</a>,
+      written without sight of the proof.</li>
+      <li><a href="https://en.wikipedia.org/w/index.php?title=Penney%27s_game&amp;oldid=1388524399">The Wikipedia article on Penney's game</a>,
+      in the revision used here.</li>
+      <li><a href="https://plus.maths.org/content/os/issue55/features/nishiyama/index">"Winning Odds"</a>, Plus
+      Magazine.</li>
+    </ul>
+    <ul lang="fr">
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/proof.fr.md">La preuve écrite</a> :
+      les quatre cas, la règle de Conway pour trois lettres, et la meilleure réponse.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/scripts/verify.py">Le script de vérification</a> :
+      Python, sans dépendance, quelques secondes.</li>
+      <li><a href="https://github.com/tomsihap/math-proofs/blob/main/problems/penney-game/scripts/crosscheck.py">Le script de contre-vérification</a>,
+      écrit sans voir la preuve.</li>
+      <li><a href="https://en.wikipedia.org/w/index.php?title=Penney%27s_game&amp;oldid=1388524399">L'article de Wikipédia sur le jeu de Penney</a>,
+      dans la révision utilisée ici.</li>
+      <li><a href="https://plus.maths.org/content/os/issue55/features/nishiyama/index">« Winning Odds »</a>, Plus
+      Magazine.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="page">
+  <span lang="en"><a href="../../">All problems</a> · Proofs here are written by language models and are not
+  peer-reviewed unless stated. Corrections are welcome through GitHub issues.</span>
+  <span lang="fr"><a href="../../">Tous les problèmes</a> · Les preuves présentées ici sont écrites par des modèles de langage et ne
+  sont pas relues par des pairs, sauf mention contraire. Les corrections sont les bienvenues dans les issues GitHub.</span>
+</footer>
+
+<script>
+// Provenance figures of the run, filled at publication: tokens in millions, cost in US dollars, minutes of model
+// time. 0 is shown as "not measured yet".
+const PROVENANCE = { tokens: 45.7, cost: 26.01, minutes: 51 };
+
+(function () {
+  "use strict";
+  var C = window.Card, el = C.el, clear = C.clear, t = C.t;
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+  var MODELS = "Claude Fable 5.2, Opus 5.5, Sonnet 5.5";
+  var RUN_DATE = "2026-12-14";
+  var PRICES_DATE = "2026-11-03";
+
+  // ---------- the mathematics, computed in the page ----------
+  var WORDS = ["HHH", "HHT", "HTH", "HTT", "THH", "THT", "TTH", "TTT"];
+  function swap(word) { return word.replace(/[HT]/g, function (c) { return c === "H" ? "T" : "H"; }); }
+  // The advice: the opposite of the middle letter, then the first two letters.
+  function rule(a) { return swap(a[1]) + a[0] + a[1]; }
+
+  // Toss until one of the two words appears. winner: "A" (the opponent's word a) or "B" (your word b).
+  function play(a, b) {
+    var tosses = "";
+    for (;;) {
+      tosses += Math.random() < 0.5 ? "H" : "T";
+      var last = tosses.slice(-3);
+      if (last === a) return { tosses: tosses, winner: "A" };
+      if (last === b) return { tosses: tosses, winner: "B" };
+    }
+  }
+
+  // Exact fractions [numerator, denominator].
+  function gcd(x, y) { while (y) { var r = x % y; x = y; y = r; } return x; }
+  function frac(n, d) {
+    var g = gcd(Math.abs(n), Math.abs(d)) || 1;
+    if (d < 0) g = -g;
+    return [n / g, d / g];
+  }
+  function add(x, y) { return frac(x[0] * y[1] + y[0] * x[1], x[1] * y[1]); }
+  function mul(x, y) { return frac(x[0] * y[0], x[1] * y[1]); }
+  function neg(x) { return [-x[0], x[1]]; }
+  function inv(x) { return frac(x[1], x[0]); }
+  function show(x) { return x[1] === 1 ? String(x[0]) : x[0] + "/" + x[1]; }
+  function value(x) { return x[0] / x[1]; }
+
+  // Exact chance that `target` appears before `other`: one unknown for each way the last tosses can stand
+  // (nothing yet, one letter, two letters), each equal to the average over the next toss.
+  function reach(target, other) {
+    var states = ["", "H", "T", "HH", "HT", "TH", "TT"], size = states.length;
+    var rows = states.map(function (s, i) {
+      var row = [];
+      for (var k = 0; k <= size; k++) row.push([0, 1]);
+      row[i] = [1, 1];
+      ["H", "T"].forEach(function (letter) {
+        var next = s + letter;
+        if (next === target) row[size] = add(row[size], [1, 2]);
+        else if (next !== other) {
+          var j = states.indexOf(next.length === 3 ? next.slice(1) : next);
+          row[j] = add(row[j], [-1, 2]);
+        }
+      });
+      return row;
+    });
+    for (var col = 0; col < size; col++) {
+      var pivot = col;
+      while (rows[pivot][col][0] === 0) pivot++;
+      var held = rows[col]; rows[col] = rows[pivot]; rows[pivot] = held;
+      var scale = inv(rows[col][col]);
+      rows[col] = rows[col].map(function (v) { return mul(v, scale); });
+      for (var r = 0; r < size; r++) {
+        if (r === col || rows[r][col][0] === 0) continue;
+        var factor = neg(rows[r][col]);
+        rows[r] = rows[r].map(function (v, k) { return add(v, mul(factor, rows[col][k])); });
+      }
+    }
+    return rows[0][size];
+  }
+  // Your chance of winning with b against a.
+  var CHANCE = {};
+  WORDS.forEach(function (a) {
+    WORDS.forEach(function (b) { if (a !== b) CHANCE[a + b] = reach(b, a); });
+  });
+
+  // Conway's leading number c(x, y).
+  function agrees(x, y, j) { return x.slice(3 - j) === y.slice(0, j); }
+  function leading(x, y) {
+    return [1, 2, 3].reduce(function (sum, j) { return sum + (agrees(x, y, j) ? Math.pow(2, j - 1) : 0); }, 0);
+  }
+  function conway(a, b) {
+    var mine = leading(a, a) - leading(a, b), theirs = leading(b, b) - leading(b, a);
+    return { mine: mine, theirs: theirs, chance: frac(mine, mine + theirs) };
+  }
+  // The two routes, compared on the 56 games, and the advice compared with the six other answers.
+  var ROUTES_AGREE = WORDS.every(function (a) {
+    return WORDS.every(function (b) { return a === b || show(conway(a, b).chance) === show(CHANCE[a + b]); });
+  });
+  var ADVICE_BEST = WORDS.every(function (a) {
+    return WORDS.every(function (b) {
+      return b === a || b === rule(a) || value(CHANCE[a + rule(a)]) > value(CHANCE[a + b]);
+    });
+  });
+
+  // Shares, among the 2^n sequences of n tosses, of the games won by a, won by b, and undecided.
+  // Exact in floating point for n <= 50.
+  function shares(a, b, n) {
+    var open = { "": 1 }, wonA = 0, wonB = 0;
+    for (var i = 0; i < n; i++) {
+      var next = {};
+      Object.keys(open).forEach(function (tail) {
+        ["H", "T"].forEach(function (letter) {
+          var s = tail + letter, weight = open[tail] / 2;
+          if (s === a) wonA += weight;
+          else if (s === b) wonB += weight;
+          else { var key = s.slice(-2); next[key] = (next[key] || 0) + weight; }
+        });
+      });
+      open = next;
+    }
+    var undecided = Object.keys(open).reduce(function (sum, key) { return sum + open[key]; }, 0);
+    return { a: wonA, b: wonB, u: undecided };
+  }
+
+  // ---------- the reader's example, and what the figures remember ----------
+  var CASES = {
+    HHH: { b: "THH", branches: [["HHH", [1, 8], "A"], [null, [7, 8], "B"]] },
+    HHT: { b: "THH", branches: [["HH", [1, 4], "A"], [null, [3, 4], "B"]] },
+    HTH: { b: "HHT", branches: [["T", [1, 2], "again"], ["HH", [1, 4], "B"], ["HTH", [1, 8], "A"], ["HTT", [1, 8], "again"]] },
+    HTT: { b: "HHT", branches: [["T", [1, 2], "again"], ["HH", [1, 4], "B"], ["HTT", [1, 8], "A"], ["HTH", [1, 8], "againH"]] }
+  };
+  var state = { a: "HHH", b: "THH", game: null, played: 0, won: 0, sim: null, before: "H", n: 6, cases: {} };
+  function newGame() {
+    state.game = play(state.a, state.b);
+    state.played = 1;
+    state.won = state.game.winner === "B" ? 1 : 0;
+  }
+  newGame();
+  Object.keys(CASES).forEach(function (a) { state.cases[a] = play(a, CASES[a].b); });
+
+  // ---------- small pieces ----------
+  function toss(letter, cls) { return el("span.toss" + (cls ? "." + cls : ""), letter); }
+  function seq(word, cls) {
+    var box = el("span.seq", { role: "img", "aria-label": word });
+    word.split("").forEach(function (c) { box.appendChild(toss(c, cls)); });
+    return box;
+  }
+  function percent(share, places) {
+    var v = C.decimal(100 * share, places === undefined ? 1 : places);
+    return t({ en: v + "%", fr: v + " %" });
+  }
+  function odds(x) {
+    var p = frac(x[0], x[1] - x[0]);
+    var left = String(p[0]), right = String(p[1]);
+    return t({ en: left + " to " + right, fr: left + " contre " + right });
+  }
+  function tosses(game, prefixLength) {
+    var all = game.tosses, n = all.length, nodes = [];
+    var skipFrom = n > 18 ? 6 : n, skipTo = n > 18 ? n - 9 : n;
+    for (var i = 0; i < n; i++) {
+      if (i === skipFrom) {
+        var hidden = skipTo - skipFrom;
+        nodes.push(el("span.gap", t({ en: "… " + hidden + " more …", fr: "… " + hidden + " de plus …" })));
+        i = skipTo - 1;
+        continue;
+      }
+      var cls = [];
+      if (i >= n - 3) cls.push(game.winner === "A" ? "a" : "b");
+      if (i < prefixLength) cls.push("pre");
+      nodes.push(toss(all[i], cls.join(".")));
+    }
+    return nodes;
+  }
+  function winnerText(game, a, b) {
+    var n = game.tosses.length;
+    return game.winner === "B"
+      ? t({ en: "You win with " + b + " after " + n + " tosses.", fr: "Vous gagnez avec " + b + " après " + n + " lancers." })
+      : t({ en: "Your opponent wins with " + a + " after " + n + " tosses.", fr: "Votre adversaire gagne avec " + a + " après " + n + " lancers." });
+  }
+
+  function ruleNote(a, b) {
+    var advised = rule(a);
+    return b === advised
+      ? t({ en: "✓ Against " + a + ", this is the advised answer.", fr: "✓ Contre " + a + ", c'est la réponse conseillée." })
+      : t({ en: "Against " + a + ", the advice says " + advised + ", not this word.", fr: "Contre " + a + ", le conseil dit " + advised + ", et non ce mot." });
+  }
+  function gameLine(game, a, b) { return (game.winner === "B" ? "✓ " : "✗ ") + winnerText(game, a, b); }
+  function scoreText(played, won, chance) {
+    var share = percent(won / played), exact = show(chance), exactShare = percent(value(chance));
+    var p = C.group(played), w = C.group(won);
+    return t({
+      en: "Games played with these words: " + p + ". You won " + w + " (" + share + "). Your exact chance: " + exact + " (" + exactShare + ").", fr: "Parties jouées avec ces mots : " + p + ". Vous en avez gagné " + w + " (" + share + "). Votre probabilité exacte : " + exact + " (" + exactShare + ")."
+    });
+  }
+  function beforeText(h) {
+    return h
+      ? t({ en: "HHH is already there one toss earlier: the HHH you were looking at was not the first one.", fr: "HHH est déjà là un lancer plus tôt : le HHH que vous regardiez n'était pas le premier." })
+      : t({ en: "THH is there one toss earlier: you have already won.", fr: "THH est là un lancer plus tôt : vous avez déjà gagné." });
+  }
+  // start: the beginning of the game, or null for "not the first beginning of the list".
+  function caseLine(game, a, b, start, other) {
+    var begins = start === null
+      ? t({ en: "This game does not start with " + other + ".", fr: "Cette partie ne commence pas par " + other + "." })
+      : t({ en: "This game starts with " + start + " (dashed).", fr: "Cette partie commence par " + start + " (en pointillés)." });
+    return (game.winner === "B" ? "✓ " : "✗ ") + begins + " " + winnerText(game, a, b);
+  }
+  function withinText(n, share) {
+    var limit = percent(1 / 3, 4);
+    return t({ en: "✓ Within " + n + " tosses: " + share + ". Computed from the four beginnings, and checked by following every toss. The limit 1/3 is " + limit + ".", fr: "✓ En " + n + " lancers au plus : " + share + ". Calculé à partir des quatre débuts, et vérifié en suivant chaque lancer. La limite 1/3 vaut " + limit + "." });
+  }
+  function oddsLine(aa, ab, bb, ba, mine, theirs, total, chance) {
+    return t({
+      en: "Odds for you: (" + aa + " − " + ab + ") to (" + bb + " − " + ba + "), that is " + mine + " to " + theirs + ". Your chance: " + mine + " out of " + total + ", which is " + chance + ".", fr: "Chances pour vous : (" + aa + " − " + ab + ") contre (" + bb + " − " + ba + "), soit " + mine + " contre " + theirs + ". Votre probabilité : " + mine + " sur " + total + ", c'est-à-dire " + chance + "."
+    });
+  }
+
+  // ---------- steady heights ----------
+  // A figure keeps its size while the reader uses it: every element whose content changes gets the height of its
+  // tallest content, measured on a hidden copy at the current width and in the current language.
+  function reserve(node, contents) {
+    var probe = node.cloneNode(false);
+    probe.removeAttribute("id");
+    probe.removeAttribute("role");
+    probe.style.minHeight = "";
+    probe.style.visibility = "hidden";
+    node.parentNode.insertBefore(probe, node);
+    var height = 0;
+    contents.forEach(function (content) {
+      clear(probe);
+      if (typeof content === "string") probe.textContent = content;
+      else content.forEach(function (child) { probe.appendChild(child); });
+      height = Math.max(height, probe.offsetHeight);
+    });
+    node.parentNode.removeChild(probe);
+    node.style.minHeight = height + "px";
+  }
+  // Games as long as a game can look on the page: all tosses shown, or the middle ones hidden.
+  function sampleGames(winner) {
+    return [{ tosses: new Array(19).join("H"), winner: winner }, { tosses: new Array(889).join("H"), winner: winner }];
+  }
+  function steadyStrip(node, prefix) {
+    reserve(node, sampleGames("B").map(function (game) { return tosses(game, prefix); }));
+  }
+  function steadyCase(a) {
+    var conf = CASES[a], lines = [], other = conf.branches[0][0];
+    conf.branches.forEach(function (br) {
+      sampleGames("A").concat(sampleGames("B")).forEach(function (game) {
+        lines.push(caseLine(game, a, conf.b, br[0], other));
+      });
+    });
+    reserve($("line-" + a), lines);
+    steadyStrip($("strip-" + a), 3);
+  }
+  function steady() {
+    // HHH is the widest word, so these hold for every pair.
+    var long = sampleGames("A")[1], won = sampleGames("B")[1];
+    reserve($("rule-note"), [ruleNote("HHH", "THH"), ruleNote("HHH", "HHT")]);
+    steadyStrip($("game-strip"), 0);
+    reserve($("game-verdict"), [gameLine(long, "HHH", "HHH"), gameLine(won, "HHH", "HHH")]);
+    reserve($("score"), [scoreText(999999, 999999, [11, 12])]);
+    reserve($("before-text"), [beforeText(true), beforeText(false)]);
+    reserve($("n-text"), [withinText(40, percent(0.888888, 4))]);
+    reserve($("odds-text"), [oddsLine(7, 3, 7, 3, 10, 10, 20, "7/12")]);
+    Object.keys(CASES).forEach(steadyCase);
+  }
+
+  // ---------- header ----------
+  function notMeasured() { return t({ en: "not measured yet", fr: "pas encore mesuré" }); }
+  function tokensText() { return PROVENANCE.tokens ? C.tokens(PROVENANCE.tokens) : notMeasured(); }
+  function costText() { return PROVENANCE.cost ? C.usd(PROVENANCE.cost) : notMeasured(); }
+  function longDate(iso) {
+    return new Date(iso + "T00:00:00Z").toLocaleDateString(C.lang === "fr" ? "fr-FR" : "en-GB",
+      { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  }
+  function renderBadges() {
+    var b = clear($("badges"));
+    b.appendChild(C.levelBadge(2));
+    b.appendChild(C.statusBadge("proved"));
+    b.appendChild(el("span.badge", t({ en: "classical, known result", fr: "résultat classique et connu" })));
+    var figures = PROVENANCE.tokens && PROVENANCE.cost
+      ? tokensText() + " · " + costText()
+      : t({ en: "tokens and cost not measured yet", fr: "tokens et coût pas encore mesurés" });
+    b.appendChild(el("span.badge", MODELS + " · " + figures));
+  }
+  function renderStats() {
+    var s = clear($("stats"));
+    function stat(k, v, note, cls) { s.appendChild(el("div.stat", el("div.k", k), el("div.v" + (cls || ""), v), el("div.n", note))); }
+    var date = longDate(RUN_DATE), prices = longDate(PRICES_DATE);
+    var minutes = PROVENANCE.minutes;
+    stat(t({ en: "Models", fr: "Modèles" }), MODELS, t({ en: "Run of " + date, fr: "Exécution du " + date }), ".models");
+    stat(t({ en: "Tokens", fr: "Tokens" }), tokensText(), t({ en: "Over the whole run", fr: "Sur toute l'exécution" }));
+    stat(t({ en: "Cost", fr: "Coût" }), costText(), t({ en: "Estimate at API list prices of " + prices, fr: "Estimation au tarif public de l'API du " + prices }));
+    stat(t({ en: "Time", fr: "Durée" }), minutes ? t({ en: minutes + " minutes", fr: minutes + " minutes" }) : notMeasured(), t({ en: "Of model work, in one run", fr: "De travail des modèles, en une exécution" }));
+  }
+
+  // ---------- step 1: play ----------
+  function chooser(box, id, selected, disabled, pick) {
+    clear(box);
+    WORDS.forEach(function (word) {
+      var attrs = { type: "button", id: id + "-" + word, "aria-pressed": word === selected ? "true" : "false" };
+      if (word === disabled) attrs.disabled = "disabled";
+      var chip = el("button.chip", attrs, word);
+      chip.addEventListener("click", function () { pick(word); });
+      box.appendChild(chip);
+    });
+  }
+  function setA(a) { state.a = a; state.b = rule(a); newGame(); renderExample(); }
+  function setB(b) { state.b = b; newGame(); renderExample(); }
+  function renderGame() {
+    chooser($("pick-a"), "a", state.a, null, setA);
+    chooser($("pick-b"), "b", state.b, state.a, setB);
+    var a = state.a;
+    $("rule-note").textContent = ruleNote(a, state.b);
+    var strip = clear($("game-strip"));
+    tosses(state.game, 0).forEach(function (node) { strip.appendChild(node); });
+    var verdict = $("game-verdict");
+    verdict.className = "agree " + (state.game.winner === "B" ? "yes" : "no");
+    verdict.textContent = gameLine(state.game, a, state.b);
+    $("score").textContent = scoreText(state.played, state.won, CHANCE[a + state.b]);
+  }
+
+  // ---------- step 2: the eight cases ----------
+  function pickable(tr, action) {
+    tr.addEventListener("click", action);
+    tr.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); action(); }
+    });
+    return tr;
+  }
+  function renderEight() {
+    var body = clear(document.querySelector("#eight tbody"));
+    WORDS.forEach(function (a, k) {
+      var b = rule(a), x = CHANCE[a + b];
+      var tr = el("tr.pickable" + (a === state.a ? ".sel" : ""), { tabindex: "0", id: "eight-" + a },
+        el("td.word", a), el("td.word", b), el("td", show(x)), el("td.odds", odds(x)),
+        el("td", state.sim ? percent(state.sim[k]) : "–"));
+      body.appendChild(pickable(tr, function () { setA(a); }));
+    });
+  }
+
+  // ---------- step 3: the ambush, and the games still open ----------
+  function renderAmbush() {
+    var a = state.a, b = rule(a), box = clear($("ambush"));
+    function cell(letter, cls) { return letter ? toss(letter, cls) : el("span"); }
+    box.appendChild(el("span.lab", t({ en: "Tosses", fr: "Lancers" })));
+    [b[0], a[0], a[1], a[2]].forEach(function (c, i) { box.appendChild(cell(c, i === 0 ? "pre" : "")); });
+    box.appendChild(el("span.lab", t({ en: "Advised", fr: "Conseillé" })));
+    [b[0], b[1], b[2], ""].forEach(function (c) { box.appendChild(cell(c, "b")); });
+    box.appendChild(el("span.lab", t({ en: "Opponent", fr: "Adversaire" })));
+    ["", a[0], a[1], a[2]].forEach(function (c) { box.appendChild(cell(c, "a")); });
+    var first = b[0];
+    $("ambush-text").textContent = t({
+      en: "If " + first + " comes just before " + a + ", then " + b + " was complete one toss earlier.", fr: "Si " + first + " arrive juste avant " + a + ", alors " + b + " était complet un lancer plus tôt."
+    });
+  }
+  function renderAlive() {
+    var body = clear(document.querySelector("#alive tbody"));
+    var a = state.a, b = state.b;
+    $("alive-note").textContent = t({ en: "Exact shares for " + a + " against " + b + ", computed by the page.", fr: "Proportions exactes pour " + a + " contre " + b + ", calculées par la page." });
+    [3, 6, 12, 30].forEach(function (n) {
+      body.appendChild(el("tr", el("td", String(n)), el("td", percent(shares(a, b, n).u, 2)),
+        el("td", percent(Math.pow(3 / 4, n / 3), 2))));
+    });
+  }
+
+  // ---------- step 4: the toss before HHH ----------
+  function renderBefore() {
+    var h = state.before === "H";
+    $("before-h").setAttribute("aria-pressed", h ? "true" : "false");
+    $("before-t").setAttribute("aria-pressed", h ? "false" : "true");
+    var strip = clear($("before-strip"));
+    var colour = h ? "a" : "b";
+    strip.appendChild(el("span.gap", "…"));
+    [state.before, "H", "H", "H"].forEach(function (c, i) {
+      var cls = i < 3 ? colour : "";
+      if (i === 0) cls += ".pre";
+      strip.appendChild(toss(c, cls));
+    });
+    var verdict = $("before-text");
+    verdict.className = "agree";
+    verdict.textContent = beforeText(h);
+  }
+
+  // ---------- steps 4 to 7: the beginnings ----------
+  function outcome(kind, a, b) {
+    if (kind === "A") return el("span.res.r0", t({ en: a + " wins (opponent)", fr: a + " gagne (adversaire)" }));
+    if (kind === "B") return el("span.res.r1", t({ en: b + " wins (you)", fr: b + " gagne (vous)" }));
+    if (kind === "again") return el("span.res.r2", t({ en: "new game", fr: "nouvelle partie" }));
+    return el("span.res.r2", t({ en: "new game, with an H tossed", fr: "nouvelle partie, avec un H déjà lancé" }));
+  }
+  function renderCase(a) {
+    var conf = CASES[a], b = conf.b, game = state.cases[a], box = clear($("case-" + a));
+    var current = -1;
+    conf.branches.forEach(function (br, i) {
+      if (current < 0 && (br[0] === null || game.tosses.indexOf(br[0]) === 0)) current = i;
+    });
+    var bar = el("div.bar", { "aria-hidden": "true" });
+    var list = el("div.branches");
+    conf.branches.forEach(function (br, i) {
+      var part = el("div.o-" + br[2], show(br[1]));
+      part.style.width = (100 * value(br[1])) + "%";
+      bar.appendChild(part);
+      var other = conf.branches[0][0];
+      var start = br[0] === null ? el("span.else", t({ en: "not " + other, fr: "pas " + other })) : seq(br[0]);
+      list.appendChild(el("div.branch" + (i === current ? ".now" : ""), start, el("span.share", show(br[1])),
+        outcome(br[2], a, b)));
+    });
+    box.appendChild(bar);
+    box.appendChild(list);
+    var id = "replay-" + a;
+    var again = el("button.btn", { type: "button", id: id }, t({ en: "Toss another game: " + a + " against " + b, fr: "Lancer une autre partie : " + a + " contre " + b }));
+    again.addEventListener("click", function () { state.cases[a] = play(a, b); renderCase(a); $(id).focus({ preventScroll: true }); });
+    box.appendChild(el("div.row", again));
+    var br = conf.branches[current], prefix = br[0] === null ? 0 : br[0].length;
+    var strip = el("div.strip", { id: "strip-" + a });
+    tosses(game, prefix).forEach(function (node) { strip.appendChild(node); });
+    box.appendChild(strip);
+    var line = el("p.agree", { id: "line-" + a, role: "status" }, caseLine(game, a, b, br[0], conf.branches[0][0]));
+    line.className = "agree " + (game.winner === "B" ? "yes" : "no");
+    box.appendChild(line);
+    steadyCase(a);
+  }
+
+  // ---------- step 6: within n tosses ----------
+  function renderWithin() {
+    var n = state.n, values = [0, 0, 0];
+    for (var i = 3; i <= n; i++) values.push(values[i - 1] / 2 + 1 / 8 + values[i - 3] / 8);
+    var direct = shares("HTH", "HHT", n).a;
+    var same = values[n] === direct;
+    $("n").value = n;
+    $("n").setAttribute("aria-valuetext", "n = " + n);
+    $("n-value").textContent = "n = " + n;
+    var byRule = percent(values[n], 4), count = percent(direct, 4);
+    var verdict = $("n-text");
+    verdict.className = "agree " + (same ? "yes" : "no");
+    verdict.textContent = same
+      ? withinText(n, byRule)
+      : t({ en: "✗ The two computations differ: " + byRule + " and " + count + ".", fr: "✗ Les deux calculs diffèrent : " + byRule + " et " + count + "." });
+  }
+
+  // ---------- step 8: exchanging H and T ----------
+  function renderPairs() {
+    var body = clear(document.querySelector("#pairs tbody"));
+    WORDS.slice(0, 4).forEach(function (a) {
+      var b = rule(a), mine = state.a === a || state.a === swap(a);
+      var first = a + ", " + b, second = swap(a) + ", " + swap(b);
+      body.appendChild(el("tr" + (mine ? ".sel" : ""), el("td.word", first), el("td.word", second),
+        el("td", show(CHANCE[a + b]))));
+    });
+  }
+
+  // ---------- step 9: Conway's rule ----------
+  function renderLeading() {
+    var a = state.a, b = state.b, body = clear(document.querySelector("#leading tbody"));
+    [["c(A, A)", a, a], ["c(A, B)", a, b], ["c(B, B)", b, b], ["c(B, A)", b, a]].forEach(function (line) {
+      var x = line[1], y = line[2], names = x + ", " + y;
+      var tr = el("tr", el("td.word", line[0], el("br"), el("span.small", names)));
+      [3, 2, 1].forEach(function (j) {
+        var yes = agrees(x, y, j), points = Math.pow(2, j - 1);
+        tr.appendChild(el("td.cmp", el("span", x.slice(3 - j)), el("span", y.slice(0, j)),
+          el("span." + (yes ? "yes" : "small"), yes ? "✓ +" + points : "✗ 0")));
+      });
+      tr.appendChild(el("td", el("strong", String(leading(x, y)))));
+      body.appendChild(tr);
+    });
+    var r = conway(a, b);
+    var aa = leading(a, a), ab = leading(a, b), bb = leading(b, b), ba = leading(b, a);
+    var mine = r.mine, theirs = r.theirs, total = mine + theirs, chance = show(r.chance);
+    $("odds-text").textContent = oddsLine(aa, ab, bb, ba, mine, theirs, total, chance);
+  }
+  function renderAnswers() {
+    var a = state.a, body = clear(document.querySelector("#answers tbody"));
+    WORDS.filter(function (b) { return b !== a; }).forEach(function (b) {
+      var r = conway(a, b), mine = r.mine, theirs = r.theirs;
+      var tr = el("tr.pickable" + (b === state.b ? ".sel" : ""), { tabindex: "0", id: "answer-" + b },
+        el("td.word", b), el("td.odds", t({ en: mine + " to " + theirs, fr: mine + " contre " + theirs })), el("td", show(r.chance)),
+        el("td", b === rule(a) ? "★ " + t({ en: "advised", fr: "conseillée" }) : ""));
+      body.appendChild(pickable(tr, function () { setB(b); }));
+    });
+    var good = ROUTES_AGREE && ADVICE_BEST;
+    var verdict = $("answers-text");
+    verdict.className = "agree " + (good ? "yes" : "no");
+    verdict.textContent = good
+      ? t({ en: "✓ The page computed all 56 games twice, by Conway's rule and by the equations of the game: same results, and the advised answer is the single best for each of the 8 words.", fr: "✓ La page a calculé les 56 parties deux fois, par la règle de Conway et par les équations du jeu : mêmes résultats, et la réponse conseillée est strictement la meilleure pour chacun des 8 mots." })
+      : t({ en: "✗ The page found a disagreement.", fr: "✗ La page a trouvé un désaccord." });
+  }
+
+  // ---------- step 9: the circle ----------
+  function svg(tag, attrs, text) {
+    var node = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function renderCycle() {
+    var g = clear($("cycle"));
+    var words = ["THH", "HHT", "HTT", "TTH"];
+    var at = [[170, 40], [282, 145], [170, 250], [58, 145]];
+    var labels = [[248, 74], [248, 220], [92, 220], [92, 74]];
+    var marker = svg("marker", { id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" });
+    marker.appendChild(svg("path", { "class": "head", d: "M0 0L10 5L0 10z" }));
+    var defs = svg("defs");
+    defs.appendChild(marker);
+    g.appendChild(defs);
+    var parts = [];
+    words.forEach(function (w, i) {
+      var j = (i + 1) % 4, beaten = words[j], p = at[i], q = at[j];
+      var dx = q[0] - p[0], dy = q[1] - p[1];
+      g.appendChild(svg("line", { "class": "edge", x1: p[0] + 0.28 * dx, y1: p[1] + 0.28 * dy, x2: p[0] + 0.72 * dx, y2: p[1] + 0.72 * dy, "marker-end": "url(#arrow)" }));
+      var chance = show(CHANCE[beaten + w]);
+      g.appendChild(svg("text", { "class": "frac", x: labels[i][0], y: labels[i][1] }, chance));
+      parts.push(t({ en: w + " beats " + beaten + " with chance " + chance, fr: w + " bat " + beaten + " avec la probabilité " + chance }));
+    });
+    var a = state.a;
+    if (words.indexOf(a) < 0) {
+      g.appendChild(svg("text", { "class": "note", x: 170, y: 137 }, t({ en: "opponent: " + a, fr: "adversaire : " + a })));
+      g.appendChild(svg("text", { "class": "note", x: 170, y: 153 }, t({ en: "not in this circle", fr: "hors du cercle" })));
+      parts.push(t({ en: "your opponent's word, " + a + ", is not in this circle", fr: "le mot de votre adversaire, " + a + ", n'est pas dans ce cercle" }));
+    }
+    words.forEach(function (w, i) {
+      var p = at[i], cls = w === state.a ? "mine" : w === rule(state.a) ? "answer" : "";
+      g.appendChild(svg("rect", { "class": cls, x: p[0] - 36, y: p[1] - 19, width: 72, height: 38, rx: 10 }));
+      g.appendChild(svg("text", { x: p[0], y: p[1] }, w));
+      if (cls) {
+        g.appendChild(svg("text", { "class": "note", x: p[0], y: i === 2 ? p[1] + 30 : p[1] - 28 },
+          cls === "mine" ? t({ en: "opponent", fr: "adversaire" }) : t({ en: "advised", fr: "conseillé" })));
+      }
+    });
+    g.setAttribute("aria-label", parts.join("; ") + ".");
+  }
+
+  // ---------- wiring ----------
+  // Everything that depends on the reader's two words. The focus stays on the control that was used.
+  function renderExample() {
+    var held = document.activeElement && document.activeElement.id;
+    renderGame(); renderEight(); renderAmbush(); renderAlive(); renderPairs(); renderLeading(); renderAnswers(); renderCycle();
+    if (held && $(held) && document.activeElement !== $(held)) $(held).focus({ preventScroll: true });
+  }
+  $("play-one").addEventListener("click", function () {
+    state.game = play(state.a, state.b);
+    state.played += 1;
+    if (state.game.winner === "B") state.won += 1;
+    renderGame();
+  });
+  $("play-many").addEventListener("click", function () {
+    for (var i = 0; i < 1000; i++) {
+      state.game = play(state.a, state.b);
+      if (state.game.winner === "B") state.won += 1;
+    }
+    state.played += 1000;
+    renderGame();
+  });
+  $("simulate").addEventListener("click", function () {
+    state.sim = WORDS.map(function (a) {
+      var won = 0;
+      for (var i = 0; i < 2000; i++) if (play(a, rule(a)).winner === "B") won++;
+      return won / 2000;
+    });
+    renderEight();
+  });
+  $("before-h").addEventListener("click", function () { state.before = "H"; renderBefore(); });
+  $("before-t").addEventListener("click", function () { state.before = "T"; renderBefore(); });
+  $("n").addEventListener("input", function () { state.n = parseInt(this.value, 10); renderWithin(); });
+
+  function renderAll() {
+    renderBadges(); renderStats(); renderExample(); renderBefore(); renderWithin();
+    Object.keys(CASES).forEach(renderCase);
+    steady();
+  }
+  renderAll();
+  C.onLang(renderAll);
+  var pending = false;
+  window.addEventListener("resize", function () {
+    if (pending) return;
+    pending = true;
+    window.requestAnimationFrame(function () { pending = false; steady(); });
+  });
+})();
+</script>
+</body>
+</html>
